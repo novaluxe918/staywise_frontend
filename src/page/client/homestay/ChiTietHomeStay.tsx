@@ -1,425 +1,218 @@
-
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { HomeStay } from "../../../types/homestay";
 import { layThongTinHomeStay } from "../../../services/homestayService";
-
 import {
-    Box, Button, Chip, CircularProgress, Container,
-    Divider, Paper, Stack, Typography,
+    Box, Button, Chip, CircularProgress, Container, Dialog,
+    Divider, IconButton, Paper, Stack, Typography,
 } from "@mui/material";
-
 import {
-    ArrowLeft, Mail, MapPin, Phone, UserRound, Wifi,
-    Sparkles, Image as ImageIcon,
+    ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight,
+    Image as ImageIcon, Mail, MapPin, Phone, Sparkles, UserRound, Wifi, X,
 } from "lucide-react";
 
 const green = "#15803D";
-const textDark = "#172B24";
-const textMuted = "#64748B";
+const cardSx = { p: { xs: 2.5, md: 3 }, borderRadius: 3.5, border: "1px solid #E2E8F0" };
+const titleSx = { fontSize: { xs: 19, md: 21 }, fontWeight: 800, color: "#0F172A" };
+const iconBoxSx = (bg = "#F0FDF4", color = green) => ({
+    width: 42, height: 42, borderRadius: 2.5, bgcolor: bg, color,
+    display: "grid", placeItems: "center", flexShrink: 0,
+});
 
-const sectionTitle = {
-    fontSize: { xs: 20, md: 23 },
-    fontWeight: 800,
-    color: textDark,
-    mb: 2,
-};
-
-function ChiTietHomeStay() {
+export default function ChiTietHomeStay() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
 
     const [homeStay, setHomeStay] = useState<HomeStay | null>(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
     useEffect(() => {
-        let isMounted = true;
-
-        const fetchHomeStay = async () => {
-            try {
-                setLoading(true);
-                setError("");
-
-                if (!id || !Number.isInteger(Number(id)) || Number(id) <= 0) {
-                    throw new Error("Mã HomeStay không hợp lệ");
-                }
-
-                const data = await layThongTinHomeStay(Number(id));
-
-                if (isMounted) setHomeStay(data);
-            } catch (err) {
-                console.error(err);
-                if (isMounted) setError("Không tìm thấy thông tin HomeStay.");
-            } finally {
-                if (isMounted) setLoading(false);
-            }
-        };
-
-        fetchHomeStay();
-
-        return () => {
-            isMounted = false;
-        };
+        if (!id || !Number.isInteger(Number(id)) || Number(id) <= 0) return setLoading(false);
+        layThongTinHomeStay(Number(id)).then(setHomeStay).catch(console.error).finally(() => setLoading(false));
     }, [id]);
 
-    if (loading) {
-        return (
-            <Box sx={{ minHeight: "70vh", display: "grid", placeItems: "center" }}>
-                <CircularProgress sx={{ color: green }} />
-            </Box>
-        );
-    }
+    if (loading) return <Box sx={{ minHeight: "70vh", display: "grid", placeItems: "center" }}><CircularProgress sx={{ color: green }} /></Box>;
 
-    if (error || !homeStay) {
+    if (!homeStay) {
         return (
-            <Box sx={{ textAlign: "center", py: 12 }}>
-                <Typography color="text.secondary" sx={{ mb: 2 }}>
-                    {error || "Không tìm thấy thông tin HomeStay."}
-                </Typography>
-                <Button onClick={() => navigate(-1)} sx={{ color: green }}>
+            <Box sx={{ textAlign: "center", py: 14 }}>
+                <Typography color="text.secondary" sx={{ mb: 2 }}>Không tìm thấy thông tin HomeStay.</Typography>
+                <Button variant="outlined" startIcon={<ArrowLeft size={18} />} onClick={() => navigate(-1)} sx={{ color: green, borderColor: green, textTransform: "none" }}>
                     Quay lại
                 </Button>
             </Box>
         );
     }
 
-    const danhSachAnh = homeStay.danhSachHinhAnh ?? [];
-    const anhDaiDien =
-        danhSachAnh.find((anh) => anh.laAnhDaiDien)?.duongDan ||
-        danhSachAnh[0]?.duongDan;
+    const rawImgs = homeStay.danhSachHinhAnh ?? [];
+    const mainImg = rawImgs.find((a) => a.laAnhDaiDien) || rawImgs[0];
+    const images = mainImg ? [mainImg, ...rawImgs.filter((a) => a.duongDan !== mainImg.duongDan)] : [];
+    const subImgs = images.slice(1, 5);
 
-    const anhPhu = danhSachAnh
-        .filter((anh) => anh.duongDan !== anhDaiDien)
-        .slice(0, 4);
-
-    const renderContact = (
-        icon: React.ReactNode,
-        label: string,
-        value?: string
-    ) => (
-        <Box
-            sx={{
-                display: "flex",
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 2,
-            }}
-        >
-            <Box
-                sx={{
-                    width: 42,
-                    height: 42,
-                    borderRadius: 2,
-                    bgcolor: "#F0FDF4",
-                    color: green,
-                    display: "grid",
-                    placeItems: "center",
-                    flexShrink: 0,
-                }}
-            >
-                {icon}
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontSize: 13 }} color={textMuted}>
-                    {label}
-                </Typography>
-                <Typography color={textDark} sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
-                    {value || "Chưa cập nhật"}
-                </Typography>
-            </Box>
-        </Box>
-    );
+    const fullAddress = [homeStay.diaChi, homeStay.phuongXa, homeStay.tinhThanh].filter(Boolean).join(", ");
+    const contacts = [
+        { icon: <UserRound size={20} />, label: "Chủ HomeStay", value: homeStay.tenChuHomeStay },
+        { icon: <Phone size={20} />, label: "Số điện thoại", value: homeStay.soDienThoai },
+        { icon: <Mail size={20} />, label: "Email", value: homeStay.email },
+    ];
 
     return (
-        <Box sx={{ bgcolor: "#F8FAF9", minHeight: "100vh", py: { xs: 2, md: 4 } }}>
+        <Box sx={{ bgcolor: "#F8FAFC", minHeight: "100vh", py: { xs: 3, md: 5 } }}>
             <Container maxWidth="lg">
-                {/* Tiêu đề */}
-                <Box sx={{ mb: 3 }}>
-                    <Box
-                        sx={{
-                            display: "flex",
-                            flexDirection: { xs: "column", sm: "row" },
-                            justifyContent: "space-between",
-                            alignItems: { xs: "flex-start", sm: "center" },
-                            gap: 1,
-                        }}
-                    >
-                        <Box>
-                            <Typography
-                                sx={{
-                                    fontSize: { xs: 25, md: 32 },
-                                    fontWeight: 800,
-                                    color: textDark,
-                                    mb: 1,
-                                }}
-                            >
-                                {homeStay.tenHomeStay}
-                            </Typography>
+                <Button startIcon={<ArrowLeft size={18} />} onClick={() => navigate(-1)} sx={{ color: "#64748B", fontWeight: 600, textTransform: "none", mb: 2, px: 0 }}>
+                    Quay lại
+                </Button>
 
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                                <MapPin size={17} color={green} />
-                                <Typography sx={{ color: textMuted, fontSize: 14 }}>
-                                    {homeStay.diaChi}
-                                </Typography>
-                            </Box>
+                {/* Header */}
+                <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, justifyContent: "space-between", alignItems: { sm: "center" }, gap: 1, mb: 1 }}>
+                    <Typography sx={{ fontSize: { xs: 25, md: 33 }, fontWeight: 800, color: "#0F172A" }}>
+                        {homeStay.tenHomeStay}
+                    </Typography>
+                    {homeStay.tenTheLoaiHomeStay && (
+                        <Chip label={homeStay.tenTheLoaiHomeStay} sx={{ bgcolor: "#DCFCE7", color: "#166534", fontWeight: 700, borderRadius: 2 }} />
+                    )}
+                </Box>
+
+                <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 0.8, mb: 3.5 }}>
+                    <MapPin size={17} color={green} />
+                    <Typography sx={{ color: "#64748B", fontSize: 14.5 }}>{fullAddress || homeStay.diaChi}</Typography>
+                </Box>
+
+                {/* Thư viện ảnh Bento tự co giãn */}
+                <Box sx={{
+                    position: "relative", display: "grid", gap: 1.5, mb: 4.5, borderRadius: 4, overflow: "hidden",
+                    gridTemplateColumns: { xs: "1fr", md: subImgs.length ? "1.65fr 1fr" : "1fr" },
+                    height: { xs: 270, sm: 360, md: 430 }, bgcolor: "#E2E8F0",
+                }}>
+                    {images[0] ? (
+                        <Box onClick={() => setLightboxIdx(0)} sx={{ height: "100%", cursor: "pointer", overflow: "hidden", "&:hover img": { transform: "scale(1.03)" } }}>
+                            <Box component="img" src={images[0].duongDan} alt={homeStay.tenHomeStay} sx={{ width: "100%", height: "100%", objectFit: "cover", transition: "0.4s" }} />
                         </Box>
+                    ) : (
+                        <Stack sx={{ height: "100%", color: "#64748B", alignItems: "center", justifyContent: "center" }}>
+                            <ImageIcon size={42} strokeWidth={1.5} />
+                            <Typography sx={{ mt: 1 }}>Chưa có hình ảnh</Typography>
+                        </Stack>
+                    )}
 
-                        {homeStay.tenTheLoaiHomeStay && (
-                            <Chip
-                                label={homeStay.tenTheLoaiHomeStay}
-                                sx={{
-                                    bgcolor: "#DCFCE7",
-                                    color: "#166534",
-                                    fontWeight: 700,
-                                    borderRadius: 2,
-                                }}
-                            />
-                        )}
-                    </Box>
-                </Box>
-
-                {/* Thư viện ảnh */}
-                <Box
-                    sx={{
-                        display: "grid",
-                        gridTemplateColumns: { xs: "1fr", md: "1.7fr 1fr" },
-                        gap: 1.5,
-                        height: { xs: "auto", md: 420 },
-                        mb: 5,
-                    }}
-                >
-                    <Box
-                        sx={{
-                            position: "relative",
-                            height: { xs: 260, md: "100%" },
-                            borderRadius: 4,
-                            overflow: "hidden",
-                            bgcolor: "#E2E8F0",
-                        }}
-                    >
-                        {anhDaiDien ? (
-                            <Box
-                                component="img"
-                                src={anhDaiDien}
-                                alt={homeStay.tenHomeStay}
-                                sx={{
-                                    width: "100%",
-                                    height: "100%",
-                                    objectFit: "cover",
-                                }}
-                            />
-                        ) : (
-                            <Stack
-                                sx={{
-                                    height: "100%",
-                                    color: textMuted,
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                }}
-                            >
-                                <ImageIcon size={40} />
-                                <Typography>Chưa có hình ảnh</Typography>
-                            </Stack>
-                        )}
-                    </Box>
-
-                    <Box
-                        sx={{
-                            display: { xs: "none", md: "grid" },
-                            gridTemplateColumns: "1fr 1fr",
-                            gridTemplateRows: "1fr 1fr",
-                            gap: 1.5,
-                        }}
-                    >
-                        {Array.from({ length: 4 }).map((_, index) => {
-                            const anh = anhPhu[index];
-
-                            return (
-                                <Box
-                                    key={anh?.id ?? index}
-                                    sx={{
-                                        borderRadius: 3,
-                                        overflow: "hidden",
-                                        bgcolor: "#E2E8F0",
-                                    }}
-                                >
-                                    {anh ? (
-                                        <Box
-                                            component="img"
-                                            src={anh.duongDan}
-                                            alt={homeStay.tenHomeStay}
-                                            sx={{
-                                                width: "100%",
-                                                height: "100%",
-                                                objectFit: "cover",
-                                            }}
-                                        />
-                                    ) : (
-                                        <Stack
-                                            sx={{
-                                                height: "100%",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                color: "#94A3B8",
-                                            }}
-                                        >
-                                            <ImageIcon size={24} />
-                                        </Stack>
-                                    )}
+                    {subImgs.length > 0 && (
+                        <Box sx={{ display: { xs: "none", md: "grid" }, gap: 1.5, gridTemplateColumns: subImgs.length >= 2 ? "1fr 1fr" : "1fr", gridTemplateRows: subImgs.length >= 3 ? "1fr 1fr" : "1fr" }}>
+                            {subImgs.map((img, i) => (
+                                <Box key={img.id ?? i} onClick={() => setLightboxIdx(i + 1)} sx={{ height: "100%", cursor: "pointer", overflow: "hidden", "&:hover img": { transform: "scale(1.04)" } }}>
+                                    <Box component="img" src={img.duongDan} alt={homeStay.tenHomeStay} sx={{ width: "100%", height: "100%", objectFit: "cover", transition: "0.4s" }} />
                                 </Box>
-                            );
-                        })}
-                    </Box>
+                            ))}
+                        </Box>
+                    )}
+
+                    {images.length > 1 && (
+                        <Button size="small" startIcon={<ImageIcon size={16} />} onClick={() => setLightboxIdx(0)}
+                            sx={{ position: "absolute", bottom: 16, right: 16, bgcolor: "rgba(255,255,255,0.92)", color: "#0F172A", fontWeight: 700, textTransform: "none", borderRadius: 2.5, "&:hover": { bgcolor: "#fff" } }}>
+                            Xem tất cả {images.length} ảnh
+                        </Button>
+                    )}
                 </Box>
 
-                {/* Nội dung chính */}
-                <Box
-                    sx={{
-                        display: "grid",
-                        gridTemplateColumns: { xs: "1fr", md: "1.8fr 1fr" },
-                        gap: 4,
-                        alignItems: "start",
-                    }}
-                >
-                    {/* Cột trái */}
-                    <Box>
-                        <Paper elevation={0} sx={{ p: { xs: 2.5, md: 3 }, borderRadius: 3, mb: 3 }}>
-                            <Typography sx={sectionTitle}>
-                                Giới thiệu chỗ nghỉ
-                            </Typography>
-
-                            <Typography
-                                sx={{
-                                    color: "#475569",
-                                    lineHeight: 1.9,
-                                    whiteSpace: "pre-line",
-                                }}
-                            >
+                {/* Nội dung 2 cột */}
+                <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.75fr 1fr" }, gap: 3.5, alignItems: "start" }}>
+                    <Stack spacing={3}>
+                        <Paper elevation={0} sx={cardSx}>
+                            <Typography sx={{ ...titleSx, mb: 1.5 }}>Giới thiệu chỗ nghỉ</Typography>
+                            <Typography sx={{ color: "#334155", fontSize: 15, lineHeight: 1.85, whiteSpace: "pre-line" }}>
                                 {homeStay.moTa || "Chưa có mô tả cho chỗ nghỉ này."}
                             </Typography>
                         </Paper>
 
-                        <Paper elevation={0} sx={{ p: { xs: 2.5, md: 3 }, borderRadius: 3, mb: 3 }}>
-                            <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 2 }}>
-                                <Wifi color={green} size={21} />
-                                <Typography sx={{ ...sectionTitle, mb: 0 }}>
-                                    Tiện ích nổi bật
-                                </Typography>
+                        <Paper elevation={0} sx={cardSx}>
+                            <Stack direction="row" spacing={1.2} sx={{ alignItems: "center", mb: 2.5 }}>
+                                <Box sx={iconBoxSx()}><Wifi size={20} /></Box>
+                                <Typography sx={titleSx}>Tiện ích nổi bật</Typography>
                             </Stack>
-
                             {homeStay.tienIchHienThi?.length ? (
-                                <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1.2 }}>
-                                    {homeStay.tienIchHienThi.map((item, index) => (
-                                        <Chip
-                                            key={index}
-                                            label={item}
-                                            variant="outlined"
-                                            sx={{
-                                                borderColor: "#BBF7D0",
-                                                color: "#166534",
-                                                bgcolor: "#F0FDF4",
-                                                fontWeight: 500,
-                                                py: 2.2,
-                                            }}
-                                        />
+                                <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.6 }}>
+                                    {homeStay.tienIchHienThi.map((item, i) => (
+                                        <Stack key={i} direction="row" spacing={1.2} sx={{ alignItems: "center" }}>
+                                            <CheckCircle2 size={18} color={green} />
+                                            <Typography sx={{ color: "#334155", fontSize: 14.5, fontWeight: 500 }}>{item}</Typography>
+                                        </Stack>
                                     ))}
-                                </Stack>
-                            ) : (
-                                <Typography color="text.secondary" sx={{ fontSize: 14 }}>
-                                    Chưa có thông tin tiện ích.
-                                </Typography>
-                            )}
+                                </Box>
+                            ) : <Typography color="text.secondary" sx={{ fontSize: 14 }}>Chưa có thông tin tiện ích.</Typography>}
                         </Paper>
 
-                        <Paper elevation={0} sx={{ p: { xs: 2.5, md: 3 }, borderRadius: 3 }}>
-                            <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 2 }}>
-                                <Sparkles color={green} size={21} />
-                                <Typography sx={{ ...sectionTitle, mb: 0 }}>
-                                    Dịch vụ
-                                </Typography>
+                        <Paper elevation={0} sx={cardSx}>
+                            <Stack direction="row" spacing={1.2} sx={{ alignItems: "center", mb: 2.5 }}>
+                                <Box sx={iconBoxSx("#FEF3C7", "#D97706")}><Sparkles size={20} /></Box>
+                                <Typography sx={titleSx}>Dịch vụ tại chỗ nghỉ</Typography>
                             </Stack>
-
                             {homeStay.dichVuHienThi?.length ? (
-                                <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1.2 }}>
-                                    {homeStay.dichVuHienThi.map((item, index) => (
-                                        <Chip
-                                            key={index}
-                                            label={item}
-                                            variant="outlined"
-                                            sx={{
-                                                borderColor: "#CBD5E1",
-                                                color: "#334155",
-                                                bgcolor: "#F8FAFC",
-                                                fontWeight: 500,
-                                                py: 2.2,
-                                            }}
-                                        />
+                                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+                                    {homeStay.dichVuHienThi.map((item, i) => (
+                                        <Chip key={i} label={item} sx={{ bgcolor: "#F8FAFC", border: "1px solid #E2E8F0", fontWeight: 600, borderRadius: 2 }} />
                                     ))}
-                                </Stack>
-                            ) : (
-                                <Typography color="text.secondary" sx={{ fontSize: 14 }}>
-                                    Chưa có thông tin dịch vụ.
-                                </Typography>
-                            )}
+                                </Box>
+                            ) : <Typography color="text.secondary" sx={{ fontSize: 14 }}>Chưa có thông tin dịch vụ.</Typography>}
                         </Paper>
-                    </Box>
+                    </Stack>
 
-                    {/* Cột phải */}
-                    <Paper
-                        elevation={0}
-                        sx={{
-                            p: 3,
-                            borderRadius: 3,
-                            position: { md: "sticky" },
-                            top: 100,
-                        }}
-                    >
-                        <Typography sx={{ ...sectionTitle, mb: 3 }}>
-                            Thông tin chỗ nghỉ
-                        </Typography>
+                    {/* Cột liên hệ */}
+                    <Paper elevation={0} sx={{ ...cardSx, boxShadow: "0 10px 30px rgba(15, 23, 42, 0.05)", position: { md: "sticky" }, top: 96 }}>
+                        <Typography sx={{ ...titleSx, mb: 0.5 }}>Thông tin liên hệ</Typography>
+                        <Typography sx={{ color: "#64748B", fontSize: 13.5, mb: 2.5 }}>Liên hệ trực tiếp chủ nhà để được hỗ trợ</Typography>
 
-                        <Stack spacing={3}>
-                            {renderContact(
-                                <UserRound size={20} />,
-                                "Chủ HomeStay",
-                                homeStay.tenChuHomeStay
-                            )}
-
-                            {renderContact(
-                                <Phone size={20} />,
-                                "Số điện thoại",
-                                homeStay.soDienThoai
-                            )}
-
-                            {renderContact(
-                                <Mail size={20} />,
-                                "Email",
-                                homeStay.email
-                            )}
+                        <Stack spacing={2.2}>
+                            {contacts.map((c, i) => (
+                                <Stack key={i} direction="row" spacing={1.8} sx={{ alignItems: "center" }}>
+                                    <Box sx={iconBoxSx()}>{c.icon}</Box>
+                                    <Box sx={{ minWidth: 0 }}>
+                                        <Typography sx={{ fontSize: 12.5, color: "#64748B" }}>{c.label}</Typography>
+                                        <Typography color="#0F172A" sx={{ fontSize: 14.5, fontWeight: 700, overflowWrap: "anywhere" }}>
+                                            {c.value || "Chưa cập nhật"}
+                                        </Typography>
+                                    </Box>
+                                </Stack>
+                            ))}
                         </Stack>
 
-                        <Divider sx={{ my: 3 }} />
+                        {homeStay.soDienThoai && (
+                            <Button fullWidth variant="contained" href={`tel:${homeStay.soDienThoai}`} startIcon={<Phone size={18} />}
+                                sx={{ mt: 3, py: 1.25, bgcolor: green, fontWeight: 700, textTransform: "none", borderRadius: 2.5, boxShadow: "none", "&:hover": { bgcolor: "#166534" } }}>
+                                Gọi điện ngay
+                            </Button>
+                        )}
 
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
-                            <MapPin size={19} color={green} />
-                            <Typography sx={{ fontWeight: 700, color: textDark }}>
-                                Địa chỉ
-                            </Typography>
+                        <Divider sx={{ my: 2.5 }} />
+
+                        <Box sx={{ bgcolor: "#F8FAFC", p: 2, borderRadius: 2.5 }}>
+                            <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 0.5 }}>
+                                <MapPin size={17} color={green} />
+                                <Typography sx={{ fontWeight: 700, color: "#0F172A", fontSize: 14 }}>Địa chỉ chi tiết</Typography>
+                            </Stack>
+                            <Typography sx={{ color: "#64748B", fontSize: 13.5, lineHeight: 1.7 }}>{fullAddress || "Chưa cập nhật"}</Typography>
                         </Box>
-
-                        <Typography sx={{ color: textMuted, fontSize: 14, lineHeight: 1.8 }}>
-                            {[
-                                homeStay.diaChi,
-                                homeStay.phuongXa,
-                                homeStay.tinhThanh,
-                            ].filter(Boolean).join(", ")}
-                        </Typography>
                     </Paper>
                 </Box>
             </Container>
+
+            {/* Lightbox phóng to ảnh */}
+            <Dialog open={lightboxIdx !== null} onClose={() => setLightboxIdx(null)} maxWidth="lg" fullWidth slotProps={{ paper: { sx: { bgcolor: "#0F172A", borderRadius: 3 } } }}>
+                {lightboxIdx !== null && (
+                    <Box sx={{ position: "relative", textAlign: "center", p: 2 }}>
+                        <IconButton onClick={() => setLightboxIdx(null)} sx={{ position: "absolute", top: 12, right: 12, color: "#fff", bgcolor: "rgba(255,255,255,0.15)" }}>
+                            <X size={20} />
+                        </IconButton>
+                        <Box component="img" src={images[lightboxIdx]?.duongDan} sx={{ maxHeight: "78vh", maxWidth: "100%", objectFit: "contain", borderRadius: 2 }} />
+                        {images.length > 1 && (
+                            <Box sx={{ display: "flex", flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 3, mt: 1.5, color: "#fff" }}>
+                                <IconButton onClick={() => setLightboxIdx((lightboxIdx - 1 + images.length) % images.length)} sx={{ color: "#fff" }}><ChevronLeft /></IconButton>
+                                <Typography sx={{ fontSize: 14 }}>{lightboxIdx + 1} / {images.length}</Typography>
+                                <IconButton onClick={() => setLightboxIdx((lightboxIdx + 1) % images.length)} sx={{ color: "#fff" }}><ChevronRight /></IconButton>
+                            </Box>
+                        )}
+                    </Box>
+                )}
+            </Dialog>
         </Box>
     );
 }
-
-export default ChiTietHomeStay;

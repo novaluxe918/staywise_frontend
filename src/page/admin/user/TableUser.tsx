@@ -144,7 +144,6 @@ function TableUser({
                 bgcolor: '#FFFFFF',
             }}
         >
-            {/* Thanh công cụ tìm kiếm phía trên bảng */}
             <Box
                 sx={{
                     p: 2.5,
@@ -193,7 +192,6 @@ function TableUser({
                 />
             </Box>
 
-            {/* Bảng dữ liệu */}
             <TableContainer>
                 <Table sx={{ minWidth: 900 }}>
                     <TableHead>

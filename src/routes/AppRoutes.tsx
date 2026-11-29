@@ -25,7 +25,6 @@ import ChatDeXuat from "../page/owner/dexuat/ChatDeXuat";
 import QuanLyDeXuat from "../page/admin/dexuat/QuanLyDeXuat";
 import QuanLyGiuong from "../page/owner/giuong/QuanLyGiuong";
 import QuanLyGiaPhong from "../page/owner/giaphong/QuanLyGiaPhong";
-import DuDoanGia from "../page/owner/dudoangia/DuDoanGia";
 import ChiTietHomeStay from "../page/client/homestay/ChiTietHomeStay";
 
 
@@ -75,7 +74,6 @@ function AppRoutes() {
         <Route path="/de-xuat" element={<ChatDeXuat />} />
         <Route path="/giuong" element={<QuanLyGiuong />} />
         <Route path="/gia-phong" element={<QuanLyGiaPhong />} />
-        <Route path="/du-doan-gia" element={<DuDoanGia />} />
       </Route>
 
       {/* Đăng ký thông tin HomeStay */}

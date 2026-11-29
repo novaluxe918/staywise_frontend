@@ -1,4 +1,4 @@
-import type { GiaPhong, GiaPhongRequest, GiaPhongTheoPhong } from "../types/giaPhong";
+import type { AiPricePrediction, GiaPhong, GiaPhongRequest, GiaPhongTheoPhong } from "../types/giaPhong";
 import api, { type PageResponse } from "./api";
 
 export const saveGiaPhong = async (data: GiaPhongRequest) => {
@@ -61,4 +61,18 @@ export const getGiaPhongByMaPhong = async (
 ): Promise<GiaPhongTheoPhong[]> => {
     const response = await api.get(`/giaPhong/phong/${maPhong}`);
     return response.data;
+};
+
+export const duDoanGiaAI = async (data: {
+    maPhong: number;
+    ngayBatDau?: string;
+    ngayKetThuc?: string;
+}): Promise<AiPricePrediction> => {
+    const formData = new FormData();
+    formData.append("maPhong", String(data.maPhong));
+    if (data.ngayBatDau) formData.append("ngayBatDau", data.ngayBatDau + ":00");
+    if (data.ngayKetThuc) formData.append("ngayKetThuc", data.ngayKetThuc + ":00");
+
+    const res = await api.post("/giaPhong/ket-qua-ai", formData);
+    return res.data;
 };

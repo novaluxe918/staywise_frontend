@@ -1,7 +1,6 @@
 import { Box, Stack, Typography } from '@mui/material';
 import React, { useCallback, useEffect, useState } from 'react';
 import TableUser from './TableUser';
-import type { NguoiDung } from '../../../context/AuthContext';
 import type { PageResponse } from '../../../services/api';
 import { capNhatTrangThaiUser, getThongTinNguoiDung } from '../../../services/nguoiDungService';
 import type { NguoiDungResponse } from '../../../types/nguoiDung';

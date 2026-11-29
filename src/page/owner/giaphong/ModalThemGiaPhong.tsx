@@ -1,9 +1,9 @@
-
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
     Dialog, DialogTitle, DialogContent, DialogActions,
     Box, Button, TextField, Typography, IconButton,
-    Divider, Stack, MenuItem, InputAdornment, Paper
+    Divider, Stack, MenuItem, InputAdornment, Paper,
+    CircularProgress, Chip
 } from "@mui/material";
 
 import CloseIcon from "@mui/icons-material/Close";
@@ -12,8 +12,9 @@ import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 
-import type { GiaPhong, GiaPhongRequest } from "../../../types/giaPhong";
+import type { AiPricePrediction, GiaPhong, GiaPhongRequest } from "../../../types/giaPhong";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -22,6 +23,9 @@ import {
 } from "../../../schemas/giaPhongSchema";
 import type { PhongOption } from "../../../types/phong";
 
+import { showToast } from "../../../utils/toast";
+import { duDoanGiaAI } from "../../../services/giaPhongservice";
+
 interface Props {
     open: boolean;
     onClose: () => void;
@@ -29,7 +33,6 @@ interface Props {
     onSubmit: (data: GiaPhongRequest) => Promise<void>;
     duLieuUpdate: GiaPhong | null;
     loadingPhong: boolean;
-
 }
 
 const GREEN = "#15803D";
@@ -74,6 +77,8 @@ function FieldLabel({ children, icon }: {
 function ModalThemGiaPhong({
     open, onClose, danhSachPhong, onSubmit, duLieuUpdate, loadingPhong
 }: Props) {
+    const [loadingAI, setLoadingAI] = useState(false);
+    const [aiResult, setAiResult] = useState<AiPricePrediction | null>(null);
 
     const {
         register,
@@ -92,8 +97,14 @@ function ModalThemGiaPhong({
         },
     });
 
+    const selectedMaPhong = watch("maPhong");
+    const selectedNgayBatDau = watch("ngayBatDau");
+    const selectedNgayKetThuc = watch("ngayKetThuc");
+
     useEffect(() => {
         if (!open) return;
+
+        setAiResult(null);
 
         if (duLieuUpdate) {
             reset({
@@ -112,7 +123,40 @@ function ModalThemGiaPhong({
         }
     }, [open, duLieuUpdate, reset]);
 
+    
+    useEffect(() => {
+        setAiResult(null);
+    }, [selectedMaPhong]);
+
+    const handleDuDoanAI = async () => {
+        if (!selectedMaPhong) {
+            showToast("warning", "Vui lòng chọn phòng trước khi dự đoán giá!");
+            return;
+        }
+
+        try {
+            setLoadingAI(true);
+            const res = await duDoanGiaAI({
+                maPhong: selectedMaPhong,
+                ngayBatDau: selectedNgayBatDau || undefined,
+                ngayKetThuc: selectedNgayKetThuc || undefined,
+            });
+
+            setAiResult(res);
+            setValue("giaPhong", res.predictedPrice, {
+                shouldValidate: true,
+                shouldDirty: true,
+            });
+        } catch (error) {
+            console.error("Lỗi dự đoán giá AI:", error);
+            showToast("error", "Không thể dự đoán giá lúc này. Vui lòng thử lại!");
+        } finally {
+            setLoadingAI(false);
+        }
+    };
+
     const handleClose = () => {
+        setAiResult(null);
         reset();
         onClose();
     };
@@ -199,7 +243,7 @@ function ModalThemGiaPhong({
                             fullWidth
                             sx={inputStyle}
                             disabled={loadingPhong}
-                            value={watch("maPhong") ?? ""}
+                            value={selectedMaPhong ?? ""}
                             onChange={e => setValue(
                                 "maPhong",
                                 e.target.value === "" ? undefined as never : Number(e.target.value),
@@ -229,38 +273,6 @@ function ModalThemGiaPhong({
                                 Chưa có phòng nào được tạo.
                             </Typography>
                         )}
-                    </Box>
-
-                    {/* GIÁ PHÒNG */}
-                    <Box>
-                        <FieldLabel icon={<PaymentsOutlinedIcon sx={{ color: GREEN }} />}>
-                            Giá phòng
-                        </FieldLabel>
-
-                        <TextField
-                            fullWidth
-                            type="number"
-                            placeholder="Nhập giá phòng"
-                            {...register("giaPhong", { valueAsNumber: true })}
-                            error={!!errors.giaPhong}
-                            helperText={errors.giaPhong?.message}
-                            sx={inputStyle}
-                            slotProps={{
-                                htmlInput: { min: 1 },
-                                input: {
-                                    startAdornment: (
-                                        <InputAdornment position="start">₫</InputAdornment>
-                                    ),
-                                    endAdornment: (
-                                        <InputAdornment position="end">
-                                            <Typography sx={{ color: GREEN, fontSize: 12, fontWeight: 700 }}>
-                                                VNĐ
-                                            </Typography>
-                                        </InputAdornment>
-                                    )
-                                }
-                            }}
-                        />
                     </Box>
 
                     {/* THỜI GIAN */}
@@ -303,24 +315,146 @@ function ModalThemGiaPhong({
                         </Box>
                     </Box>
 
-                    {/* LƯU Ý */}
-                    <Paper elevation={0} sx={{
-                        display: "flex", gap: 1.2, p: 1.8,
-                        borderRadius: 2.5,
-                        bgcolor: "#F0FDF4",
-                        border: "1px solid #DCFCE7"
-                    }}>
-                        <InfoOutlinedIcon sx={{ color: GREEN }} />
-                        <Box>
-                            <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: "#166534" }}>
-                                Lưu ý khi thiết lập giá
+                    {/* GIÁ PHÒNG + NÚT DỰ ĐOÁN AI */}
+                    <Box>
+                        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
+                            <Typography sx={{ ...labelStyle, mb: 0 }}>
+                                <PaymentsOutlinedIcon sx={{ color: GREEN }} />
+                                Giá phòng
+                                <Box component="span" color="error.main">*</Box>
                             </Typography>
-                            <Typography sx={{ fontSize: 12, color: "#4B6652", mt: 0.4 }}>
-                                Ngày kết thúc phải sau ngày bắt đầu.
-                                Giá phòng áp dụng trong khoảng thời gian đã chọn.
-                            </Typography>
+
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                onClick={handleDuDoanAI}
+                                disabled={loadingAI || !selectedMaPhong}
+                                startIcon={
+                                    loadingAI
+                                        ? <CircularProgress size={14} color="inherit" />
+                                        : <AutoAwesomeIcon sx={{ fontSize: 16 }} />
+                                }
+                                sx={{
+                                    borderRadius: 2,
+                                    textTransform: "none",
+                                    fontSize: 12.5,
+                                    fontWeight: 700,
+                                    color: GREEN,
+                                    borderColor: "#86C99A",
+                                    bgcolor: "#F0FDF4",
+                                    "&:hover": {
+                                        bgcolor: "#DCFCE7",
+                                        borderColor: GREEN,
+                                    },
+                                }}
+                            >
+                                {loadingAI ? "Đang phân tích..." : "Dự đoán giá AI"}
+                            </Button>
                         </Box>
-                    </Paper>
+
+                        <TextField
+                            fullWidth
+                            type="number"
+                            placeholder="Nhập giá phòng hoặc bấm Dự đoán giá AI"
+                            {...register("giaPhong", { valueAsNumber: true })}
+                            error={!!errors.giaPhong}
+                            helperText={errors.giaPhong?.message}
+                            sx={inputStyle}
+                            slotProps={{
+                                htmlInput: { min: 1 },
+                                input: {
+                                    startAdornment: (
+                                        <InputAdornment position="start">₫</InputAdornment>
+                                    ),
+                                    endAdornment: (
+                                        <InputAdornment position="end">
+                                            <Typography sx={{ color: GREEN, fontSize: 12, fontWeight: 700 }}>
+                                                VNĐ
+                                            </Typography>
+                                        </InputAdornment>
+                                    )
+                                }
+                            }}
+                        />
+                    </Box>
+
+    
+                    {aiResult ? (
+                        <Paper
+                            elevation={0}
+                            sx={{
+                                p: 2,
+                                borderRadius: 2.5,
+                                bgcolor: "#F0FDF4",
+                                border: "1.5px solid #86C99A",
+                            }}
+                        >
+                            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
+                                <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 0.8 }}>
+                                    <AutoAwesomeIcon sx={{ color: GREEN, fontSize: 19 }} />
+                                    <Typography sx={{ fontSize: 13, fontWeight: 750, color: "#14532D" }}>
+                                        Phân tích định giá từ AI
+                                    </Typography>
+                                </Box>
+
+                                {aiResult.confidence && (
+                                    <Chip
+                                        label={`Độ tin cậy: ${aiResult.confidence}%`}
+                                        size="small"
+                                        sx={{
+                                            height: 22,
+                                            fontSize: 11,
+                                            fontWeight: 700,
+                                            bgcolor: "#DCFCE7",
+                                            color: "#166534",
+                                        }}
+                                    />
+                                )}
+                            </Box>
+
+                            <Typography sx={{ fontSize: 12.5, color: "#1E293B", lineHeight: 1.6 }}>
+                                {aiResult.analysis}
+                            </Typography>
+
+                            {aiResult.priceRange && (
+                                <Box
+                                    sx={{
+                                        mt: 1.2,
+                                        pt: 1,
+                                        borderTop: "1px dashed #BBF7D0",
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                    }}
+                                >
+                                    <Typography sx={{ fontSize: 11.5, color: "#475569", fontWeight: 600 }}>
+                                        Biên độ giá thị trường đề xuất:
+                                    </Typography>
+                                    <Typography sx={{ fontSize: 12, color: GREEN, fontWeight: 750 }}>
+                                        {aiResult.priceRange.min.toLocaleString("vi-VN")}đ – {aiResult.priceRange.max.toLocaleString("vi-VN")}đ / đêm
+                                    </Typography>
+                                </Box>
+                            )}
+                        </Paper>
+                    ) : (
+                        <Paper elevation={0} sx={{
+                            display: "flex", gap: 1.2, p: 1.8,
+                            borderRadius: 2.5,
+                            bgcolor: "#F0FDF4",
+                            border: "1px solid #DCFCE7"
+                        }}>
+                            <InfoOutlinedIcon sx={{ color: GREEN }} />
+                            <Box>
+                                <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: "#166534" }}>
+                                    Lưu ý khi thiết lập giá
+                                </Typography>
+                                <Typography sx={{ fontSize: 12, color: "#4B6652", mt: 0.4 }}>
+                                    Ngày kết thúc phải sau ngày bắt đầu.
+                                    Giá phòng áp dụng trong khoảng thời gian đã chọn.
+                                </Typography>
+                            </Box>
+                        </Paper>
+                    )}
 
                 </Stack>
             </DialogContent>

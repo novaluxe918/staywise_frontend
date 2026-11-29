@@ -23,3 +23,14 @@ export interface GiaPhongTheoPhong {
     ngayBatDau: string;
     ngayKetThuc: string;
 }
+
+export interface AiPricePrediction {
+    predictedPrice: number;
+    confidence?: number;
+    currency: string;
+    priceRange: {
+        min: number;
+        max: number;
+    };
+    analysis: string;
+}
