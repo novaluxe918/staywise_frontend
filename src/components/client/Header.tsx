@@ -4,7 +4,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   AppBar, Avatar, Box, Button, Container, Divider, Drawer,
   IconButton, List, ListItem, ListItemButton, ListItemText,
-  Menu, MenuItem, Stack, Toolbar, Tooltip, Typography, alpha,
+  Menu, MenuItem, Stack, Toolbar, Typography, alpha,
 } from "@mui/material";
 import {
   Heart, LogIn, LogOut, Menu as MenuIcon,
@@ -301,22 +301,6 @@ function Header() {
                 alignItems: "center",
               }}
             >
-              <Tooltip title="Phòng yêu thích">
-                <IconButton
-                  component={Link}
-                  to="/yeu-thich"
-                  sx={{
-                    width: 42,
-                    height: 42,
-                    borderRadius: "12px",
-                    color: MUTED,
-                    bgcolor: "#f8fafc",
-                    "&:hover": { color: "#e11d48", bgcolor: "#fff1f2" },
-                  }}
-                >
-                  <Heart size={19} />
-                </IconButton>
-              </Tooltip>
 
               {nguoiDung ? (
                 <>
