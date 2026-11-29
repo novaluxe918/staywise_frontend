@@ -1,10 +1,10 @@
 import type { Phong, PhongRequest } from "../types/phong";
 import api, { type PageResponse } from "./api";
 
+
 export const savePhong = async (data: PhongRequest) => {
     const formData = new FormData();
 
-    // Nếu có ID thì gửi lên để cập nhật
     if (data.id) {
         formData.append("id", String(data.id));
     }
@@ -16,7 +16,7 @@ export const savePhong = async (data: PhongRequest) => {
     formData.append("loaiPhong", data.loaiPhong);
 
     // Danh sách giường
-    data.danhSachGiuong.forEach((item, index) => {
+    data.danhSachGiuong?.forEach((item, index) => {
         formData.append(
             `danhSachGiuong[${index}].maLoaiGiuong`,
             String(item.maLoaiGiuong)
@@ -28,8 +28,8 @@ export const savePhong = async (data: PhongRequest) => {
         );
     });
 
-    // Danh sách sức chứa
-    data.danhSachSoNguoi.forEach((item, index) => {
+  
+    data.danhSachSoNguoi?.forEach((item, index) => {
         formData.append(
             `danhSachSoNguoi[${index}].theLoaiNguoi`,
             item.theLoaiNguoi
@@ -38,6 +38,14 @@ export const savePhong = async (data: PhongRequest) => {
         formData.append(
             `danhSachSoNguoi[${index}].soLuong`,
             String(item.soLuong)
+        );
+    });
+
+    
+    data.danhSachMaTienIch?.forEach((id, index) => {
+        formData.append(
+            `danhSachMaTienIch[${index}]`,
+            String(id)
         );
     });
 

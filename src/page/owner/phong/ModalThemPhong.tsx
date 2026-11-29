@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from "react";
+
 import {
     Dialog,
     DialogTitle,
@@ -21,6 +22,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import MeetingRoomOutlinedIcon from "@mui/icons-material/MeetingRoomOutlined";
 import KingBedOutlinedIcon from "@mui/icons-material/KingBedOutlined";
 import SquareFootOutlinedIcon from "@mui/icons-material/SquareFootOutlined";
+import WifiOutlinedIcon from "@mui/icons-material/WifiOutlined";
 
 import {
     danhSachLoaiPhong,
@@ -32,14 +34,21 @@ import {
 } from "../../../types/phong";
 
 import type { LoaiGiuong } from "../../../types/giuong";
+import type { TienIch } from "../../../types/tienIch";
+
 import { savePhong } from "../../../services/phongService";
 import { showAllGiuong } from "../../../services/giuongService";
 
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { phongSchema, type PhongFormData } from "../../../schemas/phongSchema";
-import { toast } from "../../../utils/toast";
+import {
+    phongSchema,
+    type PhongFormData,
+} from "../../../schemas/phongSchema";
 
+import { toast } from "../../../utils/toast";
+import { getAllTienIch } from "../../../services/tienIchService";
 
 interface Props {
     open: boolean;
@@ -73,7 +82,12 @@ function ModalThemPhong({
 }: Props) {
 
     const [danhSachGiuong, setDanhSachGiuong] = useState<LoaiGiuong[]>([]);
+    const [danhSachTienIch, setDanhSachTienIch] = useState<TienIch[]>([]);
+
+    const [danhSachMaTienIch, setDanhSachMaTienIch] = useState<number[]>([]);
+
     const [loadingGiuong, setLoadingGiuong] = useState(false);
+    const [loadingTienIch, setLoadingTienIch] = useState(false);
     const [loading, setLoading] = useState(false);
 
     const {
@@ -96,10 +110,13 @@ function ModalThemPhong({
         if (!open) return;
 
         if (!duLieuUpdate) {
+            setDanhSachMaTienIch([]);
+
             reset({
                 ...giaTriMacDinh,
                 danhSachSoNguoi: taoDanhSachSoNguoiMacDinh(),
             });
+
             return;
         }
 
@@ -122,7 +139,14 @@ function ModalThemPhong({
                     )?.soLuong ?? 0,
             })),
         });
+
+        // Khôi phục tiện nghi đã chọn khi sửa phòng
+        setDanhSachMaTienIch(
+            duLieuUpdate.danhSachMaTienIch ?? []
+        );
+
     }, [open, duLieuUpdate, reset]);
+
 
     useEffect(() => {
         if (!open) return;
@@ -134,16 +158,46 @@ function ModalThemPhong({
                 const response = await showAllGiuong("", 0, 100);
 
                 setDanhSachGiuong(response.content);
+
             } catch (error) {
                 console.error("Lỗi lấy danh sách giường:", error);
                 toast.error("Không thể tải danh sách loại giường!");
+
             } finally {
                 setLoadingGiuong(false);
             }
         };
 
         layDanhSachGiuong();
+
     }, [open]);
+
+
+
+    useEffect(() => {
+        if (!open) return;
+
+        const layTienIch = async () => {
+            try {
+                setLoadingTienIch(true);
+
+                const response = await getAllTienIch("", 0, 100);
+
+                setDanhSachTienIch(response.content);
+
+            } catch (error) {
+                console.error("Lỗi lấy danh sách tiện nghi:", error);
+                toast.error("Không thể tải danh sách tiện nghi phòng!");
+
+            } finally {
+                setLoadingTienIch(false);
+            }
+        };
+
+        layTienIch();
+
+    }, [open]);
+
 
     const handleChonGiuong = (id: number) => {
         const daChon = giuongDaChon.some(
@@ -154,10 +208,14 @@ function ModalThemPhong({
             "giuongDaChon",
             daChon
                 ? giuongDaChon.filter(item => item.maLoaiGiuong !== id)
-                : [...giuongDaChon, { maLoaiGiuong: id, soLuong: 1 }],
+                : [...giuongDaChon, {
+                    maLoaiGiuong: id,
+                    soLuong: 1,
+                }],
             { shouldValidate: true }
         );
     };
+
 
     const handleSoLuongGiuong = (id: number, soLuong: number) => {
         setValue(
@@ -170,6 +228,18 @@ function ModalThemPhong({
             { shouldValidate: true }
         );
     };
+
+    // ================= CHỌN TIỆN NGHI =================
+
+    const handleChonTienIch = (id: number) => {
+        setDanhSachMaTienIch(prev =>
+            prev.includes(id)
+                ? prev.filter(item => item !== id)
+                : [...prev, id]
+        );
+    };
+
+    // ================= SỐ LƯỢNG NGƯỜI =================
 
     const handleSoLuongNguoi = (
         loaiNguoi: SoNguoiRequest["theLoaiNguoi"],
@@ -186,21 +256,30 @@ function ModalThemPhong({
         );
     };
 
+    // ================= SUBMIT =================
+
     const onSubmit = async (data: PhongFormData) => {
         try {
             setLoading(true);
 
             const duLieu: PhongRequest = {
                 ...(duLieuUpdate ? { id: duLieuUpdate.id } : {}),
+
                 maHomeStay,
+
                 tenPhong: data.tenPhong,
                 moTa: data.moTa,
                 dienTich: Number(data.dienTich),
                 loaiPhong: data.loaiPhong as LoaiPhong,
+
                 danhSachGiuong: data.giuongDaChon,
+
                 danhSachSoNguoi: data.danhSachSoNguoi.filter(
                     item => item.soLuong > 0
                 ),
+
+                // Gửi danh sách ID tiện nghi phòng
+                danhSachMaTienIch: danhSachMaTienIch,
             };
 
             await savePhong(duLieu);
@@ -214,6 +293,8 @@ function ModalThemPhong({
                 danhSachSoNguoi: taoDanhSachSoNguoiMacDinh(),
             });
 
+            setDanhSachMaTienIch([]);
+
             onClose();
             onSuccess?.();
 
@@ -224,11 +305,13 @@ function ModalThemPhong({
             toast.error(
                 `${duLieuUpdate ? "Cập nhật" : "Thêm"} phòng thất bại!`
             );
+
         } finally {
             setLoading(false);
         }
     };
 
+    // ================= GIAO DIỆN =================
 
     return (
         <Dialog
@@ -255,8 +338,14 @@ function ModalThemPhong({
                     py: 2.5,
                 }}
             >
-                <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 2 }}>
-
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 2,
+                    }}
+                >
                     <Box
                         sx={{
                             width: 48,
@@ -281,7 +370,9 @@ function ModalThemPhong({
                                 color: "#185C35",
                             }}
                         >
-                            {duLieuUpdate ? "Cập nhật phòng" : "Thêm phòng mới"}
+                            {duLieuUpdate
+                                ? "Cập nhật phòng"
+                                : "Thêm phòng mới"}
                         </Typography>
 
                         <Typography sx={{ fontSize: 13, color: "#668573" }}>
@@ -298,7 +389,6 @@ function ModalThemPhong({
                     >
                         <CloseIcon />
                     </IconButton>
-
                 </Box>
             </DialogTitle>
 
@@ -314,7 +404,10 @@ function ModalThemPhong({
                             component="div"
                             sx={{ fontWeight: 600, mb: 1, fontSize: 14 }}
                         >
-                            Tên phòng <Typography component="span" color="error">*</Typography>
+                            Tên phòng{" "}
+                            <Typography component="span" color="error">
+                                *
+                            </Typography>
                         </Typography>
 
                         <TextField
@@ -334,7 +427,10 @@ function ModalThemPhong({
                             component="div"
                             sx={{ fontWeight: 600, mb: 1.5, fontSize: 14 }}
                         >
-                            Loại phòng <Typography component="span" color="error">*</Typography>
+                            Loại phòng{" "}
+                            <Typography component="span" color="error">
+                                *
+                            </Typography>
                         </Typography>
 
                         <Box
@@ -346,7 +442,8 @@ function ModalThemPhong({
                             }}
                         >
                             {danhSachLoaiPhong.map(loai => {
-                                const selected = loaiPhongDaChon === loai.value;
+                                const selected =
+                                    loaiPhongDaChon === loai.value;
 
                                 return (
                                     <Paper
@@ -364,7 +461,9 @@ function ModalThemPhong({
                                             border: selected
                                                 ? "2px solid #299653"
                                                 : "1px solid #E0E8E2",
-                                            bgcolor: selected ? "#F0FAF3" : "#fff",
+                                            bgcolor: selected
+                                                ? "#F0FAF3"
+                                                : "#fff",
                                             transition: "0.2s",
                                             "&:hover": {
                                                 borderColor: "#299653",
@@ -372,13 +471,30 @@ function ModalThemPhong({
                                             },
                                         }}
                                     >
-                                        <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
+                                        <Stack
+                                            direction="row"
+                                            sx={{
+                                                alignItems: "center",
+                                                gap: 1,
+                                            }}
+                                        >
                                             <Box sx={{ flex: 1 }}>
-                                                <Typography sx={{ fontWeight: 600, fontSize: 13, color: "#285C3B" }}>
+                                                <Typography
+                                                    sx={{
+                                                        fontWeight: 600,
+                                                        fontSize: 13,
+                                                        color: "#285C3B",
+                                                    }}
+                                                >
                                                     {loai.label}
                                                 </Typography>
 
-                                                <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
+                                                <Typography
+                                                    sx={{
+                                                        fontSize: 11,
+                                                        color: "text.secondary",
+                                                    }}
+                                                >
                                                     {loai.description}
                                                 </Typography>
                                             </Box>
@@ -407,7 +523,13 @@ function ModalThemPhong({
                         </Box>
 
                         {errors.loaiPhong && (
-                            <Typography sx={{ color: "error.main", fontSize: 12, mt: 1 }}>
+                            <Typography
+                                sx={{
+                                    color: "error.main",
+                                    fontSize: 12,
+                                    mt: 1,
+                                }}
+                            >
                                 {errors.loaiPhong.message}
                             </Typography>
                         )}
@@ -416,8 +538,16 @@ function ModalThemPhong({
                     {/* DANH SÁCH GIƯỜNG */}
 
                     <Box>
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                                mb: 1.5,
+                            }}
+                        >
                             <KingBedOutlinedIcon sx={{ color: "#299653" }} />
+
                             <Typography sx={{ fontWeight: 600, fontSize: 14 }}>
                                 Danh sách giường
                             </Typography>
@@ -429,13 +559,15 @@ function ModalThemPhong({
                             </Typography>
                         ) : danhSachGiuong.length === 0 ? (
                             <Typography color="text.secondary">
-                                Chưa có loại giường nào. Vui lòng thêm loại giường trước.
+                                Chưa có loại giường nào. Vui lòng thêm loại
+                                giường trước.
                             </Typography>
                         ) : (
                             <Stack spacing={1.2}>
                                 {danhSachGiuong.map(giuong => {
                                     const selected = giuongDaChon.find(
-                                        item => item.maLoaiGiuong === giuong.id
+                                        item =>
+                                            item.maLoaiGiuong === giuong.id
                                     );
 
                                     return (
@@ -445,14 +577,28 @@ function ModalThemPhong({
                                             sx={{
                                                 p: 1.2,
                                                 borderRadius: 2,
-                                                borderColor: selected ? "#299653" : "#E0E8E2",
-                                                bgcolor: selected ? "#F3FAF5" : "#fff",
+                                                borderColor: selected
+                                                    ? "#299653"
+                                                    : "#E0E8E2",
+                                                bgcolor: selected
+                                                    ? "#F3FAF5"
+                                                    : "#fff",
                                             }}
                                         >
-                                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                            <Box
+                                                sx={{
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    gap: 1,
+                                                }}
+                                            >
                                                 <Checkbox
                                                     checked={!!selected}
-                                                    onChange={() => handleChonGiuong(giuong.id)}
+                                                    onChange={() =>
+                                                        handleChonGiuong(
+                                                            giuong.id
+                                                        )
+                                                    }
                                                     sx={{
                                                         color: "#A5B8AA",
                                                         "&.Mui-checked": {
@@ -462,7 +608,12 @@ function ModalThemPhong({
                                                 />
 
                                                 <Box sx={{ flex: 1 }}>
-                                                    <Typography sx={{ fontWeight: 600, fontSize: 13 }}>
+                                                    <Typography
+                                                        sx={{
+                                                            fontWeight: 600,
+                                                            fontSize: 13,
+                                                        }}
+                                                    >
                                                         {giuong.tenGiuong}
                                                     </Typography>
                                                 </Box>
@@ -478,7 +629,12 @@ function ModalThemPhong({
                                                                 giuong.id,
                                                                 Math.max(
                                                                     1,
-                                                                    Math.min(20, Number(e.target.value))
+                                                                    Math.min(
+                                                                        20,
+                                                                        Number(
+                                                                            e.target.value
+                                                                        )
+                                                                    )
                                                                 )
                                                             )
                                                         }
@@ -499,17 +655,144 @@ function ModalThemPhong({
                         )}
                     </Box>
 
+                    {/* TIỆN NGHI PHÒNG */}
+
+                    <Box>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                                mb: 1.5,
+                            }}
+                        >
+                            <WifiOutlinedIcon sx={{ color: "#299653" }} />
+
+                            <Typography sx={{ fontWeight: 600, fontSize: 14 }}>
+                                Tiện nghi phòng
+                            </Typography>
+
+                            <Box sx={{ flex: 1 }} />
+
+                            <Typography
+                                sx={{
+                                    fontSize: 12,
+                                    color: "#299653",
+                                    fontWeight: 600,
+                                }}
+                            >
+                                Đã chọn: {danhSachMaTienIch.length}
+                            </Typography>
+                        </Box>
+
+                        {loadingTienIch ? (
+                            <Typography color="text.secondary">
+                                Đang tải danh sách tiện nghi...
+                            </Typography>
+                        ) : danhSachTienIch.length === 0 ? (
+                            <Typography color="text.secondary">
+                                Chưa có tiện nghi phòng.
+                            </Typography>
+                        ) : (
+                            <Box
+                                sx={{
+                                    display: "grid",
+                                    gridTemplateColumns: {
+                                        xs: "1fr",
+                                        sm: "repeat(2, 1fr)",
+                                    },
+                                    gap: 1.2,
+                                }}
+                            >
+                                {danhSachTienIch.map(item => {
+                                    const selected =
+                                        danhSachMaTienIch.includes(item.id);
+
+                                    return (
+                                        <Paper
+                                            key={item.id}
+                                            variant="outlined"
+                                            sx={{
+                                                p: 1.2,
+                                                borderRadius: 2,
+                                                borderColor: selected
+                                                    ? "#299653"
+                                                    : "#E0E8E2",
+                                                bgcolor: selected
+                                                    ? "#F3FAF5"
+                                                    : "#fff",
+                                                transition: "0.2s",
+                                            }}
+                                        >
+                                            <Box
+                                                sx={{
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    gap: 1,
+                                                }}
+                                            >
+                                                <Checkbox
+                                                    checked={selected}
+                                                    onChange={() =>
+                                                        handleChonTienIch(
+                                                            item.id
+                                                        )
+                                                    }
+                                                    sx={{
+                                                        color: "#A5B8AA",
+                                                        "&.Mui-checked": {
+                                                            color: "#299653",
+                                                        },
+                                                    }}
+                                                />
+
+                                                <Box sx={{ flex: 1 }}>
+                                                    <Typography
+                                                        sx={{
+                                                            fontWeight: 600,
+                                                            fontSize: 13,
+                                                        }}
+                                                    >
+                                                        {item.tenTienIch}
+                                                    </Typography>
+
+                                                    {item.moTa && (
+                                                        <Typography
+                                                            sx={{
+                                                                fontSize: 11,
+                                                                color: "text.secondary",
+                                                            }}
+                                                        >
+                                                            {item.moTa}
+                                                        </Typography>
+                                                    )}
+                                                </Box>
+                                            </Box>
+                                        </Paper>
+                                    );
+                                })}
+                            </Box>
+                        )}
+                    </Box>
+
                     {/* SỨC CHỨA */}
 
                     <Box>
-                        <Typography sx={{ fontWeight: 600, mb: 1.5, fontSize: 14 }}>
+                        <Typography
+                            sx={{
+                                fontWeight: 600,
+                                mb: 1.5,
+                                fontSize: 14,
+                            }}
+                        >
                             Sức chứa phòng
                         </Typography>
 
                         <Stack direction="row" spacing={2}>
                             {danhSachTheLoaiNguoi.map(loaiNguoi => {
                                 const soLuong = danhSachSoNguoi.find(
-                                    item => item.theLoaiNguoi === loaiNguoi.value
+                                    item =>
+                                        item.theLoaiNguoi === loaiNguoi.value
                                 )?.soLuong ?? 0;
 
                                 return (
@@ -523,7 +806,10 @@ function ModalThemPhong({
                                         onChange={e =>
                                             handleSoLuongNguoi(
                                                 loaiNguoi.value,
-                                                Math.max(0, Number(e.target.value))
+                                                Math.max(
+                                                    0,
+                                                    Number(e.target.value)
+                                                )
                                             )
                                         }
                                         slotProps={{
@@ -547,7 +833,13 @@ function ModalThemPhong({
                     {/* DIỆN TÍCH */}
 
                     <Box>
-                        <Typography sx={{ fontWeight: 600, mb: 1, fontSize: 14 }}>
+                        <Typography
+                            sx={{
+                                fontWeight: 600,
+                                mb: 1,
+                                fontSize: 14,
+                            }}
+                        >
                             Diện tích phòng
                         </Typography>
 
@@ -563,7 +855,9 @@ function ModalThemPhong({
                                 input: {
                                     startAdornment: (
                                         <InputAdornment position="start">
-                                            <SquareFootOutlinedIcon sx={{ color: "#299653" }} />
+                                            <SquareFootOutlinedIcon
+                                                sx={{ color: "#299653" }}
+                                            />
                                         </InputAdornment>
                                     ),
                                     endAdornment: (
@@ -580,7 +874,13 @@ function ModalThemPhong({
                     {/* MÔ TẢ */}
 
                     <Box>
-                        <Typography sx={{ fontWeight: 600, mb: 1, fontSize: 14 }}>
+                        <Typography
+                            sx={{
+                                fontWeight: 600,
+                                mb: 1,
+                                fontSize: 14,
+                            }}
+                        >
                             Mô tả phòng
                         </Typography>
 
@@ -625,7 +925,11 @@ function ModalThemPhong({
                 <Button
                     variant="contained"
                     onClick={handleSubmit(onSubmit)}
-                    disabled={loading || loadingGiuong}
+                    disabled={
+                        loading ||
+                        loadingGiuong ||
+                        loadingTienIch
+                    }
                     sx={{
                         borderRadius: 2,
                         px: 3,

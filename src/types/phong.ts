@@ -1,3 +1,4 @@
+
 export type TheLoaiNguoi = "NGUOI_LON" | "TRE_EM";
 
 export type LoaiPhong =
@@ -14,43 +15,42 @@ export const danhSachLoaiPhong: {
     label: string;
     description: string;
 }[] = [
-        {
-            value: "PHONG_DON",
-            label: "Phòng đơn",
-            description: "Phù hợp 1 - 2 khách",
-        },
-        {
-            value: "PHONG_DOI",
-            label: "Phòng đôi",
-            description: "Phù hợp 2 khách",
-        },
-        {
-            value: "PHONG_GIA_DINH",
-            label: "Phòng gia đình",
-            description: "Phù hợp gia đình",
-        },
-        {
-            value: "PHONG_DORM",
-            label: "Phòng tập thể",
-            description: "Phù hợp nhóm khách",
-        },
-        {
-            value: "PHONG_VIP",
-            label: "Phòng VIP",
-            description: "Không gian cao cấp",
-        },
-        {
-            value: "PHONG_STUDIO",
-            label: "Phòng Studio",
-            description: "Không gian tiện nghi",
-        },
-        {
-            value: "PHONG_BUNGALOW",
-            label: "Bungalow",
-            description: "Không gian nghỉ dưỡng riêng",
-        },
-    ];
-
+    {
+        value: "PHONG_DON",
+        label: "Phòng đơn",
+        description: "Phù hợp 1 - 2 khách",
+    },
+    {
+        value: "PHONG_DOI",
+        label: "Phòng đôi",
+        description: "Phù hợp 2 khách",
+    },
+    {
+        value: "PHONG_GIA_DINH",
+        label: "Phòng gia đình",
+        description: "Phù hợp gia đình",
+    },
+    {
+        value: "PHONG_DORM",
+        label: "Phòng tập thể",
+        description: "Phù hợp nhóm khách",
+    },
+    {
+        value: "PHONG_VIP",
+        label: "Phòng VIP",
+        description: "Không gian cao cấp",
+    },
+    {
+        value: "PHONG_STUDIO",
+        label: "Phòng Studio",
+        description: "Không gian tiện nghi",
+    },
+    {
+        value: "PHONG_BUNGALOW",
+        label: "Bungalow",
+        description: "Không gian nghỉ dưỡng riêng",
+    },
+];
 
 export interface ChiTietGiuongRequest {
     maLoaiGiuong: number;
@@ -75,7 +75,6 @@ export interface SoNguoi {
     theLoaiNguoi: TheLoaiNguoi;
 }
 
-
 export interface Phong {
     id: number;
     maHomeStay: number;
@@ -87,8 +86,9 @@ export interface Phong {
     ngayTao?: string;
 
     danhSachGiuong: ChiTietGiuong[];
-
     danhSachSoNguoi: SoNguoi[];
+
+    danhSachMaTienIch?: number[];
 }
 
 export interface PhongRequest {
@@ -98,25 +98,29 @@ export interface PhongRequest {
     moTa: string;
     dienTich: number;
     loaiPhong: LoaiPhong;
+
     danhSachGiuong: ChiTietGiuongRequest[];
     danhSachSoNguoi: SoNguoiRequest[];
+
+  
+    danhSachMaTienIch: number[];
 }
 
 export const danhSachTheLoaiNguoi: {
     value: TheLoaiNguoi;
     label: string;
 }[] = [
-        {
-            value: "NGUOI_LON",
-            label: "Người lớn",
-        },
-        {
-            value: "TRE_EM",
-            label: "Trẻ em",
-        },
-    ];
+    {
+        value: "NGUOI_LON",
+        label: "Người lớn",
+    },
+    {
+        value: "TRE_EM",
+        label: "Trẻ em",
+    },
+];
 
-   export interface PhongOption {
+export interface PhongOption {
     id: number;
     tenPhong: string;
 }

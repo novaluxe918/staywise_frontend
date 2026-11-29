@@ -29,6 +29,7 @@ import {
     PersonOutlineOutlined,
     PlayCircleOutlineOutlined,
     SearchRounded,
+    VisibilityOutlined as VisibilityOutlinedIcon,
 } from "@mui/icons-material";
 import type { PageResponse } from "../../../services/api";
 import type { HomeStay } from "../../../types/homestay";
@@ -184,9 +185,12 @@ const getTrangThaiHomeStayInfo = (trangThai?: string) => {
 interface Props {
     reloadTrigger: number;
     handleXetDuyet: (item: HomeStay) => void;
+    handleXemChiTiet: (item: HomeStay) => void;
+    handleTamNgung: (item: HomeStay) => void;
+    handleMoModalXoa: (item:HomeStay) => void;
 }
 
-function TableHomeStay({ handleXetDuyet, reloadTrigger }: Props) {
+function TableHomeStay({ handleXetDuyet, reloadTrigger, handleXemChiTiet, handleTamNgung, handleMoModalXoa }: Props) {
     const [dataPage, setDataPage] = useState<PageResponse<HomeStay> | null>(null);
     const [loading, setLoading] = useState(false);
     const [tuKhoa, setTuKhoa] = useState("");
@@ -542,6 +546,21 @@ function TableHomeStay({ handleXetDuyet, reloadTrigger }: Props) {
                                                     spacing={0.8}
                                                     sx={{ justifyContent: "flex-end" }}
                                                 >
+                                                    <Tooltip title="Xem chi tiết HomeStay">
+                                                        <IconButton
+                                                            color="primary"
+                                                            size="small"
+                                                            onClick={() => handleXemChiTiet(item)}
+                                                            sx={{
+                                                                bgcolor: '#eff6ff',
+                                                                '&:hover': {
+                                                                    bgcolor: '#dbeafe',
+                                                                },
+                                                            }}
+                                                        >
+                                                            <VisibilityOutlinedIcon fontSize="small" />
+                                                        </IconButton>
+                                                    </Tooltip>
                                                     {/* Chờ duyệt */}
                                                     {item.trangThaiHomeStay === "CHO_DUYET" && (
                                                         <Tooltip title="Xét duyệt HomeStay" arrow>
@@ -569,7 +588,7 @@ function TableHomeStay({ handleXetDuyet, reloadTrigger }: Props) {
                                                         <Tooltip title="Tạm ngưng kinh doanh" arrow>
                                                             <IconButton
                                                                 size="small"
-                                                                // onClick={() => handleTamNgung(item)}
+                                                                onClick={() => handleTamNgung(item)}
                                                                 sx={{
                                                                     color: "#d97706",
                                                                     bgcolor: "#fffbeb",
@@ -614,6 +633,7 @@ function TableHomeStay({ handleXetDuyet, reloadTrigger }: Props) {
                                                     <Tooltip title="Xóa HomeStay" arrow>
                                                         <IconButton
                                                             size="small"
+                                                            onClick={() => handleMoModalXoa(item)}
                                                             sx={{
                                                                 color: "#64748b",
                                                                 bgcolor: "#f8fafc",

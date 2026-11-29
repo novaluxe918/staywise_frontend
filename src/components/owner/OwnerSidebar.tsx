@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -9,21 +8,14 @@ import {
   CalendarDays,
   ShieldCheck,
   ChevronRight,
-  MessageCircle,
-  BedIcon,
+  MessageCircleHeart,
+  BedSingle,
 } from "lucide-react";
-
-import {
-  Box,
-  Typography,
-  Chip,
-  Stack,
-  Paper,
-} from "@mui/material";
+import { Box, Typography, Chip, Stack } from "@mui/material";
 
 import logo from "../../assets/logo.png";
 
-const menus = [
+const MENUS = [
   {
     title: "Nghiệp vụ vận hành",
     items: [
@@ -31,7 +23,7 @@ const menus = [
       { name: "Quản lý Phòng", path: "/quan-ly-phong", icon: BedDouble },
       { name: "Bảng giá & Mùa vụ", path: "/gia-phong", icon: CalendarDays },
       { name: "Quản lý Đặt phòng", path: "/quan-ly-dat-phong", icon: CalendarCheck },
-      { name: "Quản lý Giường", path: "/giuong", icon: BedIcon },
+      { name: "Quản lý Giường", path: "/giuong", icon: BedSingle },
     ],
   },
   {
@@ -42,7 +34,7 @@ const menus = [
       {
         name: "Đề xuất tiện ích / dịch vụ",
         path: "/de-xuat",
-        icon: MessageCircle,
+        icon: MessageCircleHeart,
       },
     ],
   },
@@ -61,35 +53,38 @@ export default function OwnerSidebar() {
         height: "100vh",
         display: "flex",
         flexDirection: "column",
-        bgcolor: "#FFFFFF",
-        borderRight: "1px solid #E2E8F0",
-        boxShadow: "2px 0 12px rgba(15, 23, 42, 0.03)",
+        bgcolor: "rgba(255, 255, 255, 0.86)",
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+        borderRight: "1px solid rgba(226, 232, 240, 0.85)",
+        boxShadow: "4px 0 28px -6px rgba(15, 23, 42, 0.04)",
       }}
     >
-      {/* Brand Header */}
+      {/* Brand Header (Cao 74px đồng bộ đường kẻ ngang với HeaderOwner) */}
       <Box
         sx={{
           display: "flex",
-          flexDirection: "row",
           alignItems: "center",
           gap: 1.5,
-          px: 3,
-          py: 2.5,
-          minHeight: 85,
-          borderBottom: "1px solid #F1F5F9",
+          px: 2.75,
+          height: 74,
+          flexShrink: 0,
+          borderBottom: "1px solid rgba(226, 232, 240, 0.75)",
         }}
       >
-        {/* Logo */}
         <Box
           sx={{
-            width: 48,
-            height: 48,
+            width: 44,
+            height: 44,
             flexShrink: 0,
-            overflow: "hidden",
-            borderRadius: "12px",
+            borderRadius: "13px",
+            p: 0.6,
+            bgcolor: "#ecfdf5",
+            border: "1px solid #a7f3d0",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            boxShadow: "0 4px 12px rgba(16, 185, 129, 0.12)",
           }}
         >
           <Box
@@ -100,13 +95,11 @@ export default function OwnerSidebar() {
               width: "100%",
               height: "100%",
               objectFit: "contain",
-              imageRendering: "auto",
               display: "block",
             }}
           />
         </Box>
 
-        {/* Brand Name */}
         <Box sx={{ minWidth: 0 }}>
           <Box
             sx={{
@@ -118,10 +111,11 @@ export default function OwnerSidebar() {
           >
             <Typography
               sx={{
-                fontSize: 19,
+                fontSize: 18.5,
                 fontWeight: 900,
-                letterSpacing: "-0.6px",
-                color: "#1E293B",
+                letterSpacing: "-0.5px",
+                color: "#0f172a",
+                lineHeight: 1.1,
               }}
             >
               STAY
@@ -134,28 +128,28 @@ export default function OwnerSidebar() {
               label="HOST"
               size="small"
               sx={{
-                height: 19,
-                borderRadius: "5px",
-                bgcolor: "#ECFDF5",
-                color: "#047857",
-                fontSize: 9,
+                height: 18,
+                borderRadius: "6px",
+                background: "linear-gradient(135deg, #10b981 0%, #0d9488 100%)",
+                color: "#ffffff",
+                fontSize: 9.5,
                 fontWeight: 800,
-                "& .MuiChip-label": {
-                  px: 0.8,
-                },
+                letterSpacing: 0.4,
+                "& .MuiChip-label": { px: 0.8 },
               }}
             />
           </Box>
 
           <Typography
             sx={{
-              mt: 0.3,
-              fontSize: 10.5,
-              color: "#94A3B8",
+              mt: 0.35,
+              fontSize: 11,
+              fontWeight: 500,
+              color: "#64748b",
               whiteSpace: "nowrap",
             }}
           >
-            Hệ thống quản trị cơ sở lưu trú
+            Quản trị cơ sở lưu trú
           </Typography>
         </Box>
       </Box>
@@ -168,32 +162,30 @@ export default function OwnerSidebar() {
           overflowY: "auto",
           px: 2,
           py: 2.5,
-          "&::-webkit-scrollbar": {
-            width: 5,
-          },
+          "&::-webkit-scrollbar": { width: 4 },
           "&::-webkit-scrollbar-thumb": {
-            bgcolor: "#E2E8F0",
+            bgcolor: "#cbd5e1",
             borderRadius: 10,
           },
         }}
       >
-        {menus.map((menu) => (
+        {MENUS.map((menu) => (
           <Box key={menu.title} sx={{ mb: 3 }}>
             <Typography
               sx={{
                 px: 1.5,
-                mb: 1.2,
+                mb: 1,
                 fontSize: 10.5,
-                fontWeight: 800,
-                color: "#94A3B8",
-                letterSpacing: "0.8px",
+                fontWeight: 700,
+                color: "#94a3b8",
+                letterSpacing: "0.9px",
                 textTransform: "uppercase",
               }}
             >
               {menu.title}
             </Typography>
 
-            <Stack spacing={0.6}>
+            <Stack spacing={0.65}>
               {menu.items.map((item) => {
                 const Icon = item.icon;
 
@@ -207,55 +199,74 @@ export default function OwnerSidebar() {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
-                      px: 1.5,
-                      py: 1.35,
-                      borderRadius: "11px",
+                      px: 1.35,
+                      py: 1.15,
+                      borderRadius: "14px",
                       textDecoration: "none",
-                      color: "#64748B",
-                      transition: "all 0.2s ease",
+                      color: "#475569",
+                      transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
 
                       "&:hover": {
-                        bgcolor: "#F8FAFC",
-                        color: "#0F172A",
+                        bgcolor: "#f1f5f9",
+                        color: "#0f172a",
+                        "& .menu-icon-wrap": {
+                          bgcolor: "#ffffff",
+                          color: "#059669",
+                          boxShadow: "0 2px 6px rgba(15, 23, 42, 0.06)",
+                        },
                       },
 
                       "&.active": {
-                        bgcolor: "#059669",
-                        color: "#FFFFFF",
-                        boxShadow: "0 4px 10px rgba(5, 150, 105, 0.2)",
-                      },
+                        background:
+                          "linear-gradient(135deg, #10b981 0%, #0d9488 100%)",
+                        color: "#ffffff",
+                        boxShadow: "0 8px 20px -4px rgba(16, 185, 129, 0.35)",
 
-                      "&.active .menu-icon": {
-                        color: "#FFFFFF",
-                      },
+                        "& .menu-icon-wrap": {
+                          bgcolor: "rgba(255, 255, 255, 0.2)",
+                          color: "#ffffff",
+                          boxShadow: "none",
+                        },
 
-                      "&.active .menu-arrow": {
-                        color: "#A7F3D0",
+                        "& .menu-arrow": {
+                          color: "#ffffff",
+                          opacity: 0.9,
+                          transform: "translateX(2px)",
+                        },
                       },
                     }}
                   >
                     <Box
                       sx={{
                         display: "flex",
+                        flexDirection: "row",
                         alignItems: "center",
                         gap: 1.5,
                       }}
                     >
                       <Box
-                        className="menu-icon"
+                        className="menu-icon-wrap"
                         sx={{
+                          width: 34,
+                          height: 34,
+                          borderRadius: "10px",
                           display: "flex",
-                          color: "#94A3B8",
-                          transition: "color 0.2s",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          bgcolor: "#f8fafc",
+                          color: "#64748b",
+                          transition: "all 0.2s ease",
+                          flexShrink: 0,
                         }}
                       >
-                        <Icon size={19} strokeWidth={2} />
+                        <Icon size={18} strokeWidth={2.1} />
                       </Box>
 
                       <Typography
                         sx={{
-                          fontSize: 13,
+                          fontSize: 13.5,
                           fontWeight: 600,
+                          lineHeight: 1.3,
                         }}
                       >
                         {item.name}
@@ -266,7 +277,9 @@ export default function OwnerSidebar() {
                       className="menu-arrow"
                       sx={{
                         display: "flex",
-                        color: "transparent",
+                        color: "#cbd5e1",
+                        opacity: 0,
+                        transition: "all 0.2s ease",
                       }}
                     >
                       <ChevronRight size={16} />
@@ -279,58 +292,57 @@ export default function OwnerSidebar() {
         ))}
       </Box>
 
-      {/* Property Status Card */}
-      <Box sx={{ p: 2, borderTop: "1px solid #F1F5F9" }}>
-        <Paper
-          elevation={0}
+      {/* Thẻ trạng thái hệ thống ở đáy */}
+      <Box
+        sx={{
+          p: 2,
+          borderTop: "1px solid rgba(226, 232, 240, 0.75)",
+        }}
+      >
+        <Box
           sx={{
             display: "flex",
             alignItems: "center",
             gap: 1.5,
             p: 1.5,
-            borderRadius: "12px",
-            border: "1px solid #E2E8F0",
-            bgcolor: "#F8FAFC",
+            borderRadius: "16px",
+            background:
+              "linear-gradient(135deg, rgba(236, 253, 245, 0.85) 0%, rgba(240, 253, 250, 0.85) 100%)",
+            border: "1px solid #a7f3d0",
           }}
         >
-          <Box
-            sx={{
-              position: "relative",
-              width: 10,
-              height: 10,
-              flexShrink: 0,
-              borderRadius: "50%",
-              bgcolor: "#10B981",
-              boxShadow: "0 0 0 4px #D1FAE5",
-            }}
-          />
+          {/* Đèn báo trạng thái có hiệu ứng ping */}
+          <div className="relative flex h-3 w-3 shrink-0 items-center justify-center">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+          </div>
 
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Stack direction="row" sx={{ alignItems: "center" }} spacing={0.6}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.6 }}>
               <Typography
                 sx={{
-                  fontSize: 11.5,
+                  fontSize: 12.5,
                   fontWeight: 700,
-                  color: "#1E293B",
+                  color: "#065f46",
                 }}
               >
-                Đang hoạt động
+                Hệ thống sẵn sàng
               </Typography>
-
               <ShieldCheck size={14} color="#059669" />
-            </Stack>
+            </Box>
 
             <Typography
               sx={{
-                mt: 0.3,
-                fontSize: 10.5,
-                color: "#94A3B8",
+                mt: 0.2,
+                fontSize: 11,
+                color: "#047857",
+                opacity: 0.85,
               }}
             >
-              Hệ thống đã xác thực an toàn
+              Kết nối & đồng bộ ổn định
             </Typography>
           </Box>
-        </Paper>
+        </Box>
       </Box>
     </Box>
   );

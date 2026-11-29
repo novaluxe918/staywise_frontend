@@ -7,7 +7,7 @@ import {
     Divider, IconButton, Paper, Stack, Typography,
 } from "@mui/material";
 import {
-    ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight,
+    ArrowLeft, CalendarCheck, CheckCircle2, ChevronLeft, ChevronRight,
     Image as ImageIcon, Mail, MapPin, Phone, Sparkles, UserRound, Wifi, X,
 } from "lucide-react";
 
@@ -158,6 +158,47 @@ export default function ChiTietHomeStay() {
 
                     {/* Cột liên hệ */}
                     <Paper elevation={0} sx={{ ...cardSx, boxShadow: "0 10px 30px rgba(15, 23, 42, 0.05)", position: { md: "sticky" }, top: 96 }}>
+                        <Box
+                            sx={{
+                                p: 2.2,
+                                mb: 2.5,
+                                borderRadius: 3,
+                                background: "linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 100%)",
+                                border: "1px solid #BBF7D0",
+                            }}
+                        >
+                            <Typography sx={{ fontSize: 16.5, fontWeight: 800, color: "#0F172A", mb: 0.5 }}>
+                                Sẵn sàng cho kỳ nghỉ của bạn?
+                            </Typography>
+                            <Typography sx={{ fontSize: 13, color: "#475569", mb: 2 }}>
+                                Chọn phòng phù hợp và nhận xác nhận đặt chỗ nhanh chóng.
+                            </Typography>
+
+                            <Button
+                                fullWidth
+                                variant="contained"
+                                size="large"
+                                startIcon={<CalendarCheck size={19} />}
+                                // onClick={handleDatNgay}
+                                sx={{
+                                    py: 1.4,
+                                    borderRadius: 2.5,
+                                    fontSize: 15,
+                                    fontWeight: 700,
+                                    textTransform: "none",
+                                    background: "linear-gradient(135deg, #16A34A 0%, #15803D 100%)",
+                                    boxShadow: "0 8px 20px -4px rgba(21, 128, 61, 0.35)",
+                                    transition: "all 0.2s ease",
+                                    "&:hover": {
+                                        background: "linear-gradient(135deg, #15803D 0%, #166534 100%)",
+                                        boxShadow: "0 12px 24px -4px rgba(21, 128, 61, 0.45)",
+                                        transform: "translateY(-1px)",
+                                    },
+                                }}
+                            >
+                                Đặt ngay
+                            </Button>
+                        </Box>
                         <Typography sx={{ ...titleSx, mb: 0.5 }}>Thông tin liên hệ</Typography>
                         <Typography sx={{ color: "#64748B", fontSize: 13.5, mb: 2.5 }}>Liên hệ trực tiếp chủ nhà để được hỗ trợ</Typography>
 
@@ -174,13 +215,7 @@ export default function ChiTietHomeStay() {
                                 </Stack>
                             ))}
                         </Stack>
-
-                        {homeStay.soDienThoai && (
-                            <Button fullWidth variant="contained" href={`tel:${homeStay.soDienThoai}`} startIcon={<Phone size={18} />}
-                                sx={{ mt: 3, py: 1.25, bgcolor: green, fontWeight: 700, textTransform: "none", borderRadius: 2.5, boxShadow: "none", "&:hover": { bgcolor: "#166534" } }}>
-                                Gọi điện ngay
-                            </Button>
-                        )}
+                        {/*  */}
 
                         <Divider sx={{ my: 2.5 }} />
 
@@ -191,7 +226,13 @@ export default function ChiTietHomeStay() {
                             </Stack>
                             <Typography sx={{ color: "#64748B", fontSize: 13.5, lineHeight: 1.7 }}>{fullAddress || "Chưa cập nhật"}</Typography>
                         </Box>
+
+
                     </Paper>
+
+
+
+
                 </Box>
             </Container>
 

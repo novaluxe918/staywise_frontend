@@ -76,3 +76,11 @@ export const layHomeStayTheoTheLoai = async (
 
     return response.data;
 }
+
+export const ngungKinhDoanhHomeStay = (id: number) => {
+    return api.patch(`/homestay/ngung-kinh-doanh/${id}`);
+};
+
+export const xoaHomeStay = (id: number) => {
+    return api.delete(`/homestay/xoa/${id}`);
+};

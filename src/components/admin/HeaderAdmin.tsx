@@ -1,320 +1,395 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
-    AppBar,
-    Toolbar,
-    Box,
-    InputBase,
-    IconButton,
-    Badge,
-    Avatar,
-    Typography,
-    Chip,
-    Tooltip,
-    MenuItem,
-    Divider,
-    Menu
-} from '@mui/material';
-import Stack from '@mui/material/Stack';
-import SearchIcon from '@mui/icons-material/Search';
-import NotificationsNoneRoundedIcon from '@mui/icons-material/NotificationsNoneRounded';
-import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
-import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
-import { DRAWER_WIDTH } from './SidebarAdmin';
-import { useAuth } from '../../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
-import { dangXuat } from '../../services/authService';
-import { ChevronDown, LogOut, UserRound } from 'lucide-react';
+  AppBar,
+  Toolbar,
+  Box,
+  IconButton,
+  Badge,
+  Avatar,
+  Typography,
+  Chip,
+  Tooltip,
+  MenuItem,
+  Divider,
+  Menu,
+  Stack,
+  TextField,
+  InputAdornment,
+  Button,
+} from "@mui/material";
+import {
+  Search,
+  Bell,
+  SlidersHorizontal,
+  Sparkles,
+  ChevronDown,
+  LogOut,
+  UserRound,
+  ShieldCheck,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
-function HeaderAdmin() {
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const moDropDown = Boolean(anchorEl);
+import { DRAWER_WIDTH } from "./SidebarAdmin";
+import { useAuth } from "../../context/AuthContext";
+import { dangXuat } from "../../services/authService";
 
-    const { nguoiDung, dangXuat: xoaPhienDangNhap } = useAuth();
+const MENU_PAPER_SX = {
+  mt: 1.5,
+  borderRadius: "18px",
+  border: "1px solid rgba(226, 232, 240, 0.9)",
+  boxShadow: "0 20px 44px -10px rgba(15, 23, 42, 0.14)",
+};
 
-    const navigate = useNavigate();
+export default function HeaderAdmin() {
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const moDropDown = Boolean(anchorEl);
 
-    const handleOpenMenu = (event: React.MouseEvent<HTMLElement>) => {
-        setAnchorEl(event.currentTarget);
-    };
+  const { nguoiDung, dangXuat: xoaPhienDangNhap } = useAuth();
+  const navigate = useNavigate();
 
-    const handleCloseMenu = () => {
-        setAnchorEl(null);
-    };
+  const handleOpenMenu = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
 
-    const handleLogout = async () => {
-        handleCloseMenu();
+  const handleCloseMenu = () => {
+    setAnchorEl(null);
+  };
 
-        try {
-            await dangXuat();
-        } catch (err) {
-            console.error("Lỗi đăng xuất", err);
-        } finally {
-            await xoaPhienDangNhap();
-            navigate("/", { replace: true });
-        }
-    };
+  const handleLogout = async () => {
+    handleCloseMenu();
+    try {
+      await dangXuat();
+    } catch (err) {
+      console.error("Lỗi đăng xuất", err);
+    } finally {
+      await xoaPhienDangNhap();
+      navigate("/", { replace: true });
+    }
+  };
 
-    const hoTen = nguoiDung?.hoTen?.replace(/\+/g, " ") || "Quản trị viên";
+  const hoTen = nguoiDung?.hoTen?.replace(/\+/g, " ") || "Quản trị viên";
+  const anhDaiDien = nguoiDung?.anhDaiDien || undefined;
 
-    const anhDaiDien = nguoiDung?.anhDaiDien || undefined;
-    return (
-        <AppBar
-            position="fixed"
-            elevation={0}
+  return (
+    <AppBar
+      position="fixed"
+      elevation={0}
+      sx={{
+        zIndex: 1000,
+        left: { xs: 0, md: `${DRAWER_WIDTH}px` },
+        width: { xs: "100%", md: `calc(100% - ${DRAWER_WIDTH}px)` },
+        bgcolor: "rgba(255, 255, 255, 0.78)",
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+        borderBottom: "1px solid rgba(226, 232, 240, 0.75)",
+        boxShadow: "0 4px 24px -6px rgba(15, 23, 42, 0.04)",
+        color: "#0f172a",
+      }}
+    >
+      <Toolbar
+        sx={{
+          justifyContent: "space-between",
+          height: 74,
+          px: { xs: 2, md: 3.5 },
+          gap: 2,
+        }}
+      >
+        {/* Thanh tìm kiếm Command Style */}
+        <TextField
+          placeholder="Tìm kiếm homestay, người dùng, đánh giá..."
+          size="small"
+          fullWidth
+          sx={{
+            maxWidth: { xs: 260, md: 420 },
+            "& .MuiOutlinedInput-root": {
+              height: 44,
+              borderRadius: "14px",
+              bgcolor: "rgba(241, 245, 249, 0.75)",
+              fontSize: 13.5,
+              transition: "all 0.2s ease",
+              "& fieldset": { borderColor: "transparent" },
+              "&:hover": { bgcolor: "rgba(241, 245, 249, 1)" },
+              "&.Mui-focused": {
+                bgcolor: "#ffffff",
+                boxShadow: "0 8px 24px -4px rgba(0, 105, 92, 0.14)",
+                "& fieldset": {
+                  borderColor: "#0d9488",
+                  borderWidth: "1.5px",
+                },
+              },
+            },
+          }}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search size={17} color="#64748b" />
+                </InputAdornment>
+              ),
+              endAdornment: (
+                <InputAdornment position="end">
+                  <kbd className="hidden sm:inline-block rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-400">
+                    ⌘K
+                  </kbd>
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+
+        {/* Cụm công cụ & Tài khoản bên phải */}
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+          {/* Chip trạng thái hệ thống */}
+          <Chip
+            icon={<Sparkles size={14} color="#00695c" />}
+            label="Live System"
             sx={{
-                zIndex: 1000,
-                width: `calc(100% - ${DRAWER_WIDTH}px)`,
-                ml: `${DRAWER_WIDTH}px`,
-                bgcolor: 'rgba(255, 255, 255, 0.85)',
-                backdropFilter: 'blur(12px)',
-                borderBottom: '1px solid #eef2f6',
-                color: '#1e293b',
+              bgcolor: "#ecfdf5",
+              color: "#00695c",
+              fontWeight: 700,
+              fontSize: 12,
+              height: 34,
+              borderRadius: "12px",
+              border: "1px solid #99f6e4",
+              display: { xs: "none", sm: "inline-flex" },
+              "& .MuiChip-icon": { ml: 1 },
             }}
-        >
-            <Toolbar sx={{ justifyContent: 'space-between', height: 72, px: { xs: 2, md: 3 } }}>
-                {/* Search Bar */}
-                <Box
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        bgcolor: '#f1f5f9',
-                        borderRadius: '24px',
-                        px: 2,
-                        py: 0.7,
-                        width: { xs: 240, md: 380 },
-                        transition: 'all 0.2s ease',
-                        border: '1px solid transparent',
-                        '&:hover, &:focus-within': {
-                            bgcolor: '#fff',
-                            border: '1px solid #cbd5e1',
-                            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)',
-                        },
-                    }}
+          />
+
+          {/* Nút Thông báo */}
+          <Tooltip title="Thông báo hệ thống">
+            <IconButton
+              sx={{
+                width: 44,
+                height: 44,
+                borderRadius: "14px",
+                bgcolor: "rgba(248, 250, 252, 0.9)",
+                border: "1px solid #e2e8f0",
+                color: "#475569",
+                transition: "all 0.2s",
+                "&:hover": {
+                  bgcolor: "#f0fdf4",
+                  borderColor: "#99f6e4",
+                  color: "#00695c",
+                  transform: "translateY(-1px)",
+                },
+              }}
+            >
+              <Badge
+                variant="dot"
+                color="error"
+                sx={{
+                  "& .MuiBadge-badge": {
+                    width: 9,
+                    height: 9,
+                    border: "2px solid #ffffff",
+                    top: 2,
+                    right: 2,
+                  },
+                }}
+              >
+                <Bell size={19} strokeWidth={2.1} />
+              </Badge>
+            </IconButton>
+          </Tooltip>
+
+          {/* Nút Cài đặt nhanh */}
+          <Tooltip title="Cấu hình nhanh">
+            <IconButton
+              sx={{
+                width: 44,
+                height: 44,
+                borderRadius: "14px",
+                bgcolor: "rgba(248, 250, 252, 0.9)",
+                border: "1px solid #e2e8f0",
+                color: "#475569",
+                transition: "all 0.2s",
+                "&:hover": {
+                  bgcolor: "#f0fdf4",
+                  borderColor: "#99f6e4",
+                  color: "#00695c",
+                  transform: "translateY(-1px)",
+                },
+              }}
+            >
+              <SlidersHorizontal size={18} strokeWidth={2.1} />
+            </IconButton>
+          </Tooltip>
+
+          <Divider
+            orientation="vertical"
+            flexItem
+            sx={{ my: 2.2, borderColor: "#e2e8f0" }}
+          />
+
+          {/* Nút Hồ sơ Quản trị viên */}
+          <Button
+            onClick={handleOpenMenu}
+            disableRipple
+            endIcon={
+              <ChevronDown
+                size={16}
+                style={{
+                  color: "#64748b",
+                  transform: moDropDown ? "rotate(180deg)" : "none",
+                  transition: "transform 0.2s",
+                }}
+              />
+            }
+            sx={{
+              gap: 1.25,
+              pl: 0.8,
+              pr: 1.4,
+              py: 0.65,
+              borderRadius: "16px",
+              border: "1px solid",
+              borderColor: moDropDown ? "#99f6e4" : "transparent",
+              bgcolor: moDropDown ? "#f0fdf4" : "transparent",
+              color: "#0f172a",
+              textTransform: "none",
+              "&:hover": {
+                bgcolor: "#f8fafc",
+                borderColor: "#e2e8f0",
+              },
+            }}
+          >
+            <div className="rounded-full bg-gradient-to-tr from-[#00695c] to-teal-500 p-[2px]">
+              <Avatar
+                alt={hoTen}
+                src={anhDaiDien}
+                sx={{
+                  width: 36,
+                  height: 36,
+                  bgcolor: "#ecfdf5",
+                  color: "#00695c",
+                  fontWeight: 700,
+                  fontSize: 14,
+                  border: "2px solid #ffffff",
+                }}
+              >
+                {hoTen.charAt(0).toUpperCase()}
+              </Avatar>
+            </div>
+
+            <Box
+              sx={{
+                display: { xs: "none", md: "block" },
+                textAlign: "left",
+                minWidth: 90,
+                maxWidth: 155,
+              }}
+            >
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 0.5,
+                }}
+              >
+                <Typography
+                  noWrap
+                  sx={{
+                    fontSize: 13.5,
+                    fontWeight: 700,
+                    color: "#0f172a",
+                    lineHeight: 1.3,
+                  }}
                 >
-                    <SearchIcon sx={{ color: '#94a3b8', mr: 1, fontSize: 20 }} />
-                    <InputBase
-                        placeholder="Tìm kiếm homestay, người dùng, đánh giá..."
-                        fullWidth
-                        sx={{
-                            fontSize: '0.85rem',
-                            color: '#334155',
-                            '& input::placeholder': { color: '#94a3b8', opacity: 1 },
-                        }}
-                    />
-                </Box>
+                  {hoTen}
+                </Typography>
+                <ShieldCheck size={14} color="#00695c" style={{ flexShrink: 0 }} />
+              </Box>
 
-                {/* Right Section Tools & Profile */}
-                <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-                    {/* Status / Feature Chip */}
-                    <Chip
-                        icon={<AutoAwesomeRoundedIcon sx={{ fontSize: '15px !important', color: '#6366f1 !important' }} />}
-                        label="Live Algorithm"
-                        sx={{
-                            bgcolor: '#eef2ff',
-                            color: '#4f46e5',
-                            fontWeight: 600,
-                            fontSize: '0.78rem',
-                            height: 32,
-                            border: '1px solid #e0e7ff',
-                            display: { xs: 'none', sm: 'inline-flex' },
-                        }}
-                    />
+              <Typography
+                sx={{
+                  fontSize: 11.5,
+                  color: "#00695c",
+                  fontWeight: 600,
+                }}
+              >
+                Super Admin
+              </Typography>
+            </Box>
+          </Button>
 
-                    {/* Notifications */}
-                    <Tooltip title="Thông báo">
-                        <IconButton
-                            size="medium"
-                            sx={{
-                                bgcolor: '#f8fafc',
-                                border: '1px solid #e2e8f0',
-                                '&:hover': { bgcolor: '#f1f5f9' },
-                            }}
-                        >
-                            <Badge
-                                variant="dot"
-                                sx={{
-                                    '& .MuiBadge-badge': {
-                                        bgcolor: '#ef4444',
-                                        width: 8,
-                                        height: 8,
-                                        borderRadius: '50%',
-                                    },
-                                }}
-                            >
-                                <NotificationsNoneRoundedIcon fontSize="small" sx={{ color: '#64748b' }} />
-                            </Badge>
-                        </IconButton>
-                    </Tooltip>
+          {/* Dropdown tài khoản */}
+          <Menu
+            anchorEl={anchorEl}
+            open={moDropDown}
+            onClose={handleCloseMenu}
+            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+            transformOrigin={{ vertical: "top", horizontal: "right" }}
+            slotProps={{
+              paper: {
+                sx: { ...MENU_PAPER_SX, width: 255, p: 1 },
+              },
+            }}
+          >
+            <div className="mb-1.5 rounded-xl bg-slate-50 px-3.5 py-2.5">
+              <Typography noWrap sx={{ fontWeight: 700, fontSize: 14 }}>
+                {hoTen}
+              </Typography>
+              {nguoiDung?.email && (
+                <Typography noWrap sx={{ color: "#64748b", fontSize: 12, mt: 0.2 }}>
+                  {nguoiDung.email}
+                </Typography>
+              )}
+              <Chip
+                size="small"
+                label="Quản trị viên cấp cao"
+                sx={{
+                  mt: 0.8,
+                  height: 22,
+                  fontSize: 11,
+                  fontWeight: 600,
+                  bgcolor: "#dcfce7",
+                  color: "#00695c",
+                }}
+              />
+            </div>
 
-                    {/* Settings / Filters */}
-                    <Tooltip title="Cài đặt nhanh">
-                        <IconButton
-                            size="medium"
-                            sx={{
-                                bgcolor: '#f8fafc',
-                                border: '1px solid #e2e8f0',
-                                '&:hover': { bgcolor: '#f1f5f9' },
-                            }}
-                        >
-                            <TuneRoundedIcon fontSize="small" sx={{ color: '#64748b' }} />
-                        </IconButton>
-                    </Tooltip>
+            <MenuItem
+              onClick={() => {
+                handleCloseMenu();
+                navigate("/cap-nhat-thong-tin");
+              }}
+              sx={{
+                py: 1.2,
+                px: 1.5,
+                borderRadius: "12px",
+                gap: 1.5,
+                fontSize: 13.5,
+                fontWeight: 500,
+                color: "#334155",
+                "&:hover": { bgcolor: "#f0fdf4", color: "#00695c" },
+              }}
+            >
+              <UserRound size={18} />
+              Cập nhật thông tin
+            </MenuItem>
 
+            <Divider sx={{ my: 0.75, borderColor: "#f1f5f9" }} />
 
-                    {/* User Account Info */}
-                    <Stack
-                        direction="row"
-                        spacing={1.2}
-                        onClick={handleOpenMenu}
-                        sx={{
-                            alignItems: "center",
-                            pl: 1,
-                            cursor: "pointer",
-                            py: 0.5,
-                            px: 1,
-                            borderRadius: "12px",
-                            transition: "0.2s",
-                            "&:hover": { bgcolor: "#f8fafc" },
-                        }}
-                    >
-                        <Badge
-                            overlap="circular"
-                            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-                            variant="dot"
-                            sx={{
-                                "& .MuiBadge-badge": {
-                                    bgcolor: "#10b981",
-                                    border: "2px solid #fff",
-                                    width: 10,
-                                    height: 10,
-                                    borderRadius: "50%",
-                                },
-                            }}
-                        >
-                            <Avatar
-                                alt={hoTen}
-                                src={anhDaiDien}
-                                sx={{
-                                    width: 38,
-                                    height: 38,
-                                    bgcolor: "#dcfce7",
-                                    color: "#15803d",
-                                    fontWeight: 700,
-                                    boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-                                }}
-                            >
-                                {hoTen.charAt(0).toUpperCase()}
-                            </Avatar>
-                        </Badge>
-
-                        <Box sx={{ display: { xs: "none", md: "block" }, textAlign: "left" }}>
-                            <Typography
-                                variant="body2"
-                                sx={{
-                                    fontWeight: 700,
-                                    color: "#1e293b",
-                                    lineHeight: 1.2,
-                                }}
-                            >
-                                {hoTen}
-                            </Typography>
-
-                            <Typography
-                                variant="caption"
-                                sx={{
-                                    color: "#64748b",
-                                    fontSize: "0.72rem",
-                                    fontWeight: 500,
-                                }}
-                            >
-                                Super Admin
-                            </Typography>
-                        </Box>
-
-                        <ChevronDown
-                            size={16}
-                            style={{
-                                transform: moDropDown ? "rotate(180deg)" : "none",
-                                transition: "0.2s",
-                            }}
-                        />
-                    </Stack>
-
-                    {/* Dropdown tài khoản */}
-                    <Menu
-                        anchorEl={anchorEl}
-                        open={moDropDown}
-                        onClose={handleCloseMenu}
-                        anchorOrigin={{
-                            vertical: "bottom",
-                            horizontal: "right",
-                        }}
-                        transformOrigin={{
-                            vertical: "top",
-                            horizontal: "right",
-                        }}
-                        slotProps={{
-                            paper: {
-                                sx: {
-                                    mt: 1.5,
-                                    width: 250,
-                                    borderRadius: "14px",
-                                    border: "1px solid #f1f5f9",
-                                    boxShadow: "0 12px 35px rgba(0,0,0,0.08)",
-                                    overflow: "hidden",
-                                },
-                            },
-                        }}
-                    >
-                        {/* Thông tin tài khoản */}
-                        <Box sx={{ px: 2, py: 1.8 }}>
-                            <Typography sx={{ fontWeight: 700, fontSize: 14 }}>
-                                {hoTen}
-                            </Typography>
-
-                            <Typography sx={{ color: "#94a3b8", fontSize: 12 }}>
-                                {nguoiDung?.email}
-                            </Typography>
-                        </Box>
-
-                        <Divider />
-
-                        {/* Cập nhật thông tin */}
-                        <MenuItem
-                            onClick={() => {
-                                handleCloseMenu();
-                                navigate("/cap-nhat-thong-tin");
-                            }}
-                            sx={{ py: 1.3, gap: 1.5, fontSize: 13 }}
-                        >
-                            <UserRound size={18} color="#64748b" />
-                            Cập nhật thông tin
-                        </MenuItem>
-
-                        <Divider />
-
-                        {/* Đăng xuất */}
-                        <MenuItem
-                            onClick={handleLogout}
-                            sx={{
-                                py: 1.3,
-                                gap: 1.5,
-                                fontSize: 13,
-                                color: "#dc2626",
-                                "&:hover": {
-                                    bgcolor: "#fef2f2",
-                                },
-                            }}
-                        >
-                            <LogOut size={18} />
-                            Đăng xuất
-                        </MenuItem>
-                    </Menu>
-
-                </Stack>
-            </Toolbar>
-        </AppBar>
-    );
+            <MenuItem
+              onClick={handleLogout}
+              sx={{
+                py: 1.2,
+                px: 1.5,
+                borderRadius: "12px",
+                gap: 1.5,
+                fontSize: 13.5,
+                fontWeight: 600,
+                color: "#dc2626",
+                "&:hover": { bgcolor: "#fef2f2" },
+              }}
+            >
+              <LogOut size={18} />
+              Đăng xuất
+            </MenuItem>
+          </Menu>
+        </Stack>
+      </Toolbar>
+    </AppBar>
+  );
 }
-
-export default HeaderAdmin;
