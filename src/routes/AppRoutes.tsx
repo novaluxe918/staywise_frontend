@@ -26,6 +26,7 @@ import QuanLyDeXuat from "../page/admin/dexuat/QuanLyDeXuat";
 import QuanLyGiuong from "../page/owner/giuong/QuanLyGiuong";
 import QuanLyGiaPhong from "../page/owner/giaphong/QuanLyGiaPhong";
 import ChiTietHomeStay from "../page/client/homestay/ChiTietHomeStay";
+import ChiTietPhong from "../page/client/phong/ChiTietPhong";
 
 
 
@@ -44,6 +45,8 @@ function AppRoutes() {
           path="/homestay/:id"
           element={<ChiTietHomeStay />}
         />
+
+        <Route path="/chon-phong" element={<ChiTietPhong />} />
 
       </Route>
 

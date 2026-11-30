@@ -1,3 +1,4 @@
+import type { TienIch } from "./tienIch";
 
 export type TheLoaiNguoi = "NGUOI_LON" | "TRE_EM";
 
@@ -89,6 +90,7 @@ export interface Phong {
     danhSachSoNguoi: SoNguoi[];
 
     danhSachMaTienIch?: number[];
+    danhSachTienIch?: Pick<TienIch, "id" | "tenTienIch">[];
 }
 
 export interface PhongRequest {

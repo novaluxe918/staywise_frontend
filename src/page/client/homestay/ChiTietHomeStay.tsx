@@ -26,6 +26,13 @@ export default function ChiTietHomeStay() {
     const [homeStay, setHomeStay] = useState<HomeStay | null>(null);
     const [loading, setLoading] = useState(true);
     const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+    const handleDatNgay = () => {
+        if (!homeStay) return;
+        const params = new URLSearchParams({
+            maHomeStay: String(homeStay.id),
+        });
+        navigate(`/chon-phong?${params.toString()}`);
+    };
 
     useEffect(() => {
         if (!id || !Number.isInteger(Number(id)) || Number(id) <= 0) return setLoading(false);
@@ -179,7 +186,7 @@ export default function ChiTietHomeStay() {
                                 variant="contained"
                                 size="large"
                                 startIcon={<CalendarCheck size={19} />}
-                                // onClick={handleDatNgay}
+                                onClick={handleDatNgay}
                                 sx={{
                                     py: 1.4,
                                     borderRadius: 2.5,
@@ -196,7 +203,7 @@ export default function ChiTietHomeStay() {
                                     },
                                 }}
                             >
-                                Đặt ngay
+                                Chọn Phòng
                             </Button>
                         </Box>
                         <Typography sx={{ ...titleSx, mb: 0.5 }}>Thông tin liên hệ</Typography>
