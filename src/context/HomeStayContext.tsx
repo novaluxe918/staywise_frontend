@@ -52,7 +52,6 @@ export const HomeStayProvider = ({ children }: { children: ReactNode }) => {
             return;
         }
 
-        // Xóa dữ liệu cũ trước khi tải dữ liệu mới
         setDanhSachHomeStay([]);
         setHomeStayDangChon("");
         setDangTaiHomeStay(true);
@@ -60,14 +59,14 @@ export const HomeStayProvider = ({ children }: { children: ReactNode }) => {
         try {
             const data = await layDanhSachHomeStayDaDuyet();
 
-            // Không nhận kết quả của request cũ
+      
             if (currentRequest !== requestId.current) {
                 return;
             }
 
             setDanhSachHomeStay(data);
 
-            // Luôn chọn HomeStay thuộc danh sách vừa tải
+            
             setHomeStayDangChon(
                 data.length > 0 ? data[0].id : ""
             );
@@ -90,7 +89,6 @@ export const HomeStayProvider = ({ children }: { children: ReactNode }) => {
     }, [userId, email]);
 
     useEffect(() => {
-        // Vô hiệu hóa tất cả request của tài khoản trước
         requestId.current++;
 
         setDanhSachHomeStay([]);

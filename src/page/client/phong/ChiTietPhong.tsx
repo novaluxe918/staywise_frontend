@@ -22,12 +22,13 @@ import {
     Check,
     Plus,
     X,
+    Eye,
 } from "lucide-react";
 import { danhSachLoaiPhong, type Phong, type ThongTinTimKiemPhong } from "../../../types/phong";
 import { timKiemPhongTheoNgay } from "../../../services/phongService";
 import { toast } from "../../../utils/toast";
-import { saveDatPhong } from "../../../services/datPhongService";
 import ThanhTimKiemPhong from "./ThanhTimKiemPhong";
+import ModalChiTietPhong from "./ModalChiTietPhong";
 
 
 const layNhanLoaiPhong = (loaiPhong: Phong["loaiPhong"]) =>
@@ -51,6 +52,7 @@ export default function ChiTietPhong() {
     const [danhSachPhong, setDanhSachPhong] = useState<Phong[]>([]);
     const [loading, setLoading] = useState(false);
     const [phongDaChonIds, setPhongDaChonIds] = useState<number[]>([])
+    const [phongDangXem, setPhongDangXem] = useState<Phong | null>(null);
     const taiDanhSachPhong = useCallback(async (
         thongTinTimKiem: ThongTinTimKiemPhong
     ) => {
@@ -127,6 +129,21 @@ export default function ChiTietPhong() {
         [danhSachPhong, phongDaChonIds]
     );
 
+    const soDem = useMemo(() => {
+        const ngayNhan = new Date(`${timKiem.checkIn}T00:00:00`);
+        const ngayTra = new Date(`${timKiem.checkOut}T00:00:00`);
+
+        return Math.max(
+            0,
+            Math.round(
+                (ngayTra.getTime() - ngayNhan.getTime()) / (1000 * 60 * 60 * 24)
+            )
+        );
+    }, [timKiem.checkIn, timKiem.checkOut]);
+
+
+    const dinhDangTien = (gia: number) =>
+        `${gia.toLocaleString("vi-VN")}đ`;
 
     const { checkIn, checkOut, nguoiLon, treEm } = timKiem;
 
@@ -265,6 +282,25 @@ export default function ChiTietPhong() {
                                                         ))}
                                                     </Stack>
                                                 )}
+
+                                                 <Button
+                                                    variant="outlined"
+                                                    onClick={() => setPhongDangXem(phong)}
+                                                    sx={{
+                                                        minWidth: 42,
+                                                        width: 42,
+                                                        height: 42,
+                                                        borderRadius: 2,
+                                                        borderColor: "#00695c",
+                                                        color: "#00695c",
+                                                        "&:hover": {
+                                                            bgcolor: "#E6F4F1",
+                                                            borderColor: "#004d40",
+                                                        },
+                                                    }}
+                                                >
+                                                    <Eye size={19} />
+                                                </Button>
                                             </Box>
 
                                             {/* CỘT 2: CHÍNH SÁCH LƯU TRÚ */}
@@ -291,11 +327,61 @@ export default function ChiTietPhong() {
                                                 </Stack>
                                             </Box>
 
-                                            {/* CỘT 3: NÚT CHỌN PHÒNG */}
-                                            <Box sx={{ p: 2.5, display: "flex", alignItems: "center", justifyContent: { xs: "flex-start", md: "center" } }}>
+                                            {/* CỘT 3: GIÁ PHÒNG VÀ NÚT CHỌN */}
+                                            <Box
+                                                sx={{
+                                                    p: 2.5,
+                                                    display: "flex",
+                                                    flexDirection: "column",
+                                                    alignItems: { xs: "flex-start", md: "center" },
+                                                    justifyContent: "center",
+                                                    gap: 1.5,
+                                                }}
+                                            >
+                                                {phong.tongTien != null &&
+                                                    phong.giaTrungBinhMoiDem != null ? (
+                                                    <Box sx={{ width: "100%", textAlign: { md: "center" } }}>
+                                                        <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+                                                            Giá trung bình / đêm
+                                                        </Typography>
+
+                                                        <Typography
+                                                            sx={{
+                                                                fontSize: 17,
+                                                                fontWeight: 800,
+                                                                color: "#15803D",
+                                                            }}
+                                                        >
+                                                            {dinhDangTien(phong.giaTrungBinhMoiDem)}
+                                                        </Typography>
+
+                                                        <Typography sx={{ fontSize: 12, color: "#475569", mt: 0.5 }}>
+                                                            Tổng {soDem} đêm:{" "}
+                                                            <b>{dinhDangTien(phong.tongTien)}</b>
+                                                        </Typography>
+                                                    </Box>
+                                                ) : (
+                                                    <Typography
+                                                        sx={{
+                                                            fontSize: 12,
+                                                            color: "#DC2626",
+                                                            textAlign: { md: "center" },
+                                                        }}
+                                                    >
+                                                        Chưa có giá cho toàn bộ thời gian lưu trú
+                                                    </Typography>
+                                                )}
+
                                                 <Button
                                                     variant={daChon ? "contained" : "outlined"}
-                                                    startIcon={daChon ? <Check size={16} /> : <Plus size={16} />}
+                                                    disabled={
+                                                        phong.tongTien == null ||
+                                                        phong.giaTrungBinhMoiDem == null ||
+                                                        soDem <= 0
+                                                    }
+                                                    startIcon={
+                                                        daChon ? <Check size={16} /> : <Plus size={16} />
+                                                    }
                                                     onClick={() => toggleChonPhong(phong.id)}
                                                     sx={{
                                                         borderRadius: 2,
@@ -304,12 +390,24 @@ export default function ChiTietPhong() {
                                                         fontWeight: 700,
                                                         textTransform: "none",
                                                         ...(daChon
-                                                            ? { bgcolor: "#16A34A", "&:hover": { bgcolor: "#15803D" } }
-                                                            : { borderColor: "#00695c", color: "#00695c", "&:hover": { borderColor: "#004d40", bgcolor: "#E6F4F1" } }),
+                                                            ? {
+                                                                bgcolor: "#16A34A",
+                                                                "&:hover": { bgcolor: "#15803D" },
+                                                            }
+                                                            : {
+                                                                borderColor: "#00695c",
+                                                                color: "#00695c",
+                                                                "&:hover": {
+                                                                    borderColor: "#004d40",
+                                                                    bgcolor: "#E6F4F1",
+                                                                },
+                                                            }),
                                                     }}
                                                 >
                                                     {daChon ? "Đã chọn" : "Chọn phòng"}
                                                 </Button>
+
+                                               
                                             </Box>
                                         </Box>
                                     );
@@ -394,6 +492,13 @@ export default function ChiTietPhong() {
                         </Paper>
                     </Box>
                 )}
+
+                <ModalChiTietPhong
+                    open={Boolean(phongDangXem)}
+                    phong={phongDangXem}
+                    soDem={soDem}
+                    onClose={() => setPhongDangXem(null)}
+                />
             </Container>
 
         </Box>
