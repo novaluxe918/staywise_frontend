@@ -126,3 +126,9 @@ export interface PhongOption {
     id: number;
     tenPhong: string;
 }
+export interface ThongTinTimKiemPhong {
+    checkIn: string;
+    checkOut: string;
+    nguoiLon: number;
+    treEm: number;
+}

@@ -1,4 +1,4 @@
-import type { SoNguoiRequest } from "./phong";
+import type { Phong, SoNguoiRequest, ThongTinTimKiemPhong } from "./phong";
 
 export interface DatPhongRequest {
     danhSachMaPhong: number[];
@@ -7,4 +7,10 @@ export interface DatPhongRequest {
     tongTien: number;
     ghiChu?: string;
     danhSachSoNguoi: SoNguoiRequest[];
+}
+
+export interface DuLieuDatPhong {
+    maHomeStay: number;
+    timKiem: ThongTinTimKiemPhong;
+    danhSachPhong: Phong[];
 }

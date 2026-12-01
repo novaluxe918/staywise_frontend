@@ -1,4 +1,4 @@
-import type { Phong, PhongRequest } from "../types/phong";
+import type { Phong, PhongRequest, ThongTinTimKiemPhong } from "../types/phong";
 import api, { type PageResponse } from "./api";
 
 
@@ -28,7 +28,7 @@ export const savePhong = async (data: PhongRequest) => {
         );
     });
 
-  
+
     data.danhSachSoNguoi?.forEach((item, index) => {
         formData.append(
             `danhSachSoNguoi[${index}].theLoaiNguoi`,
@@ -41,7 +41,7 @@ export const savePhong = async (data: PhongRequest) => {
         );
     });
 
-    
+
     data.danhSachMaTienIch?.forEach((id, index) => {
         formData.append(
             `danhSachMaTienIch[${index}]`,
@@ -72,5 +72,26 @@ export const showAllPhong = async (
 
 export const xoaPhong = async (id: number) => {
     const response = await api.delete(`/phong/xoa/${id}`);
+    return response.data;
+};
+
+export const timKiemPhongTheoNgay = async (
+    maHomeStay: number,
+    thongTin: ThongTinTimKiemPhong,
+    trang: number = 0,
+    kichThuoc: number = 50
+) => {
+    const response = await api.get("/phong/timKiemTheoNgay", {
+        params: {
+            maHomeStay,
+            ngayNhanPhong: thongTin.checkIn,
+            ngayTraPhong: thongTin.checkOut,
+            nguoiLon: thongTin.nguoiLon,
+            treEm: thongTin.treEm,
+            trang,
+            kichThuoc,
+        },
+    });
+
     return response.data;
 };

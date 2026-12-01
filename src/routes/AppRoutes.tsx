@@ -27,6 +27,7 @@ import QuanLyGiuong from "../page/owner/giuong/QuanLyGiuong";
 import QuanLyGiaPhong from "../page/owner/giaphong/QuanLyGiaPhong";
 import ChiTietHomeStay from "../page/client/homestay/ChiTietHomeStay";
 import ChiTietPhong from "../page/client/phong/ChiTietPhong";
+import ChiTietDatPhong from "../page/client/datphong/ChiTietDatPhong";
 
 
 
@@ -47,6 +48,8 @@ function AppRoutes() {
         />
 
         <Route path="/chon-phong" element={<ChiTietPhong />} />
+
+        <Route path="/chi-tiet-dat" element={<ChiTietDatPhong />} />
 
       </Route>
 
