@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
     Dialog, DialogTitle, DialogContent, DialogActions,
     Box, Button, TextField, Typography, IconButton,
@@ -14,17 +14,20 @@ import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 
-import type { AiPricePrediction, GiaPhong, GiaPhongRequest } from "../../../types/giaPhong";
+import type {
+    AiPricePrediction,
+    GiaPhong,
+    GiaPhongRequest,
+    GiaPhongTheoPhong
+} from "../../../types/giaPhong";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-    giaPhongSchema,
-    type GiaPhongFormData
-} from "../../../schemas/giaPhongSchema";
+
 import type { PhongOption } from "../../../types/phong";
 
 import { showToast } from "../../../utils/toast";
-import { duDoanGiaAI } from "../../../services/giaPhongservice";
+import { duDoanGiaAI, getGiaPhongByMaPhong } from "../../../services/giaPhongservice";
+import { createGiaPhongSchema, type GiaPhongFormData } from "../../../schemas/giaPhongSchema";
 
 interface Props {
     open: boolean;
@@ -79,6 +82,12 @@ function ModalThemGiaPhong({
 }: Props) {
     const [loadingAI, setLoadingAI] = useState(false);
     const [aiResult, setAiResult] = useState<AiPricePrediction | null>(null);
+    const [lichGiaPhong, setLichGiaPhong] = useState<GiaPhongTheoPhong[]>([]);
+
+    const schema = useMemo(
+        () => createGiaPhongSchema(lichGiaPhong, duLieuUpdate?.id),
+        [lichGiaPhong, duLieuUpdate?.id]
+    );
 
     const {
         register,
@@ -86,9 +95,11 @@ function ModalThemGiaPhong({
         reset,
         watch,
         setValue,
+        trigger,
         formState: { errors, isSubmitting },
     } = useForm<GiaPhongFormData>({
-        resolver: zodResolver(giaPhongSchema),
+        resolver: zodResolver(schema),
+        mode: "onChange",
         defaultValues: {
             maPhong: undefined,
             giaPhong: undefined,
@@ -123,10 +134,36 @@ function ModalThemGiaPhong({
         }
     }, [open, duLieuUpdate, reset]);
 
-    
+    // Tự động lấy toàn bộ lịch giá đã có của phòng mỗi khi chọn phòng
     useEffect(() => {
         setAiResult(null);
-    }, [selectedMaPhong]);
+
+        if (!open || !selectedMaPhong) {
+            setLichGiaPhong([]);
+            return;
+        }
+
+        let cancelled = false;
+        getGiaPhongByMaPhong(selectedMaPhong)
+            .then((res) => {
+                if (!cancelled) setLichGiaPhong(res ?? []);
+            })
+            .catch((err) => {
+                console.error("Lỗi lấy lịch giá phòng:", err);
+                if (!cancelled) setLichGiaPhong([]);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [open, selectedMaPhong]);
+
+    // Kiểm tra lại ngày ngay khi đổi phòng (nếu đã nhập ngày trước đó)
+    useEffect(() => {
+        if (selectedNgayBatDau && selectedNgayKetThuc) {
+            trigger(["ngayBatDau", "ngayKetThuc"]);
+        }
+    }, [lichGiaPhong, trigger]);
 
     const handleDuDoanAI = async () => {
         if (!selectedMaPhong) {
@@ -157,6 +194,7 @@ function ModalThemGiaPhong({
 
     const handleClose = () => {
         setAiResult(null);
+        setLichGiaPhong([]);
         reset();
         onClose();
     };
@@ -378,7 +416,6 @@ function ModalThemGiaPhong({
                         />
                     </Box>
 
-    
                     {aiResult ? (
                         <Paper
                             elevation={0}

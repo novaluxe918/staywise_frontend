@@ -58,3 +58,12 @@ export interface HomeStayOption {
   tenHomeStay: string;
 }
 
+
+export interface FormTimKiem {
+  loaiHomeStay: string;
+  maTinhThanh: number | "";
+  ngayNhanPhong: string;
+  ngayTraPhong: string;
+  soNguoiLon: number;
+  soTreEm: number;
+}

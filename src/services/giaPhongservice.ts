@@ -52,7 +52,7 @@ export const showAllGiaPhong = async (
 };
 
 export const deleteGiaPhong = async (id: number): Promise<string> => {
-    const response = await api.delete(`/giaphong/xoa/${id}`);
+    const response = await api.delete(`/giaPhong/xoa/${id}`);
     return response.data;
 };
 

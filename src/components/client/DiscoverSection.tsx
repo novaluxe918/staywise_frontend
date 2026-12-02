@@ -30,7 +30,7 @@ interface Props {
     visible?: boolean;
 }
 
-// Map icon tương ứng với từng value thể loại (không cần ảnh từ DB)
+
 const getCategoryIcon = (value: string) => {
     const key = value.toLowerCase();
     if (key.includes("villa") || key.includes("biet_thu")) return <Building2 size={18} />;
@@ -46,12 +46,10 @@ function DiscoverSection({ visible = true }: Props) {
     const [danhSachTheLoai, setDanhSachTheLoai] = useState<TheLoaiHomeStayResponse[]>([]);
     const [selectedTab, setSelectedTab] = useState<string>("");
     
-    // Cache lại dữ liệu đã fetch để khi bấm qua lại giữa các tab không phải gọi lại API
     const [cacheHomeStay, setCacheHomeStay] = useState<Record<string, HomeStay[]>>({});
     const [loadingCategory, setLoadingCategory] = useState(true);
     const [loadingList, setLoadingList] = useState(false);
 
-    // 1. Chỉ lấy danh sách thể loại trước
     useEffect(() => {
         let isMounted = true;
         const fetchCategories = async () => {

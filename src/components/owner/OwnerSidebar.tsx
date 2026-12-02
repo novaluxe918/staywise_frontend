@@ -23,7 +23,7 @@ const MENUS = [
       { name: "Quản lý Phòng", path: "/quan-ly-phong", icon: BedDouble },
       { name: "Bảng giá & Mùa vụ", path: "/gia-phong", icon: CalendarDays },
       { name: "Quản lý Đặt phòng", path: "/quan-ly-dat-phong", icon: CalendarCheck },
-      { name: "Quản lý Giường", path: "/giuong", icon: BedSingle },
+      
     ],
   },
   {

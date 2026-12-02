@@ -28,7 +28,7 @@ const NAV_ITEMS = [
 
 const ACCOUNT_ITEMS = [
   { label: "Hồ sơ của tôi", path: "/tai-khoan", icon: <UserRound size={18} /> },
-  { label: "Phòng yêu thích", path: "/yeu-thich", icon: <Heart size={18} /> },
+  { label: "Lịch sử đặt phòng", path: "/lich-su", icon: <Heart size={18} /> },
 ];
 
 const buttonStyle = {
@@ -265,7 +265,7 @@ function Header() {
           color: TEXT,
           borderBottom: "1px solid #e2e8f0",
           boxShadow: "0 3px 15px rgba(15,23,42,0.04)",
-          zIndex: (theme) => theme.zIndex.drawer + 1,
+          zIndex: 1050,
         }}
       >
         <Container maxWidth="xl">

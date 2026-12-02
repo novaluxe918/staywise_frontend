@@ -28,6 +28,7 @@ import QuanLyGiaPhong from "../page/owner/giaphong/QuanLyGiaPhong";
 import ChiTietHomeStay from "../page/client/homestay/ChiTietHomeStay";
 import ChiTietPhong from "../page/client/phong/ChiTietPhong";
 import ChiTietDatPhong from "../page/client/datphong/ChiTietDatPhong";
+import Profile from "../page/client/profile/ProFile";
 
 
 
@@ -51,6 +52,8 @@ function AppRoutes() {
 
         <Route path="/chi-tiet-dat" element={<ChiTietDatPhong />} />
 
+        <Route path="/tai-khoan" element={<Profile />} />
+
       </Route>
 
       <Route path="/admin" element={<LayoutAdmin />}>
@@ -70,6 +73,7 @@ function AppRoutes() {
 
         <Route path="users" element={<QuanLyUser />} />
         <Route path="de-xuat" element={<QuanLyDeXuat />} />
+          <Route path="giuong" element={<QuanLyGiuong />} />
       </Route>
 
       {/* Giao diện quản lý OWNER */}
@@ -78,7 +82,6 @@ function AppRoutes() {
         <Route path="/quan-ly-phong" element={<QuanLyPhong />} />
         <Route path="/ho-so" element={<HoSo />} />
         <Route path="/de-xuat" element={<ChatDeXuat />} />
-        <Route path="/giuong" element={<QuanLyGiuong />} />
         <Route path="/gia-phong" element={<QuanLyGiaPhong />} />
       </Route>
 

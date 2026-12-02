@@ -11,8 +11,9 @@ import {
   MessageSquarePlus,
   ShieldCheck,
   ChevronRight,
+  BedSingle,
 } from "lucide-react";
-import { Box, Typography, Chip, Stack } from "@mui/material";
+import { Box, Typography, Chip, Stack, patch } from "@mui/material";
 
 import logo from "../../assets/logo.png";
 
@@ -26,6 +27,7 @@ const ADMIN_MENUS = [
       { text: "Quản lý tài khoản User", path: "/admin/users", icon: Users },
       { text: "Quản lý Chủ HomeStay", path: "/admin/chu-homestay", icon: UserCheck },
       { text: "Quản lý HomeStay", path: "/admin/homestays", icon: Building2 },
+      { text: "Quản lý Giường", path:"/admin/giuong", icon: BedSingle}
     ],
   },
   {
