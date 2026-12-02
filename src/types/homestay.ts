@@ -67,3 +67,11 @@ export interface FormTimKiem {
   soNguoiLon: number;
   soTreEm: number;
 }
+
+
+export interface ThamSoTimKiemHomeStay {
+    tinhThanh: string;
+    loaiHomeStay?: string;
+    trang?: number;
+    kichThuoc?: number;
+}

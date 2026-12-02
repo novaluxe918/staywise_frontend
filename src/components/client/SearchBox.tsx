@@ -63,10 +63,10 @@ function SearchBox() {
 
   const ngayTraToiThieu = form.ngayNhanPhong
     ? (() => {
-        const d = new Date(`${form.ngayNhanPhong}T00:00:00`);
-        d.setDate(d.getDate() + 1);
-        return d.toLocaleDateString("en-CA");
-      })()
+      const d = new Date(`${form.ngayNhanPhong}T00:00:00`);
+      d.setDate(d.getDate() + 1);
+      return d.toLocaleDateString("en-CA");
+    })()
     : homNay;
 
   const capNhatForm = <K extends keyof FormTimKiem>(field: K, value: FormTimKiem[K]) => {
@@ -95,30 +95,45 @@ function SearchBox() {
   }, []);
 
   const xuLyTimKiem = () => {
-    if (!form.maTinhThanh) return toast.error("Vui lòng chọn tỉnh/thành phố!");
+    if (!form.maTinhThanh)
+      return toast.error("Vui lòng chọn tỉnh/thành phố!");
+
     if (!form.ngayNhanPhong || !form.ngayTraPhong)
       return toast.error("Vui lòng chọn ngày nhận và trả phòng!");
-    if (form.ngayNhanPhong < homNay) return toast.error("Ngày nhận phòng không hợp lệ!");
+
+    if (form.ngayNhanPhong < homNay)
+      return toast.error("Ngày nhận phòng không hợp lệ!");
+
     if (form.ngayTraPhong <= form.ngayNhanPhong)
       return toast.error("Ngày trả phòng phải sau ngày nhận phòng!");
 
+  
+    const tinhDuocChon = danhSachTinhThanh.find(
+      (tinh) => Number(tinh.code) === Number(form.maTinhThanh)
+    );
+
+    if (!tinhDuocChon)
+      return toast.error("Không tìm thấy tỉnh/thành phố đã chọn!");
+
     const params = new URLSearchParams();
+
     Object.entries(form).forEach(([key, value]) => {
-      if (value !== "") params.set(key, String(value));
+      if (value !== "") {
+        params.set(key, String(value));
+      }
     });
+
+    params.set("tinhThanh", tinhDuocChon.name);
 
     navigate(`/homestay?${params.toString()}`);
   };
-
-  // Gộp "Tất cả chỗ nghỉ" + danh sách từ API thành 1 mảng để render gọn
   const tatCaTabTheLoai = [
     { value: "", label: "Tất cả chỗ nghỉ" },
     ...danhSachTheLoai,
   ];
 
-  const chuoiHienThiKhach = `${form.soNguoiLon} người lớn${
-    form.soTreEm > 0 ? `, ${form.soTreEm} trẻ em` : ""
-  }`;
+  const chuoiHienThiKhach = `${form.soNguoiLon} người lớn${form.soTreEm > 0 ? `, ${form.soTreEm} trẻ em` : ""
+    }`;
 
   return (
     <Paper

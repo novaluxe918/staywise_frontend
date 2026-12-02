@@ -1,5 +1,5 @@
 
-import type { HomeStay, HomeStayOption, TheLoaiHomeStayResponse } from "../types/homestay";
+import type { HomeStay, HomeStayOption, ThamSoTimKiemHomeStay, TheLoaiHomeStayResponse } from "../types/homestay";
 import api, { type PageResponse } from "./api";
 
 
@@ -83,4 +83,14 @@ export const ngungKinhDoanhHomeStay = (id: number) => {
 
 export const xoaHomeStay = (id: number) => {
     return api.delete(`/homestay/xoa/${id}`);
+};
+
+export const timKiemHomeStay = async (
+    params: ThamSoTimKiemHomeStay
+) => {
+    const response = await api.get("/homestay/tim-kiem", {
+        params,
+    });
+
+    return response.data;
 };

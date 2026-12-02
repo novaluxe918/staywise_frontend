@@ -28,7 +28,8 @@ import QuanLyGiaPhong from "../page/owner/giaphong/QuanLyGiaPhong";
 import ChiTietHomeStay from "../page/client/homestay/ChiTietHomeStay";
 import ChiTietPhong from "../page/client/phong/ChiTietPhong";
 import ChiTietDatPhong from "../page/client/datphong/ChiTietDatPhong";
-import Profile from "../page/client/profile/ProFile";
+import DanhSachHomeStay from "../page/client/homestay/DanhSachHomeStay";
+import Profile from "../page/client/profile/Profile";
 
 
 
@@ -54,6 +55,11 @@ function AppRoutes() {
 
         <Route path="/tai-khoan" element={<Profile />} />
 
+        <Route
+          path="/homestay"
+          element={<DanhSachHomeStay />}
+        />
+
       </Route>
 
       <Route path="/admin" element={<LayoutAdmin />}>
@@ -73,7 +79,7 @@ function AppRoutes() {
 
         <Route path="users" element={<QuanLyUser />} />
         <Route path="de-xuat" element={<QuanLyDeXuat />} />
-          <Route path="giuong" element={<QuanLyGiuong />} />
+        <Route path="giuong" element={<QuanLyGiuong />} />
       </Route>
 
       {/* Giao diện quản lý OWNER */}
