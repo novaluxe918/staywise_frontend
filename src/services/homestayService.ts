@@ -94,3 +94,17 @@ export const timKiemHomeStay = async (
 
     return response.data;
 };
+
+export const layDanhSachHomeStayKhamPha = async (
+    trang: number = 0,
+    kichThuoc: number = 8
+): Promise<PageResponse<HomeStay>> => {
+    const response = await api.get<PageResponse<HomeStay>>(
+        "/homestay/kham-pha",
+        {
+            params: { trang, kichThuoc },
+        }
+    );
+
+    return response.data;
+};

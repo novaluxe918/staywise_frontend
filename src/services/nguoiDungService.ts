@@ -91,7 +91,6 @@ export const getThongTinHoSo = async () => {
 
 export const getThongTinNguoiDung = async(params: NguoiDungSearchParams): Promise<PageResponse<NguoiDungResponse>> => {
      const response = await api.get("nguoidung/show-all", {params})
-
      return response.data;
 }
 

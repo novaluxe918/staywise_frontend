@@ -64,18 +64,16 @@ function QuanLyUser() {
         }
     }, [tuKhoaDebounce, vaiTro, trangThai, page, rowsPerPage]);
 
-    // Tự động lấy danh sách khi tìm kiếm, lọc hoặc chuyển trang
+
     useEffect(() => {
         fetchNguoiDung();
     }, [fetchNguoiDung]);
 
-    // Tìm kiếm
     const handleSearchChange = (value: string) => {
         setTuKhoa(value);
         setPage(0);
     };
 
-    // Lọc vai trò
     const handleVaiTroChange = (value: string) => {
         setVaiTro(value);
         setPage(0);
@@ -134,7 +132,6 @@ function QuanLyUser() {
                     : "Khóa tài khoản thành công"
             );
 
-            // Tải lại danh sách sau khi cập nhật
             await fetchNguoiDung();
 
         } catch (error) {

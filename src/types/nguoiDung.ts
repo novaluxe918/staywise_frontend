@@ -45,3 +45,11 @@ export interface CapNhatTrangThaiXacMinhRequest {
 export interface CapNhatTrangThaiUserRequest {
     trangThaiUser: "DANG_HOAT_DONG" | "BI_KHOA" | "KHONG_HOAT_DONG" | "DA_XOA";
 }
+
+
+export const TRANG_THAI_CONFIG: Record<string, { label: string; color: string }> = {
+    CHUA_XAC_MINH: { label: 'Chưa xác minh', color: '#64748B' },
+    CHO_XAC_MINH: { label: 'Chờ xác minh', color: '#D97706' },
+    DA_XAC_MINH: { label: 'Đã xác minh', color: '#059669' },
+    TU_CHOI: { label: 'Từ chối', color: '#DC2626' },
+};
