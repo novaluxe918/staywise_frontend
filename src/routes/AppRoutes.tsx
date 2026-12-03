@@ -30,6 +30,7 @@ import ChiTietPhong from "../page/client/phong/ChiTietPhong";
 import ChiTietDatPhong from "../page/client/datphong/ChiTietDatPhong";
 import DanhSachHomeStay from "../page/client/homestay/DanhSachHomeStay";
 import Profile from "../page/client/profile/Profile";
+import About from "../page/client/home/About";
 
 
 
@@ -59,6 +60,8 @@ function AppRoutes() {
           path="/homestay"
           element={<DanhSachHomeStay />}
         />
+
+        <Route path="/ve-chung-toi" element={<About />} />
 
       </Route>
 

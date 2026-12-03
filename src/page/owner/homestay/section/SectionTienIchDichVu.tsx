@@ -1,4 +1,3 @@
-
 import {
     Box,
     Chip,
@@ -8,38 +7,12 @@ import {
     Switch,
     Typography,
 } from "@mui/material";
-
-import {
-    Sparkles,
-    ConciergeBell,
-    Check,
-} from "lucide-react";
-
-import type { ReactNode } from "react";
-
-interface TienIch {
-    id: number;
-    tenTienIch: string;
-    trangThai: string;
-}
-
-interface DichVu {
-    id: number;
-    tenDichVu: string;
-    trangThai: string;
-}
-
-interface Props {
-    danhSachTienIch: TienIch[];
-    danhSachTienIchHS: number[];
-    dangTaiTienIch: boolean;
-    toggleTienIch: (id: number) => void;
-
-    danhSachDichVu: DichVu[];
-    danhSachDichVuHS: number[];
-    dangTaiDichVu: boolean;
-    toggleDichVu: (id: number) => void;
-}
+import { Sparkles, ConciergeBell, Check } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useTienIch } from "../../../../context/TienIchContext";
+import { useDichVu } from "../../../../context/DichVuContext";
+import type { TheLoaiTienIch } from "../../../../types/theLoaiTienIch";
+import { getAllTheLoai } from "../../../../services/theLoaiTienIchService";
 
 function SectionHeading({
     number,
@@ -61,8 +34,7 @@ function SectionHeading({
                 px: { xs: 2, md: 2.5 },
                 py: 1.8,
                 borderBottom: "1px solid #edf1ee",
-                background:
-                    "linear-gradient(110deg, #fbfdfc 0%, #f5faf7 100%)",
+                background: "linear-gradient(110deg, #fbfdfc 0%, #f5faf7 100%)",
             }}
         >
             <Box
@@ -79,31 +51,14 @@ function SectionHeading({
             >
                 {icon}
             </Box>
-
             <Box sx={{ minWidth: 0 }}>
-                <Typography
-                    sx={{
-                        fontSize: 15,
-                        fontWeight: 750,
-                        color: "#172b24",
-                    }}
-                >
-                    <Box
-                        component="span"
-                        sx={{ color: "#07845f", mr: 0.7 }}
-                    >
+                <Typography sx={{ fontSize: 15, fontWeight: 750, color: "#172b24" }}>
+                    <Box component="span" sx={{ color: "#07845f", mr: 0.7 }}>
                         {number}.
                     </Box>
                     {title}
                 </Typography>
-
-                <Typography
-                    sx={{
-                        mt: 0.25,
-                        fontSize: 12,
-                        color: "#718078",
-                    }}
-                >
+                <Typography sx={{ mt: 0.25, fontSize: 12, color: "#718078" }}>
                     {description}
                 </Typography>
             </Box>
@@ -111,23 +66,60 @@ function SectionHeading({
     );
 }
 
-function SectionTienIchDichVu({
-    danhSachTienIch,
-    danhSachTienIchHS,
-    dangTaiTienIch,
-    toggleTienIch,
-    danhSachDichVu,
-    danhSachDichVuHS,
-    dangTaiDichVu,
-    toggleDichVu,
-}: Props) {
-    const tienIchHoatDong = danhSachTienIch.filter(
-        (item) => item.trangThai === "DANG_HOAT_DONG"
+function SectionTienIchDichVu() {
+    const {
+        danhSachTienIch,
+        danhSachTienIchHS,
+        dangTaiTienIch,
+        toggleTienIch,
+    } = useTienIch();
+
+    const {
+        danhSachDichVu,
+        danhSachDichVuHS,
+        dangTaiDichVu,
+        toggleDichVu,
+    } = useDichVu();
+
+    const [danhSachTheLoai, setDanhSachTheLoai] = useState<TheLoaiTienIch[]>([]);
+    const [theLoaiDangChon, setTheLoaiDangChon] = useState<number | string>("ALL");
+
+    useEffect(() => {
+        getAllTheLoai()
+            .then((data) => {
+                setDanhSachTheLoai(
+                    data.filter((item) => item.trangThai === "DANG_HOAT_DONG")
+                );
+            })
+            .catch((error) => console.error("Lỗi tải danh sách thể loại:", error));
+    }, []);
+
+const tienIchHienThi = useMemo(() => {
+    return danhSachTienIch.filter((item) => {
+        if (item.trangThai !== "DANG_HOAT_DONG") {
+            return false;
+        }
+
+        if (theLoaiDangChon === "ALL") {
+            return true;
+        }
+
+        const itemTheLoaiId =
+            item.matheloai ?? item.theLoaiTienIch?.id;
+
+        return Number(itemTheLoaiId) === Number(theLoaiDangChon);
+    });
+}, [danhSachTienIch, theLoaiDangChon]);
+
+    const dichVuHoatDong = useMemo(
+        () => danhSachDichVu.filter((item) => item.trangThai === "DANG_HOAT_DONG"),
+        [danhSachDichVu]
     );
 
-    const dichVuHoatDong = danhSachDichVu.filter(
-        (item) => item.trangThai === "DANG_HOAT_DONG"
-    );
+    const dsFilterTheLoai = [
+        { id: "ALL", tenTheLoai: "Tất cả" },
+        ...danhSachTheLoai,
+    ];
 
     return (
         <Paper
@@ -137,7 +129,7 @@ function SectionTienIchDichVu({
                 borderRadius: "16px",
                 overflow: "hidden",
                 boxShadow: "0 5px 20px rgba(15, 23, 42, 0.035)",
-                backgroundColor: "#fff",
+                bgcolor: "#fff",
             }}
         >
             <SectionHeading
@@ -148,162 +140,105 @@ function SectionTienIchDichVu({
             />
 
             <Box sx={{ p: { xs: 2, md: 2.2 } }}>
-                {/* Tiện ích */}
-                <Box
+                {/* Bộ lọc thể loại */}
+                <Stack
+                    direction="row"
+                    spacing={1}
                     sx={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                        gap: 0.9,
+                        overflowX: "auto",
+                        pb: 1.5,
+                        "&::-webkit-scrollbar": { height: 5 },
+                        "&::-webkit-scrollbar-thumb": {
+                            bgcolor: "#cbd5e1",
+                            borderRadius: 10,
+                        },
                     }}
                 >
-                    {dangTaiTienIch ? (
-                        <Typography
-                            sx={{
-                                fontSize: 12,
-                                color: "#64748b",
-                                py: 2,
-                                gridColumn: "1 / -1",
-                            }}
-                        >
-                            Đang tải danh sách tiện ích...
-                        </Typography>
-                    ) : tienIchHoatDong.length === 0 ? (
-                        <Typography
-                            sx={{
-                                fontSize: 12,
-                                color: "#64748b",
-                                py: 2,
-                                gridColumn: "1 / -1",
-                            }}
-                        >
-                            Chưa có tiện ích nào.
-                        </Typography>
-                    ) : (
-                        tienIchHoatDong.map((item) => {
-                            const daChon = danhSachTienIchHS.includes(
-                                item.id
-                            );
+                    {dsFilterTheLoai.map((tl) => {
+                        const isSelected = String(theLoaiDangChon) === String(tl.id);
+                        return (
+                            <Chip
+                                key={tl.id}
+                                label={tl.tenTheLoai}
+                                clickable
+                                color={isSelected ? "success" : "default"}
+                                variant={isSelected ? "filled" : "outlined"}
+                                onClick={() => setTheLoaiDangChon(tl.id)}
+                            />
+                        );
+                    })}
+                </Stack>
 
+                {/* Danh sách tiện ích */}
+                {dangTaiTienIch ? (
+                    <Typography sx={{ fontSize: 12, color: "#64748b", py: 2 }}>
+                        Đang tải danh sách tiện ích...
+                    </Typography>
+                ) : tienIchHienThi.length === 0 ? (
+                    <Typography color="text.secondary" sx={{ textAlign: "center", py: 2 }}>
+                        Không có tiện ích trong thể loại này.
+                    </Typography>
+                ) : (
+                    <Box
+                        sx={{
+                            display: "grid",
+                            gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" },
+                            gap: 1.5,
+                        }}
+                    >
+                        {tienIchHienThi.map((item) => {
+                            const daChon = danhSachTienIchHS.includes(item.id);
                             return (
-                                <Box
+                                <Paper
                                     key={item.id}
+                                    elevation={0}
                                     onClick={() => toggleTienIch(item.id)}
-                                    role="button"
-                                    tabIndex={0}
-                                    onKeyDown={(e) => {
-                                        if (
-                                            e.key === "Enter" ||
-                                            e.key === " "
-                                        ) {
-                                            e.preventDefault();
-                                            toggleTienIch(item.id);
-                                        }
-                                    }}
                                     sx={{
-                                        minHeight: 48,
+                                        p: 1.5,
                                         cursor: "pointer",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        gap: 0.8,
-                                        px: 1,
-                                        py: 0.8,
                                         border: "1px solid",
-                                        borderColor: daChon
-                                            ? "#75b99a"
-                                            : "#e7ece9",
-                                        borderRadius: "9px",
-                                        bgcolor: daChon
-                                            ? "#eff9f3"
-                                            : "#fff",
-                                        color: daChon
-                                            ? "#176447"
-                                            : "#5f6e65",
-                                        "&:hover": {
-                                            borderColor: "#75b99a",
-                                        },
+                                        borderColor: daChon ? "#07845f" : "#e5e7eb",
+                                        bgcolor: daChon ? "#f0fdf4" : "#fff",
+                                        borderRadius: 2,
+                                        transition: "0.2s",
+                                        "&:hover": { borderColor: "#07845f" },
                                     }}
                                 >
-                                    <Box
+                                    <Stack
+                                        direction="row"
                                         sx={{
-                                            width: 17,
-                                            height: 17,
-                                            flexShrink: 0,
-                                            display: "grid",
-                                            placeItems: "center",
-                                            border: "1px solid",
-                                            borderColor: daChon
-                                                ? "#07845f"
-                                                : "#cbd5ce",
-                                            borderRadius: "5px",
-                                            bgcolor: daChon
-                                                ? "#07845f"
-                                                : "#fff",
-                                            color: "#fff",
+                                            alignItems: "center",
+                                            justifyContent: "space-between",
                                         }}
                                     >
-                                        {daChon && (
-                                            <Check
-                                                size={12}
-                                                strokeWidth={3}
-                                            />
-                                        )}
-                                    </Box>
-
-                                    <Typography
-                                        sx={{
-                                            fontSize: 11.2,
-                                            lineHeight: 1.3,
-                                            fontWeight: daChon
-                                                ? 700
-                                                : 500,
-                                        }}
-                                    >
-                                        {item.tenTienIch}
-                                    </Typography>
-                                </Box>
+                                        <Typography sx={{ fontWeight: 500 }}>
+                                            {item.tenTienIch}
+                                        </Typography>
+                                        {daChon && <Check size={18} color="#07845f" />}
+                                    </Stack>
+                                </Paper>
                             );
-                        })
-                    )}
-                </Box>
+                        })}
+                    </Box>
+                )}
 
-                <Divider
-                    sx={{
-                        my: 2.2,
-                        borderColor: "#edf1ee",
-                    }}
-                />
+                <Divider sx={{ my: 2.2, borderColor: "#edf1ee" }} />
 
-                {/* Dịch vụ */}
-                <Box
+                {/* Dịch vụ bổ sung */}
+                <Stack
+                    direction="row"
                     sx={{
-                        display: "flex",
                         alignItems: "center",
                         justifyContent: "space-between",
                         mb: 1.2,
                     }}
                 >
-                    <Box
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 0.8,
-                        }}
-                    >
-                        <ConciergeBell
-                            size={17}
-                            color="#087653"
-                        />
-
-                        <Typography
-                            sx={{
-                                fontSize: 13,
-                                fontWeight: 750,
-                                color: "#263b32",
-                            }}
-                        >
+                    <Stack direction="row" sx={{ alignItems: "center" }} spacing={0.8}>
+                        <ConciergeBell size={17} color="#087653" />
+                        <Typography sx={{ fontSize: 13, fontWeight: 750, color: "#263b32" }}>
                             Dịch vụ bổ sung
                         </Typography>
-                    </Box>
+                    </Stack>
 
                     <Chip
                         size="small"
@@ -316,34 +251,20 @@ function SectionTienIchDichVu({
                             fontSize: 10.5,
                         }}
                     />
-                </Box>
+                </Stack>
 
                 {dangTaiDichVu ? (
-                    <Typography
-                        sx={{
-                            fontSize: 12,
-                            color: "#64748b",
-                            py: 2,
-                        }}
-                    >
+                    <Typography sx={{ fontSize: 12, color: "#64748b", py: 2 }}>
                         Đang tải danh sách dịch vụ...
                     </Typography>
                 ) : dichVuHoatDong.length === 0 ? (
-                    <Typography
-                        sx={{
-                            fontSize: 12,
-                            color: "#64748b",
-                            py: 2,
-                        }}
-                    >
+                    <Typography sx={{ fontSize: 12, color: "#64748b", py: 2 }}>
                         Chưa có dịch vụ nào.
                     </Typography>
                 ) : (
                     <Stack spacing={1}>
                         {dichVuHoatDong.map((dv) => {
-                            const kichHoat =
-                                danhSachDichVuHS.includes(dv.id);
-
+                            const kichHoat = danhSachDichVuHS.includes(dv.id);
                             return (
                                 <Paper
                                     key={dv.id}
@@ -351,38 +272,26 @@ function SectionTienIchDichVu({
                                     sx={{
                                         p: 1.25,
                                         border: "1px solid",
-                                        borderColor: kichHoat
-                                            ? "#8bc5a6"
-                                            : "#e7ece9",
+                                        borderColor: kichHoat ? "#8bc5a6" : "#e7ece9",
                                         borderRadius: "10px",
-                                        bgcolor: kichHoat
-                                            ? "#f2faf5"
-                                            : "#fff",
+                                        bgcolor: kichHoat ? "#f2faf5" : "#fff",
                                     }}
                                 >
                                     <Stack
                                         direction="row"
                                         sx={{
                                             alignItems: "center",
-                                            justifyContent:
-                                                "space-between",
+                                            justifyContent: "space-between",
                                         }}
                                     >
                                         <Typography
-                                            sx={{
-                                                fontSize: 12.5,
-                                                fontWeight: 700,
-                                                color: "#263b32",
-                                            }}
+                                            sx={{ fontSize: 12.5, fontWeight: 700, color: "#263b32" }}
                                         >
                                             {dv.tenDichVu}
                                         </Typography>
-
                                         <Switch
                                             checked={kichHoat}
-                                            onChange={() =>
-                                                toggleDichVu(dv.id)
-                                            }
+                                            onChange={() => toggleDichVu(dv.id)}
                                             size="small"
                                         />
                                     </Stack>
