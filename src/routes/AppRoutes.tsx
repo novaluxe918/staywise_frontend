@@ -23,7 +23,7 @@ import QuanLyUser from "../page/admin/user/QuanLyUser";
 import HoSo from "../page/owner/homestay/HoSo";
 import ChatDeXuat from "../page/owner/dexuat/ChatDeXuat";
 import QuanLyDeXuat from "../page/admin/dexuat/QuanLyDeXuat";
-import QuanLyGiuong from "../page/owner/giuong/QuanLyGiuong";
+import QuanLyGiuong from "../page/admin/giuong/QuanLyGiuong";
 import QuanLyGiaPhong from "../page/owner/giaphong/QuanLyGiaPhong";
 import ChiTietHomeStay from "../page/client/homestay/ChiTietHomeStay";
 import ChiTietPhong from "../page/client/phong/ChiTietPhong";
@@ -32,6 +32,7 @@ import DanhSachHomeStay from "../page/client/homestay/DanhSachHomeStay";
 import Profile from "../page/client/profile/Profile";
 import About from "../page/client/home/About";
 import KhamPhaHomeStay from "../page/client/homestay/KhamPhaHomeStay";
+import QuanLyKhuyenMai from "../page/owner/khuyenMai/QuanLyKhuyenMai";
 
 
 
@@ -94,6 +95,7 @@ function AppRoutes() {
         <Route path="/ho-so" element={<HoSo />} />
         <Route path="/de-xuat" element={<ChatDeXuat />} />
         <Route path="/gia-phong" element={<QuanLyGiaPhong />} />
+        <Route path="/khuyen-mai" element={<QuanLyKhuyenMai />} />
       </Route>
 
       {/* Đăng ký thông tin HomeStay */}
