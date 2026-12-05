@@ -32,13 +32,14 @@ import type { Phong } from "../../../types/phong";
 import { showAllPhong } from "../../../services/phongService";
 import { saveKhuyenMai } from "../../../services/khuyenMaiPhongService";
 import { toast } from "../../../utils/toast";
-import type { KhuyenMaiPhongRequest } from "../../../types/khuyenMai";
+import type { KhuyenMaiPhong, KhuyenMaiPhongRequest } from "../../../types/khuyenMai";
 
 interface Props {
     open: boolean;
     onClose: () => void;
     maHomeStay: number;
     onSuccess?: () => void;
+    duLieuUpdate?: KhuyenMaiPhong | null
 }
 
 const khuyenMaiSchema = z.object({
@@ -96,6 +97,7 @@ export default function ModalThemKhuyenMai({
     onClose,
     maHomeStay,
     onSuccess,
+    duLieuUpdate
 }: Props) {
     const [danhSachPhong, setDanhSachPhong] = useState<Phong[]>([]);
     const [loadingPhong, setLoadingPhong] = useState(false);
@@ -129,7 +131,9 @@ export default function ModalThemKhuyenMai({
                 if (isMounted) {
                     setDanhSachPhong(
                         response.content.filter(
-                            (phong) => phong.trangThaiPhong === "HOAT_DONG"
+                            (phong) =>
+                                phong.trangThaiPhong === "HOAT_DONG" ||
+                                phong.id === duLieuUpdate?.maPhong
                         )
                     );
                 }
@@ -152,20 +156,31 @@ export default function ModalThemKhuyenMai({
         return () => {
             isMounted = false;
         };
-    }, [open, maHomeStay]);
+    }, [open, maHomeStay, duLieuUpdate?.maPhong]);
 
-    // Reset form khi mở modal
     useEffect(() => {
-        if (open) {
+        if (!open) return;
+
+        if (duLieuUpdate) {
+            reset({
+                maPhong: String(duLieuUpdate.maPhong),
+                tenKhuyenMai: duLieuUpdate.tenKhuyenMai,
+                loaiGiam: duLieuUpdate.loaiGiam,
+                giaTriGiam: String(duLieuUpdate.giaTriGiam),
+                ngayBatDau: duLieuUpdate.ngayBatDau.slice(0, 16),
+                ngayKetThuc: duLieuUpdate.ngayKetThuc.slice(0, 16),
+            });
+        } else {
             reset(giaTriMacDinh);
         }
-    }, [open, reset]);
+    }, [open, duLieuUpdate, reset]);
 
     const onSubmit = async (data: KhuyenMaiFormData) => {
         try {
             setLoading(true);
 
             const duLieu: KhuyenMaiPhongRequest = {
+                ...(duLieuUpdate ? { id: duLieuUpdate.id } : {}),
                 maPhong: Number(data.maPhong),
                 tenKhuyenMai: data.tenKhuyenMai.trim(),
                 loaiGiam: data.loaiGiam,
@@ -176,19 +191,24 @@ export default function ModalThemKhuyenMai({
 
             await saveKhuyenMai(duLieu, maHomeStay);
 
-            toast.success("Tạo chương trình khuyến mãi thành công!");
+            toast.success(
+                duLieuUpdate
+                    ? "Cập nhật khuyến mãi thành công!"
+                    : "Tạo chương trình khuyến mãi thành công!"
+            );
 
             reset(giaTriMacDinh);
             onClose();
             onSuccess?.();
+
         } catch (error: any) {
             console.error(
-                "Lỗi tạo khuyến mãi:",
+                "Lỗi lưu khuyến mãi:",
                 error.response?.data || error
             );
 
             toast.error(
-                error.response?.data || "Tạo khuyến mãi thất bại!"
+                error.response?.data || "Lưu khuyến mãi thất bại!"
             );
         } finally {
             setLoading(false);
@@ -236,7 +256,7 @@ export default function ModalThemKhuyenMai({
                                 color: "#185C35",
                             }}
                         >
-                            Tạo khuyến mãi mới
+                            {duLieuUpdate ? "Cập nhật khuyến mãi" : "Tạo khuyến mãi mới"}
                         </Typography>
 
                         <Typography sx={{ fontSize: 13, color: "#668573" }}>
@@ -508,7 +528,7 @@ export default function ModalThemKhuyenMai({
                     {loading ? (
                         <CircularProgress size={20} color="inherit" />
                     ) : (
-                        "Tạo khuyến mãi"
+                        duLieuUpdate ? "Lưu thay đổi" : "Tạo khuyến mãi"
                     )}
                 </Button>
             </DialogActions>

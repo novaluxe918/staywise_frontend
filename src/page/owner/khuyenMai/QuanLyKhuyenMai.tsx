@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
     Box,
     Button,
@@ -13,6 +13,11 @@ import { Tags } from "lucide-react";
 
 import { useHomeStay } from "../../../context/HomeStayContext";
 import ModalThemKhuyenMai from "./ModalThemKhuyenMai";
+import type { KhuyenMaiPhong } from "../../../types/khuyenMai";
+import { getKhuyenMaiByHomeStay, xoaKhuyenMai } from "../../../services/khuyenMaiPhongService";
+import TableKhuyenMai from "./TableKhuyenMai";
+import Swal from "sweetalert2";
+import { toast } from "../../../utils/toast";
 
 export default function QuanLyKhuyenMai() {
     const {
@@ -22,15 +27,107 @@ export default function QuanLyKhuyenMai() {
     } = useHomeStay();
 
     const [open, setOpen] = useState(false);
+    const [danhSachKhuyenMai, setDanhSachKhuyenMai] = useState<KhuyenMaiPhong[]>([]);
+    const [loading, setLoading] = useState(false);
+const [duLieuUpdate, setDuLieuUpdate] = useState<KhuyenMaiPhong | null>();
+
+    const [trang, setTrang] = useState(0);
+    const [kichThuoc, setKichThuoc] = useState(5);
+    const [tongSoBanGhi, setTongSoBanGhi] = useState(0);
+
+    const fetchKhuyenMai = useCallback(async () => {
+        if (typeof homeStayDangChon !== "number") {
+            setDanhSachKhuyenMai([]);
+            setTongSoBanGhi(0);
+            return;
+        }
+
+        try {
+            setLoading(true);
+
+            const response = await getKhuyenMaiByHomeStay(
+                homeStayDangChon,
+                trang,
+                kichThuoc
+            );
+
+            setDanhSachKhuyenMai(response.content);
+            setTongSoBanGhi(response.content.length);
+
+        } catch (error) {
+            console.error("Lỗi lấy danh sách khuyến mãi:", error);
+            setDanhSachKhuyenMai([]);
+            setTongSoBanGhi(0);
+
+        } finally {
+            setLoading(false);
+        }
+    }, [homeStayDangChon, trang, kichThuoc]);
+
+    useEffect(() => {
+        fetchKhuyenMai();
+    }, [fetchKhuyenMai]);
+
+    const handleChangePage = (trangMoi: number) => {
+        setTrang(trangMoi);
+    };
+
+ 
+    const handleChangeRowsPerPage = (kichThuocMoi: number) => {
+        setKichThuoc(kichThuocMoi);
+        setTrang(0);
+    };
+
 
     const handleClickOpen = () => {
+        setDuLieuUpdate(null);
         setOpen(true);
     };
 
+    const handleEdit = (km: KhuyenMaiPhong) => {
+        setDuLieuUpdate(km);
+        setOpen(true);
+    }
+
     const handleClose = () => {
         setOpen(false);
+        setDuLieuUpdate(null);
     };
 
+    const handleSuccess = () => {
+        setOpen(false);
+        setDuLieuUpdate(null)
+        fetchKhuyenMai();
+    };
+    
+    const handleDelete = async (id: number) => {
+    const result = await Swal.fire({
+        title: "Xác nhận xóa?",
+        text: "Bạn có chắc chắn muốn xóa chương trình khuyến mãi này không?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Xóa",
+        cancelButtonText: "Hủy",
+        confirmButtonColor: "#d33",
+        cancelButtonColor: "#6c757d",
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+        await xoaKhuyenMai(id);
+
+        toast.success("Xóa khuyến mãi thành công!");
+
+        fetchKhuyenMai();
+    } catch (error: any) {
+        console.error("Lỗi xóa khuyến mãi:", error.response?.data || error);
+
+        toast.error(
+            error.response?.data || "Xóa khuyến mãi thất bại!"
+        );
+    }
+};
     return (
         <Box sx={{ p: 3, bgcolor: "#F8FAFC", minHeight: "100vh" }}>
 
@@ -88,16 +185,45 @@ export default function QuanLyKhuyenMai() {
                 </Button>
             </Stack>
 
+            {dangTaiHomeStay ? (
+                <Typography color="text.secondary">
+                    Đang tải HomeStay...
+                </Typography>
+            ) : typeof homeStayDangChon !== "number" ? (
+                <Box
+                    sx={{
+                        bgcolor: "#fff",
+                        borderRadius: 2,
+                        border: "1px solid #e5e7eb",
+                        p: 4,
+                        textAlign: "center",
+                    }}
+                >
+                    <Typography color="text.secondary">
+                        Vui lòng chọn HomeStay để quản lý khuyến mãi.
+                    </Typography>
+                </Box>
+            ) : (
+                <TableKhuyenMai
+                    danhSachKhuyenMai={danhSachKhuyenMai}
+                    loading={loading}
+                    trang={trang}
+                    kichThuoc={kichThuoc}
+                    tongSoBanGhi={tongSoBanGhi}
+                    onChangePage={handleChangePage}
+                    onChangeRowsPerPage={handleChangeRowsPerPage}
+                    onEdit={handleEdit}
+                    onDelete={(khuyenMai) => handleDelete(khuyenMai.id)}
+                />
+            )}
 
-         
             {typeof homeStayDangChon === "number" && (
                 <ModalThemKhuyenMai
                     open={open}
                     onClose={handleClose}
                     maHomeStay={homeStayDangChon}
-                    onSuccess={() => {
-                        setOpen(false);
-                    }}
+                    onSuccess={handleSuccess}
+                    duLieuUpdate={duLieuUpdate}
                 />
             )}
         </Box>

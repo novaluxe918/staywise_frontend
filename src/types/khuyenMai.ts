@@ -6,7 +6,11 @@ export type TrangThaiKhuyenMai =
     | "HET_HAN"
     | "DA_XOA";
 
+
+
+
 export interface KhuyenMaiPhongRequest {
+      id?: number;
     maPhong: number;
     tenKhuyenMai: string;
     loaiGiam: LoaiGiam;

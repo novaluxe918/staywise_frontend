@@ -1,5 +1,5 @@
 import type { KhuyenMaiPhong, KhuyenMaiPhongRequest } from "../types/khuyenMai";
-import api from "./api";
+import api, { type PageResponse } from "./api";
 
 
 export const saveKhuyenMai = async (
@@ -19,10 +19,26 @@ export const saveKhuyenMai = async (
 
 
 export const getKhuyenMaiByHomeStay = async (
-    maHomeStay: number
-): Promise<KhuyenMaiPhong[]> => {
-    const response = await api.get<KhuyenMaiPhong[]>(
-        `/khuyen-mai/homestay/${maHomeStay}`
+    maHomeStay: number,
+    trang: number,
+    kichThuoc: number
+): Promise<PageResponse<KhuyenMaiPhong>> => {
+    const response = await api.get<PageResponse<KhuyenMaiPhong>>(
+        `/khuyen-mai/homestay/${maHomeStay}`,
+        {
+            params: {
+                trang,
+                kichThuoc,
+            },
+        }
+    );
+
+    return response.data;
+};
+
+export const xoaKhuyenMai = async (id: number): Promise<string> => {
+    const response = await api.delete<string>(
+        `/khuyen-mai/xoa/${id}`
     );
 
     return response.data;
