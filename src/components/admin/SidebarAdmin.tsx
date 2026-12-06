@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   ChevronRight,
   BedSingle,
+  Tag,
 } from "lucide-react";
 import { Box, Typography, Chip, Stack, patch } from "@mui/material";
 
@@ -27,7 +28,8 @@ const ADMIN_MENUS = [
       { text: "Quản lý tài khoản User", path: "/admin/users", icon: Users },
       { text: "Quản lý Chủ HomeStay", path: "/admin/chu-homestay", icon: UserCheck },
       { text: "Quản lý HomeStay", path: "/admin/homestays", icon: Building2 },
-      { text: "Quản lý Giường", path:"/admin/giuong", icon: BedSingle}
+      { text: "Quản lý Giường", path:"/admin/giuong", icon: BedSingle},
+      { text: "Quản lý Khuyến Mãi", path:"/admin/khuyen-mai", icon: Tag}
     ],
   },
   {

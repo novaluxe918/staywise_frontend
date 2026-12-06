@@ -4,13 +4,14 @@ export type TrangThaiKhuyenMai =
     | "DANG_HOAT_DONG"
     | "KHONG_HOAT_DONG"
     | "HET_HAN"
-    | "DA_XOA";
+    | "DA_XOA"
+    | "BI_KHOA";
 
 
 
 
 export interface KhuyenMaiPhongRequest {
-      id?: number;
+    id?: number;
     maPhong: number;
     tenKhuyenMai: string;
     loaiGiam: LoaiGiam;
@@ -30,4 +31,30 @@ export interface KhuyenMaiPhong {
     ngayBatDau: string;
     ngayKetThuc: string;
     trangThaiKhuyenMai: TrangThaiKhuyenMai;
+    lyDoKiemDuyet?: string;
+    ngayKiemDuyet?: string;
+    maNguoiKiemDuyet?: number;
+    tenNguoiKiemDuyet?: string;
+}
+
+
+export interface UuDaiClient {
+    id: number;
+    tenKhuyenMai: string;
+
+    maPhong: number;
+    tenPhong: string;
+
+    maHomeStay: number;
+    tenHomeStay: string;
+    anhDaiDienHomeStay: string | null;
+
+    giaGoc: number;
+    giaSauGiam: number;
+
+    loaiGiam: LoaiGiam;
+    giaTriGiam: number;
+
+    ngayBatDau: string;
+    ngayKetThuc: string;
 }

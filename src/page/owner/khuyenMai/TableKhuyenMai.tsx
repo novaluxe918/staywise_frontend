@@ -53,7 +53,7 @@ const TRANG_THAI: Record<
     Exclude<TrangThaiKhuyenMai, "DA_XOA">,
     {
         label: string;
-        color: "success" | "default" | "warning";
+        color: "success" | "default" | "warning" | "error";
     }
 > = {
     DANG_HOAT_DONG: {
@@ -67,6 +67,10 @@ const TRANG_THAI: Record<
     HET_HAN: {
         label: "Hết hạn",
         color: "warning",
+    },
+    BI_KHOA: {
+        label: "Bị khóa",
+        color: "error",
     },
 };
 
@@ -224,27 +228,37 @@ export default function TableKhuyenMai({
                                         </TableCell>
 
                                         <TableCell>
-                                            <Stack direction="row" spacing={0.5}>
-                                                <Tooltip title="Chỉnh sửa">
-                                                    <IconButton
-                                                        size="small"
-                                                        color="primary"
-                                                        onClick={() => onEdit(km)}
-                                                    >
-                                                        <EditOutlinedIcon fontSize="small" />
-                                                    </IconButton>
-                                                </Tooltip>
+                                            {km.trangThaiKhuyenMai === "BI_KHOA" ? (
+                                                <Typography
+                                                    variant="caption"
+                                                    color="error"
+                                                    sx={{ fontWeight: 600 }}
+                                                >
+                                                    Đã bị khóa
+                                                </Typography>
+                                            ) : (
+                                                <Stack direction="row" spacing={0.5}>
+                                                    <Tooltip title="Chỉnh sửa">
+                                                        <IconButton
+                                                            size="small"
+                                                            color="primary"
+                                                            onClick={() => onEdit(km)}
+                                                        >
+                                                            <EditOutlinedIcon fontSize="small" />
+                                                        </IconButton>
+                                                    </Tooltip>
 
-                                                <Tooltip title="Xóa khuyến mãi">
-                                                    <IconButton
-                                                        size="small"
-                                                        color="error"
-                                                        onClick={() => onDelete(km)}
-                                                    >
-                                                        <DeleteOutlineOutlinedIcon fontSize="small" />
-                                                    </IconButton>
-                                                </Tooltip>
-                                            </Stack>
+                                                    <Tooltip title="Xóa khuyến mãi">
+                                                        <IconButton
+                                                            size="small"
+                                                            color="error"
+                                                            onClick={() => onDelete(km)}
+                                                        >
+                                                            <DeleteOutlineOutlinedIcon fontSize="small" />
+                                                        </IconButton>
+                                                    </Tooltip>
+                                                </Stack>
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 );

@@ -1,4 +1,4 @@
-import type { KhuyenMaiPhong, KhuyenMaiPhongRequest } from "../types/khuyenMai";
+import type { KhuyenMaiPhong, KhuyenMaiPhongRequest, UuDaiClient } from "../types/khuyenMai";
 import api, { type PageResponse } from "./api";
 
 
@@ -40,6 +40,53 @@ export const xoaKhuyenMai = async (id: number): Promise<string> => {
     const response = await api.delete<string>(
         `/khuyen-mai/xoa/${id}`
     );
+
+    return response.data;
+};
+
+export const getAllKhuyenMai = async (
+    page = 0,
+    size = 10
+): Promise<PageResponse<KhuyenMaiPhong>> => {
+    const response = await api.get("/admin/danh-sach", {
+        params: {
+            page,
+            size,
+        },
+    });
+
+    return response.data;
+};
+
+export const khoaKhuyenMai = async (
+    id: number,
+    lyDo: string
+) => {
+    const response = await api.put(
+        `/admin/khoa/${id}`,
+        null,
+        { params: { lyDo } }
+    );
+
+    return response.data;
+};
+
+export const moKhoaKhuyenMai = async (id: number) => {
+    const response = await api.put(`/admin/mo-khoa/${id}`);
+
+    return response.data;
+};
+
+export const getDanhSachUuDaiClient = async (
+    trang: number = 0,
+    kichThuoc: number = 12
+): Promise<PageResponse<UuDaiClient>> => {
+    const response = await api.get("/khuyen-mai/uu-dai", {
+        params: {
+            page: trang,
+            size: kichThuoc,
+        },
+    });
 
     return response.data;
 };
