@@ -7,12 +7,13 @@ interface Props {
     homeStay: HomeStay;
     giaThapNhat?: number;
     variant?: "vertical" | "horizontal";
+    coUuDai?: boolean;
 }
 
 const formatGia = (gia: number) =>
     `${new Intl.NumberFormat("vi-VN").format(gia)}đ`;
 
-function HomeStayCard({ homeStay, giaThapNhat, variant = "vertical" }: Props) {
+function HomeStayCard({ homeStay, giaThapNhat, variant = "vertical", coUuDai = false, }: Props) {
     const navigate = useNavigate();
 
     const anhDaiDien =
@@ -72,6 +73,20 @@ function HomeStayCard({ homeStay, giaThapNhat, variant = "vertical" }: Props) {
                                 fontWeight: 700,
                                 bgcolor: "#ECFDF5",
                                 color: "#15803D",
+                            }}
+                        />
+                    )}
+
+                    {coUuDai && (
+                        <Chip
+                            label="Đang có ưu đãi"
+                            size="small"
+                            color="error"
+                            sx={{
+                                mb: 0.8,
+                                height: 22,
+                                fontSize: 11,
+                                fontWeight: 700,
                             }}
                         />
                     )}

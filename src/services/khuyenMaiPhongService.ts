@@ -1,4 +1,4 @@
-import type { KhuyenMaiPhong, KhuyenMaiPhongRequest, UuDaiClient } from "../types/khuyenMai";
+import type { HomeStayUuDai, KhuyenMaiPhong, KhuyenMaiPhongRequest, UuDaiClient } from "../types/khuyenMai";
 import api, { type PageResponse } from "./api";
 
 
@@ -87,6 +87,25 @@ export const getDanhSachUuDaiClient = async (
             size: kichThuoc,
         },
     });
+
+    return response.data;
+};
+
+
+export const getDanhSachHomeStayUuDai = async (
+    trang: number = 0,
+    kichThuoc: number = 12
+): Promise<PageResponse<HomeStayUuDai>> => {
+
+    const response = await api.get<PageResponse<HomeStayUuDai>>(
+        "/khuyen-mai/homestay-uu-dai",
+        {
+            params: {
+                page: trang,
+                size: kichThuoc
+            }
+        }
+    );
 
     return response.data;
 };

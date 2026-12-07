@@ -58,3 +58,18 @@ export interface UuDaiClient {
     ngayBatDau: string;
     ngayKetThuc: string;
 }
+
+
+export interface HomeStayUuDai {
+    id: number;
+    tenHomeStay: string;
+    diaChi: string;
+    anhDaiDien: string | null;
+
+    maPhong: number;
+    tenPhong: string;
+
+    giaGocUuDai: number;
+    giaSauGiamUuDai: number;
+    phanTramTietKiem: number;
+}

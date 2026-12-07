@@ -35,6 +35,7 @@ import KhamPhaHomeStay from "../page/client/homestay/KhamPhaHomeStay";
 import QuanLyKhuyenMai from "../page/owner/khuyenMai/QuanLyKhuyenMai";
 import QuanLyUuDai from "../page/admin/khuyenMai/QuanLyUuDai";
 import DanhSachUuDai from "../page/client/uudai/DanhSachUuDai";
+import UuDai from "../page/client/uudai/UuDai";
 
 
 
@@ -65,7 +66,7 @@ function AppRoutes() {
           element={<DanhSachHomeStay />}
           
         />
-        <Route path="/uu-dai" element={<DanhSachUuDai />} />
+        <Route path="/uu-dai" element={<UuDai />} />
         <Route path="/ve-chung-toi" element={<About />} />
         
         <Route path="/kham-pha" element={<KhamPhaHomeStay />} />
