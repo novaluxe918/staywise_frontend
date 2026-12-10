@@ -92,7 +92,9 @@ export interface Phong {
     danhSachMaTienIch?: number[];
     danhSachTienIch?: Pick<TienIch, "id" | "tenTienIch">[];
     tongTien?: number | null;
-    giaTrungBinhMoiDem?: number | null;
+giaTrungBinhMoiDem?: number | null;
+    tongTienGoc?: number | null;
+    giaGocTrungBinhMoiDem?: number | null;
 }
 
 export interface PhongRequest {

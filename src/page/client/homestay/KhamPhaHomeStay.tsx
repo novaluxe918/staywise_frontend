@@ -1,12 +1,14 @@
-
 import { useEffect, useState } from "react";
 import {
     Box,
+    Button,
     CircularProgress,
     Container,
     Grid,
     Typography,
 } from "@mui/material";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 
 import {
     layDanhSachHomeStayKhamPha,
@@ -16,39 +18,73 @@ import type { HomeStay } from "../../../types/homestay";
 
 import HomeStayCard from "../card/HomeStayCard";
 import SearchBox from "../../../components/client/SearchBox";
+import type { PageResponse } from "../../../services/api";
+
+const SO_LUONG_MOI_LAN = 8;
 
 const KhamPhaHomeStay = () => {
-    const [danhSachHomeStay, setDanhSachHomeStay] =
-        useState<HomeStay[]>([]);
+    const [danhSachHomeStay, setDanhSachHomeStay] = useState<HomeStay[]>([]);
+    const [trangHienTai, setTrangHienTai] = useState(0);
+    const [tongSoTrang, setTongSoTrang] = useState(0);
 
     const [dangTai, setDangTai] = useState(false);
+    const [dangTaiThem, setDangTaiThem] = useState(false);
     const [loi, setLoi] = useState("");
 
-    useEffect(() => {
-        const layDanhSach = async () => {
-            try {
+    const layDanhSach = async (trang: number, laTaiThem = false) => {
+        try {
+            if (laTaiThem) {
+                setDangTaiThem(true);
+            } else {
                 setDangTai(true);
-                setLoi("");
-
-                const duLieu = await layDanhSachHomeStayKhamPha(
-                    0,
-                    8
-                );
-
-                setDanhSachHomeStay(duLieu.content ?? []);
-            } catch (error) {
-                console.error("Lỗi lấy danh sách HomeStay:", error);
-
-                setLoi(
-                    "Không thể tải danh sách HomeStay. Vui lòng thử lại."
-                );
-            } finally {
-                setDangTai(false);
             }
-        };
+            setLoi("");
 
-        layDanhSach();
+            // Ép kiểu hoặc nhận kiểu PageResponse<HomeStay> từ service
+            const duLieu: PageResponse<HomeStay> =
+                await layDanhSachHomeStayKhamPha(trang, SO_LUONG_MOI_LAN);
+
+            const danhSachMoi = duLieu.content ?? [];
+
+            if (laTaiThem) {
+                setDanhSachHomeStay((prev) => [...prev, ...danhSachMoi]);
+            } else {
+                setDanhSachHomeStay(danhSachMoi);
+            }
+
+            if (duLieu.page) {
+                setTrangHienTai(duLieu.page.number);
+                setTongSoTrang(duLieu.page.totalPages);
+            }
+        } catch (error) {
+            console.error("Lỗi lấy danh sách HomeStay:", error);
+            setLoi("Không thể tải danh sách HomeStay. Vui lòng thử lại.");
+        } finally {
+            setDangTai(false);
+            setDangTaiThem(false);
+        }
+    };
+
+    useEffect(() => {
+        layDanhSach(0, false);
     }, []);
+
+    // Kiểm tra còn trang tiếp theo không (trang hiện tại bắt đầu từ 0)
+    const conTrangTiepTheo = trangHienTai + 1 < tongSoTrang;
+
+    // Xử lý bấm "Hiển thị thêm"
+    const xuLyHienThem = () => {
+        if (conTrangTiepTheo) {
+            layDanhSach(trangHienTai + 1, true);
+        }
+    };
+
+    // Xử lý bấm "Thu gọn"
+    const xuLyThuGon = () => {
+        setDanhSachHomeStay((prev) => prev.slice(0, SO_LUONG_MOI_LAN));
+        setTrangHienTai(0);
+        window.scrollTo({ top: 300, behavior: "smooth" });
+    };
 
     return (
         <Container maxWidth="xl" sx={{ py: 4 }}>
@@ -102,16 +138,79 @@ const KhamPhaHomeStay = () => {
                     Hiện chưa có HomeStay nào.
                 </Typography>
             ) : (
-                <Grid container spacing={3}>
-                    {danhSachHomeStay.map((homeStay) => (
-                        <Grid
-                            key={homeStay.id}
-                            size={{ xs: 12, sm: 6, md: 4, lg: 3 }}
-                        >
-                            <HomeStayCard homeStay={homeStay} />
-                        </Grid>
-                    ))}
-                </Grid>
+                <>
+                    <Grid container spacing={3}>
+                        {danhSachHomeStay.map((homeStay) => (
+                            <Grid
+                                key={homeStay.id}
+                                size={{ xs: 12, sm: 6, md: 4, lg: 3 }}
+                            >
+                                <HomeStayCard homeStay={homeStay} />
+                            </Grid>
+                        ))}
+                    </Grid>
+
+                    {/* Khu vực nút Hiển thị thêm / Thu gọn */}
+                    <Box
+                        sx={{
+                            display: "flex",
+                            justifyContent: "center",
+                            gap: 2,
+                            mt: 5,
+                        }}
+                    >
+                        {conTrangTiepTheo && (
+                            <Button
+                                variant="outlined"
+                                onClick={xuLyHienThem}
+                                disabled={dangTaiThem}
+                                endIcon={
+                                    dangTaiThem ? (
+                                        <CircularProgress size={18} color="inherit" />
+                                    ) : (
+                                        <KeyboardArrowDownIcon />
+                                    )
+                                }
+                                sx={{
+                                    borderColor: "#15803D",
+                                    color: "#15803D",
+                                    fontWeight: 600,
+                                    px: 3,
+                                    py: 1,
+                                    borderRadius: 2,
+                                    textTransform: "none",
+                                    "&:hover": {
+                                        borderColor: "#166534",
+                                        backgroundColor: "rgba(21, 128, 61, 0.08)",
+                                    },
+                                }}
+                            >
+                                {dangTaiThem ? "Đang tải..." : "Hiển thị thêm"}
+                            </Button>
+                        )}
+
+                        {danhSachHomeStay.length > SO_LUONG_MOI_LAN && (
+                            <Button
+                                variant="text"
+                                onClick={xuLyThuGon}
+                                endIcon={<KeyboardArrowUpIcon />}
+                                sx={{
+                                    color: "text.secondary",
+                                    fontWeight: 600,
+                                    px: 3,
+                                    py: 1,
+                                    borderRadius: 2,
+                                    textTransform: "none",
+                                    "&:hover": {
+                                        backgroundColor: "rgba(0, 0, 0, 0.05)",
+                                    },
+                                }}
+                            >
+                                Thu gọn
+                            </Button>
+                        )}
+                    </Box>
+                </>
             )}
         </Container>
     );

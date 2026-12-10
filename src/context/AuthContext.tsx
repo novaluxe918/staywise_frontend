@@ -1,4 +1,3 @@
-
 import {
     createContext,
     useContext,
@@ -8,17 +7,20 @@ import {
 
 import Cookies from "js-cookie";
 import api from "../services/api";
+import type { VaiTro } from "../types/nguoiDung"; 
 
 export interface NguoiDung {
     id: number;
     email: string;
-    vaiTro: "USER" | "OWNER" | "ADMIN";
+    vaiTro: VaiTro; 
     hoTen?: string;
     anhDaiDien?: string | null;
 }
 
 interface AuthContextType {
     nguoiDung: NguoiDung | null;
+    isSuperAdmin: boolean;
+    isAdmin: boolean;
     dangNhap: (data: NguoiDung) => void;
     dangXuat: () => Promise<void>;
     capNhatNguoiDung: (data: Partial<NguoiDung>) => void;
@@ -29,17 +31,13 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const layUserTuCookie = (): NguoiDung | null => {
     try {
         const userInfo = Cookies.get("user_info");
-
         if (!userInfo) return null;
 
         let data: NguoiDung;
-
         try {
             data = JSON.parse(userInfo) as NguoiDung;
         } catch {
-            data = JSON.parse(
-                decodeURIComponent(userInfo)
-            ) as NguoiDung;
+            data = JSON.parse(decodeURIComponent(userInfo)) as NguoiDung;
         }
 
         if (!data.id || !data.email || !data.vaiTro) {
@@ -59,8 +57,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         layUserTuCookie
     );
 
+    const isSuperAdmin = nguoiDung?.vaiTro === "SUPER_ADMIN";
+    const isAdmin =
+        nguoiDung?.vaiTro === "ADMIN" || nguoiDung?.vaiTro === "SUPER_ADMIN";
 
-    // Cập nhật thông tin người dùng
     const capNhatNguoiDung = (data: Partial<NguoiDung>) => {
         setNguoiDung((prev) => {
             if (!prev) return null;
@@ -79,33 +79,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         });
     };
 
-const dangNhap = (data: NguoiDung) => {
-    Cookies.set("user_info", JSON.stringify(data), {
-        path: "/",
-        sameSite: "Lax",
-    });
-    setNguoiDung(data);
-};
+    const dangNhap = (data: NguoiDung) => {
+        Cookies.set("user_info", JSON.stringify(data), {
+            path: "/",
+            sameSite: "Lax",
+        });
+        setNguoiDung(data);
+    };
 
-const dangXuat = async () => {
-    try {
-        await api.post("/auth/dang-xuat");
-    } catch (error) {
-        console.error("Lỗi đăng xuất:", error);
-    } finally {
-        Cookies.remove("user_info", { path: "/" });
-        Cookies.remove("access_token", { path: "/" });
-        Cookies.remove("JSESSIONID", { path: "/" });
-        localStorage.removeItem("token");
+    const dangXuat = async () => {
+        try {
+            await api.post("/auth/dang-xuat");
+        } catch (error) {
+            console.error("Lỗi đăng xuất:", error);
+        } finally {
+            Cookies.remove("user_info", { path: "/" });
+            Cookies.remove("access_token", { path: "/" });
+            Cookies.remove("JSESSIONID", { path: "/" });
+            localStorage.removeItem("token");
 
-        setNguoiDung(null);
-    }
-};
+            setNguoiDung(null);
+        }
+    };
 
     return (
         <AuthContext.Provider
             value={{
                 nguoiDung,
+                isSuperAdmin,
+                isAdmin,
                 dangNhap,
                 dangXuat,
                 capNhatNguoiDung,

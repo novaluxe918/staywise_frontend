@@ -4,6 +4,7 @@ import type { CapNhatTrangThaiUserRequest, CapNhatTrangThaiXacMinhRequest, Nguoi
 import api, { type PageParams, type PageResponse } from "./api";
 
 
+
 export const layThongTinNguoiDung = async () => {
     const response = await api.get<NguoiDungResponse>(
         "/nguoidung/thong-tin"
@@ -47,8 +48,8 @@ export const capNhatThongTinNguoiDung = async (
     );
 };
 
-export const capNhatAnhDaiDien = async(file: File) => {
-     const formData = new FormData();
+export const capNhatAnhDaiDien = async (file: File) => {
+    const formData = new FormData();
 
     formData.append("anhDaiDien", file);
 
@@ -89,9 +90,9 @@ export const getThongTinHoSo = async () => {
     return response.data;
 };
 
-export const getThongTinNguoiDung = async(params: NguoiDungSearchParams): Promise<PageResponse<NguoiDungResponse>> => {
-     const response = await api.get("nguoidung/show-all", {params})
-     return response.data;
+export const getThongTinNguoiDung = async (params: NguoiDungSearchParams): Promise<PageResponse<NguoiDungResponse>> => {
+    const response = await api.get("nguoidung/show-all", { params })
+    return response.data;
 }
 
 export const capNhatTrangThaiUser = async (
@@ -103,5 +104,16 @@ export const capNhatTrangThaiUser = async (
         data
     );
 
+    return response.data;
+};
+
+export const doiVaiTroNguoiDung = async (id: number, vaiTroMoi: string) => {
+    const response = await api.put(
+        `/admin/vai-tro/${id}`,
+        null,
+        {
+            params: { vaiTroMoi },
+        }
+    );
     return response.data;
 };

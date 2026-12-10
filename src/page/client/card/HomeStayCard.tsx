@@ -6,14 +6,21 @@ import type { HomeStay } from "../../../types/homestay";
 interface Props {
     homeStay: HomeStay;
     giaThapNhat?: number;
+    giaGoc?: number;
+    phanTramTietKiem?: number;
     variant?: "vertical" | "horizontal";
-    coUuDai?: boolean;
 }
 
 const formatGia = (gia: number) =>
     `${new Intl.NumberFormat("vi-VN").format(gia)}đ`;
 
-function HomeStayCard({ homeStay, giaThapNhat, variant = "vertical", coUuDai = false, }: Props) {
+function HomeStayCard({
+    homeStay,
+    giaThapNhat,
+    giaGoc,
+    phanTramTietKiem,
+    variant = "vertical",
+}: Props) {
     const navigate = useNavigate();
 
     const anhDaiDien =
@@ -22,6 +29,14 @@ function HomeStayCard({ homeStay, giaThapNhat, variant = "vertical", coUuDai = f
         "/images/no-image.jpg";
 
     const giaHienThi = giaThapNhat ?? homeStay.giaThapNhat;
+    const giaGocHienThi = giaGoc ?? homeStay.giaGoc;
+    const phanTramHienThi = phanTramTietKiem ?? homeStay.phanTramTietKiem;
+
+    const coGiamGia =
+        giaGocHienThi != null &&
+        giaHienThi != null &&
+        giaHienThi < giaGocHienThi;
+
     const isHorizontal = variant === "horizontal";
 
     return (
@@ -30,12 +45,13 @@ function HomeStayCard({ homeStay, giaThapNhat, variant = "vertical", coUuDai = f
             sx={{
                 display: "flex",
                 flexDirection: isHorizontal ? { xs: "column", sm: "row" } : "column",
-                height: isHorizontal ? { sm: 210 } : "100%", // Cố định chiều cao khi nằm ngang
+                height: isHorizontal ? { sm: 210 } : "100%",
                 overflow: "hidden",
                 borderRadius: 3,
                 border: "1px solid #E2E8F0",
                 bgcolor: "#fff",
                 cursor: "pointer",
+                position: "relative",
                 transition: "all 0.2s ease",
                 "&:hover": {
                     borderColor: "#15803D",
@@ -44,6 +60,25 @@ function HomeStayCard({ homeStay, giaThapNhat, variant = "vertical", coUuDai = f
                 },
             }}
         >
+            {/* Badge % giảm giá ở góc trên ảnh */}
+            {coGiamGia && phanTramHienThi != null && phanTramHienThi > 0 && (
+                <Chip
+                    label={`-${Math.round(phanTramHienThi)}%`}
+                    size="small"
+                    sx={{
+                        position: "absolute",
+                        top: 12,
+                        left: 12,
+                        zIndex: 2,
+                        bgcolor: "#DC2626",
+                        color: "#fff",
+                        fontWeight: 800,
+                        fontSize: 12,
+                        boxShadow: "0 2px 8px rgba(220,38,38,0.3)",
+                    }}
+                />
+            )}
+
             {/* Ảnh đại diện */}
             <Box
                 component="img"
@@ -73,20 +108,6 @@ function HomeStayCard({ homeStay, giaThapNhat, variant = "vertical", coUuDai = f
                                 fontWeight: 700,
                                 bgcolor: "#ECFDF5",
                                 color: "#15803D",
-                            }}
-                        />
-                    )}
-
-                    {coUuDai && (
-                        <Chip
-                            label="Đang có ưu đãi"
-                            size="small"
-                            color="error"
-                            sx={{
-                                mb: 0.8,
-                                height: 22,
-                                fontSize: 11,
-                                fontWeight: 700,
                             }}
                         />
                     )}
@@ -148,7 +169,7 @@ function HomeStayCard({ homeStay, giaThapNhat, variant = "vertical", coUuDai = f
                     <Stack
                         direction="row"
                         sx={{
-                            alignItems: "baseline",
+                            alignItems: "flex-end",
                             justifyContent: "space-between",
                             pt: 1.5,
                             mt: 1.5,
@@ -159,33 +180,49 @@ function HomeStayCard({ homeStay, giaThapNhat, variant = "vertical", coUuDai = f
                             Giá chỉ từ
                         </Typography>
 
-                        <Typography
-                            sx={{
-                                fontSize: 17,
-                                fontWeight: 800,
-                                color: "#15803D",
-                                lineHeight: 1.2,
-                            }}
-                        >
-                            {giaHienThi != null ? (
-                                <>
-                                    {formatGia(giaHienThi)}
-                                    <Box
-                                        component="span"
-                                        sx={{
-                                            fontSize: 12,
-                                            fontWeight: 500,
-                                            color: "#64748B",
-                                            ml: 0.4,
-                                        }}
-                                    >
-                                        / đêm
-                                    </Box>
-                                </>
-                            ) : (
-                                "Liên hệ"
+                        <Box sx={{ textAlign: "right" }}>
+                            {coGiamGia && (
+                                <Typography
+                                    sx={{
+                                        fontSize: 12.5,
+                                        color: "#DC2626",
+                                        textDecoration: "line-through",
+                                        fontWeight: 600,
+                                        lineHeight: 1.1,
+                                    }}
+                                >
+                                    {formatGia(giaGocHienThi!)}
+                                </Typography>
                             )}
-                        </Typography>
+
+                            <Typography
+                                sx={{
+                                    fontSize: 17,
+                                    fontWeight: 800,
+                                    color: "#15803D",
+                                    lineHeight: 1.2,
+                                }}
+                            >
+                                {giaHienThi != null ? (
+                                    <>
+                                        {formatGia(giaHienThi)}
+                                        <Box
+                                            component="span"
+                                            sx={{
+                                                fontSize: 12,
+                                                fontWeight: 500,
+                                                color: "#64748B",
+                                                ml: 0.4,
+                                            }}
+                                        >
+                                            / đêm
+                                        </Box>
+                                    </>
+                                ) : (
+                                    "Liên hệ"
+                                )}
+                            </Typography>
+                        </Box>
                     </Stack>
                 )}
             </Stack>
@@ -207,6 +244,20 @@ function HomeStayCard({ homeStay, giaThapNhat, variant = "vertical", coUuDai = f
                         <Typography sx={{ fontSize: 12, color: "#64748B" }}>
                             Giá chỉ từ
                         </Typography>
+
+                        {coGiamGia && (
+                            <Typography
+                                sx={{
+                                    fontSize: 13,
+                                    color: "#DC2626",
+                                    textDecoration: "line-through",
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {formatGia(giaGocHienThi!)}
+                            </Typography>
+                        )}
+
                         <Typography sx={{ fontSize: 18, fontWeight: 800, color: "#15803D" }}>
                             {giaHienThi != null ? formatGia(giaHienThi) : "Liên hệ"}
                         </Typography>

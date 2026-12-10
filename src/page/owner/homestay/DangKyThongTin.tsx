@@ -144,18 +144,12 @@ export default function DangKyThongTin() {
   });
 
   const {
-    danhSachTienIch,
     danhSachTienIchHS,
-    dangTaiTienIch,
-    toggleTienIch,
     resetTienIch,
   } = useTienIch();
 
   const {
-    danhSachDichVu,
     danhSachDichVuHS,
-    dangTaiDichVu,
-    toggleDichVu,
     resetDichVu,
   } = useDichVu();
 
@@ -386,16 +380,7 @@ export default function DangKyThongTin() {
             {/* Cột phải */}
             <Grid size={{ xs: 12, lg: 4 }}>
               <Box sx={{ position: { lg: "sticky" }, top: { lg: 16 } }}>
-                <SectionTienIchDichVu
-                  danhSachTienIch={danhSachTienIch}
-                  danhSachTienIchHS={danhSachTienIchHS}
-                  dangTaiTienIch={dangTaiTienIch}
-                  toggleTienIch={toggleTienIch}
-                  danhSachDichVu={danhSachDichVu}
-                  danhSachDichVuHS={danhSachDichVuHS}
-                  dangTaiDichVu={dangTaiDichVu}
-                  toggleDichVu={toggleDichVu}
-                />
+                <SectionTienIchDichVu />
               </Box>
             </Grid>
           </Grid>

@@ -44,6 +44,8 @@ export interface HomeStay {
   dichVuHienThi: string[];
   danhSachHinhAnh: HinhAnhHomeStay[];
   giaThapNhat: number | null;
+  giaGoc?: number;     
+  phanTramTietKiem?: number; 
 }
 
 export interface AnhHomeStay {

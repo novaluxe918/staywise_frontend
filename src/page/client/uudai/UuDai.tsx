@@ -1,167 +1,176 @@
 import { useEffect, useState } from "react";
 import {
-    Box,
-    Container,
-    Typography,
-    Grid,
-    Card,
-    CardMedia,
-    CardContent,
-    CircularProgress,
-    Pagination,
-    Chip
+  Box,
+  Container,
+  Grid,
+  Pagination,
+  Skeleton,
+  Stack,
+  Typography,
 } from "@mui/material";
-import type { HomeStayUuDai } from "../../../types/khuyenMai";
+import { Tag } from "lucide-react";
 import { getDanhSachHomeStayUuDai } from "../../../services/khuyenMaiPhongService";
+import type { HomeStayUuDai } from "../../../types/khuyenMai";
+import type { HomeStay } from "../../../types/homestay";
+import HomeStayCard from "../card/HomeStayCard";
 
 
-export default function UuDai() {
+function UuDai() {
+  const [danhSachUuDai, setDanhSachUuDai] = useState<HomeStayUuDai[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [trang, setTrang] = useState<number>(1); 
+  const [tongTrang, setTongTrang] = useState<number>(0);
+  const [tongSoLuong, setTongSoLuong] = useState<number>(0);
 
-    const [danhSach, setDanhSach] = useState<HomeStayUuDai[]>([]);
-    const [trang, setTrang] = useState(0);
-    const [tongSoTrang, setTongSoTrang] = useState(0);
-    const [dangTai, setDangTai] = useState(false);
+  const KICH_THUOC = 12;
 
-    useEffect(() => {
-        const fetchUuDai = async () => {
-            try {
-                setDangTai(true);
+  useEffect(() => {
+    const fetchHomeStayUuDai = async () => {
+      try {
+        setLoading(true);
 
-                const data = await getDanhSachHomeStayUuDai(trang, 12);
-
-                console.log("========== API HOMESTAY ƯU ĐÃI ==========");
-                console.log("Toàn bộ response:", data);
-                console.log("Danh sách content:", data.content);
-                console.log("Số lượng Homestay:", data.content.length);
-
-                setDanhSach(data.content);
-                setTongSoTrang(data.page.totalPages);
-
-            } catch (error) {
-                console.error("Lỗi lấy danh sách ưu đãi:", error);
-            } finally {
-                setDangTai(false);
-            }
+        const res = await getDanhSachHomeStayUuDai(trang - 1, KICH_THUOC);
+        setDanhSachUuDai(res.content || []);
+        const duLieuTrang = res as unknown as {
+          totalPages?: number;
+          tongTrang?: number;
+          tongSoTrang?: number;
         };
-
-        fetchUuDai();
-    }, [trang]);
-
-    const formatTien = (gia: number) => {
-        return gia.toLocaleString("vi-VN") + "đ";
+        setTongTrang(
+          duLieuTrang.totalPages ?? duLieuTrang.tongTrang ?? duLieuTrang.tongSoTrang ?? 0
+        );
+        const duLieuTongSoLuong = res as unknown as {
+          totalElements?: number;
+          tongSoLuong?: number;
+          tongSoPhanTu?: number;
+        };
+        setTongSoLuong(
+          duLieuTongSoLuong.totalElements ??
+            duLieuTongSoLuong.tongSoLuong ??
+            duLieuTongSoLuong.tongSoPhanTu ??
+            0
+        );
+      } catch (error) {
+        console.error("Lỗi khi tải danh sách homestay ưu đãi:", error);
+      } finally {
+        setLoading(false);
+      }
     };
 
-    return (
-        <Container maxWidth="lg" sx={{ py: 4 }}>
+    fetchHomeStayUuDai();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [trang]);
 
-            <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
-                Ưu đãi hấp dẫn
+  const mapToHomeStay = (item: HomeStayUuDai): HomeStay =>
+    ({
+      id: item.id,
+      tenHomeStay: item.tenHomeStay,
+      diaChi: item.diaChi,
+      tenTheLoaiHomeStay: `Ưu đãi: ${item.tenPhong}`,
+      giaThapNhat: item.giaSauGiamUuDai,
+      danhSachHinhAnh: item.anhDaiDien
+        ? [{ id: 0, duongDan: item.anhDaiDien, laAnhDaiDien: true }]
+        : [],
+    } as HomeStay);
+
+  return (
+    <Box sx={{ bgcolor: "#F8FAFC", minHeight: "80vh", py: 5 }}>
+      <Container maxWidth="xl">
+        {/* Header của trang Ưu đãi */}
+        <Stack spacing={1} sx={{ mb: 4 }}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+            <Box
+              sx={{
+                p: 1,
+                borderRadius: 2,
+                bgcolor: "#DCFCE7",
+                color: "#15803D",
+                display: "flex",
+              }}
+            >
+              <Tag size={22} />
+            </Box>
+            <Typography variant="h4" sx={{ fontWeight: 800, color: "#172B24" }}>
+              Ưu đãi Homestay hấp dẫn
             </Typography>
+          </Stack>
 
-            <Typography color="text.secondary" sx={{ mb: 3 }}>
-                Khám phá những Homestay đang có chương trình giảm giá.
+          <Typography sx={{ color: "#64748B", fontSize: 15 }}>
+            {loading
+              ? "Đang tìm kiếm các chương trình giảm giá tốt nhất..."
+              : `Tìm thấy ${tongSoLuong} homestay đang có chương trình giảm giá trực tiếp`}
+          </Typography>
+        </Stack>
+
+        {/* Danh sách Card */}
+        {loading ? (
+          <Grid container spacing={3}>
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <Grid key={idx} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+                <Skeleton
+                  variant="rectangular"
+                  height={320}
+                  sx={{ borderRadius: 3 }}
+                />
+              </Grid>
+            ))}
+          </Grid>
+        ) : danhSachUuDai.length === 0 ? (
+          <Box
+            sx={{
+              textAlign: "center",
+              py: 10,
+              bgcolor: "#fff",
+              borderRadius: 3,
+              border: "1px dashed #CBD5E1",
+            }}
+          >
+            <Typography variant="h6" sx={{ fontWeight: 700, color: "#334155" }}>
+              Hiện chưa có chương trình ưu đãi nào
             </Typography>
+            <Typography sx={{ color: "#64748B", mt: 0.5 }}>
+              Vui lòng quay lại sau để săn các deal giảm giá mới nhất từ StayWise!
+            </Typography>
+          </Box>
+        ) : (
+          <>
+            <Grid container spacing={3}>
+              {danhSachUuDai.map((item) => (
+                <Grid key={item.id} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+                  <HomeStayCard
+                    homeStay={mapToHomeStay(item)}
+                    giaThapNhat={item.giaSauGiamUuDai}
+                    giaGoc={item.giaGocUuDai}
+                    phanTramTietKiem={item.phanTramTietKiem}
+                    variant="vertical"
+                  />
+                </Grid>
+              ))}
+            </Grid>
 
-            {dangTai ? (
-                <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-                    <CircularProgress />
-                </Box>
-            ) : danhSach.length === 0 ? (
-                <Typography sx={{ textAlign: "center", py: 8 }}>
-                    Hiện chưa có Homestay nào có ưu đãi.
-                </Typography>
-            ) : (
-                <>
-                    <Grid container spacing={3}>
-                        {danhSach.map((item) => (
-                            <Grid key={item.id} size={{ xs: 12, sm: 6, md: 4 }}>
-                                <Card
-                                    sx={{
-                                        height: "100%",
-                                        borderRadius: 3,
-                                        overflow: "hidden"
-                                    }}
-                                >
-                                    <Box sx={{ position: "relative" }}>
-                                        <CardMedia
-                                            component="img"
-                                            height="210"
-                                            image={item.anhDaiDien || "/images/no-image.png"}
-                                            alt={item.tenHomeStay}
-                                        />
-
-                                        <Chip
-                                            label={`-${item.phanTramTietKiem}%`}
-                                            color="error"
-                                            sx={{
-                                                position: "absolute",
-                                                top: 12,
-                                                left: 12,
-                                                fontWeight: 700
-                                            }}
-                                        />
-                                    </Box>
-
-                                    <CardContent>
-                                        <Typography
-                                            variant="h6"
-                                            sx={{ fontWeight: 700 }}
-                                            gutterBottom
-                                        >
-                                            {item.tenHomeStay}
-                                        </Typography>
-
-                                        <Typography
-                                            variant="body2"
-                                            color="text.secondary"
-                                            sx={{ mb: 2 }}
-                                        >
-                                            {item.diaChi}
-                                        </Typography>
-
-                                        <Typography
-                                            variant="body2"
-                                            color="text.secondary"
-                                        >
-                                            {item.tenPhong}
-                                        </Typography>
-
-                                        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1 }}>
-                                            <Typography
-                                                variant="body2"
-                                                sx={{
-                                                    textDecoration: "line-through",
-                                                    color: "text.secondary"
-                                                }}
-                                            >
-                                                {formatTien(item.giaGocUuDai)}
-                                            </Typography>
-
-                                            <Typography
-                                                variant="h6"
-                                                color="success.main"
-                                                sx={{ fontWeight: 700 }}
-                                            >
-                                                {formatTien(item.giaSauGiamUuDai)}
-                                            </Typography>
-                                        </Box>
-                                    </CardContent>
-                                </Card>
-                            </Grid>
-                        ))}
-                    </Grid>
-
-                    <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
-                        <Pagination
-                            count={tongSoTrang}
-                            page={trang + 1}
-                            onChange={(_, value) => setTrang(value - 1)}
-                            color="primary"
-                        />
-                    </Box>
-                </>
+            {/* Phân trang */}
+            {tongTrang > 1 && (
+              <Box sx={{ mt: 5, display: "flex", justifyContent: "center" }}>
+                <Pagination
+                  count={tongTrang}
+                  page={trang}
+                  onChange={(_, value) => setTrang(value)}
+                  color="primary"
+                  shape="rounded"
+                  sx={{
+                    "& .Mui-selected": {
+                      bgcolor: "#15803D !important",
+                      color: "#fff",
+                    },
+                  }}
+                />
+              </Box>
             )}
-
-        </Container>
-    );
+          </>
+        )}
+      </Container>
+    </Box>
+  );
 }
+
+export default UuDai;

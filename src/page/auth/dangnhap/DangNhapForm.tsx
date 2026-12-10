@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
-import { dangNhap as dangNhapAPI  } from "../../../services/authService";
+import { dangNhap as dangNhapAPI } from "../../../services/authService";
 import { useAuth } from "../../../context/AuthContext";
 import type { VaiTro } from "../../../types/auth";
 
@@ -40,10 +40,10 @@ function DangNhapForm() {
   const navigate = useNavigate();
   const { dangNhap: capNhatAuth } = useAuth();
 
- 
-const handleSubmit = async (
+
+  const handleSubmit = async (
     e: React.FormEvent<HTMLFormElement>
-) => {
+  ) => {
     e.preventDefault();
 
     if (loading) return;
@@ -52,51 +52,51 @@ const handleSubmit = async (
     setLoading(true);
 
     try {
-        const data = await dangNhapAPI({
-            email,
-            matKhau: password,
-        });
+      const data = await dangNhapAPI({
+        email,
+        matKhau: password,
+      });
 
-        // Thay thế hoàn toàn tài khoản cũ bằng tài khoản mới
-        capNhatAuth({
-            id: data.id,
-            email: data.email,
-            vaiTro: data.vaiTro,
-            hoTen: data.hoTen,
-            anhDaiDien: data.anhDaiDien,
-        });
+      // Thay thế hoàn toàn tài khoản cũ bằng tài khoản mới
+      capNhatAuth({
+        id: data.id,
+        email: data.email,
+        vaiTro: data.vaiTro,
+        hoTen: data.hoTen,
+        anhDaiDien: data.anhDaiDien,
+      });
+      switch (data.vaiTro) {
+        case "SUPER_ADMIN":
+        case "ADMIN":
+          navigate("/admin/tong-quan", { replace: true });
+          break;
 
-        switch (data.vaiTro) {
-            case "ADMIN":
-                navigate("/admin/tong-quan", { replace: true });
-                break;
+        case "OWNER":
+          navigate("/tong-quan", { replace: true });
+          break;
 
-            case "OWNER":
-                navigate("/tong-quan", { replace: true });
-                break;
+        case "USER":
+          navigate("/", { replace: true });
+          break;
 
-            case "USER":
-                navigate("/", { replace: true });
-                break;
-
-            default:
-                setError("Vai trò tài khoản không hợp lệ!");
-        }
+        default:
+          setError("Vai trò tài khoản không hợp lệ!");
+      }
 
     } catch (err: any) {
-        setError(
-            err.response?.data?.message ||
-            "Email hoặc mật khẩu không chính xác."
-        );
+      setError(
+        err.response?.data?.message ||
+        "Email hoặc mật khẩu không chính xác."
+      );
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-};
+  };
 
-const handleGoogleLogin = () => {
+  const handleGoogleLogin = () => {
     window.location.href =
-        "http://localhost:8080/oauth2/authorization/google";
-};
+      "http://localhost:8080/oauth2/authorization/google";
+  };
 
   return (
     <Box sx={{ width: "100%", maxWidth: 440 }}>
@@ -144,7 +144,7 @@ const handleGoogleLogin = () => {
       >
         <Stack spacing={1.8}>
 
-          
+
           <Box>
             <Typography
               sx={{
@@ -178,7 +178,7 @@ const handleGoogleLogin = () => {
             />
           </Box>
 
-       
+
           <Box>
             <Stack
               direction="row"
@@ -246,7 +246,7 @@ const handleGoogleLogin = () => {
             />
           </Box>
 
-       
+
           <FormControlLabel
             sx={{ my: -0.5 }}
             control={

@@ -1,42 +1,42 @@
-import React, { useState } from 'react';
 import {
+    Avatar,
     Box,
+    Button,
+    Chip,
+    CircularProgress,
+    IconButton,
+    InputAdornment,
     Paper,
+    Stack,
     Table,
     TableBody,
     TableCell,
     TableContainer,
     TableHead,
     TableRow,
-    Avatar,
-    Typography,
-    Chip,
-    IconButton,
-    Tooltip,
     TextField,
-    InputAdornment,
-    Stack,
-    CircularProgress,
+    Tooltip,
+    Typography,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import LockOpenOutlinedIcon from '@mui/icons-material/LockOpenOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
+import PersonRemoveOutlinedIcon from '@mui/icons-material/PersonRemoveOutlined';
 import type { NguoiDungResponse } from '../../../types/nguoiDung';
 import Pagination from '../../../components/common/Pagination';
 
 interface Props {
     nguoiDungs: NguoiDungResponse[];
     loading: boolean;
-
     tuKhoa: string;
     vaiTro: string;
     trangThai: string;
-
     page: number;
-    rowsPerPage: number;
+    rowsPerPage?: number;
     totalElements: number;
-
+    isSuperAdmin: boolean;
     onSearchChange: (value: string) => void;
     onVaiTroChange: (value: string) => void;
     onTrangThaiChange: (value: string) => void;
@@ -44,96 +44,43 @@ interface Props {
     onRowsPerPageChange: (value: number) => void;
     handleXemChiTiet: (user: NguoiDungResponse) => void;
     handleOpenConfirm: (user: NguoiDungResponse) => void;
+    handleDoiVaiTro: (user: NguoiDungResponse, vaiTroMoi: string) => void;
 }
 
+const ROLE_CONFIG: Record<string, { label: string; bg: string; color: string }> = {
+    SUPER_ADMIN: { label: 'Admin chính', bg: '#FEF3C7', color: '#B45309' },
+    ADMIN: { label: 'Quản trị viên', bg: '#F3E8FF', color: '#7E22CE' },
+    OWNER: { label: 'Chủ Homestay', bg: '#CCFBF1', color: '#0F766E' },
+    USER: { label: 'Khách hàng', bg: '#F1F5F9', color: '#475569' },
+};
+
 const getInitials = (name: string) => {
-    if (!name?.trim()) return '?';
-
-    const parts = name.trim().split(/\s+/);
-
-    if (parts.length === 1) {
-        return parts[0][0].toUpperCase();
-    }
-
-    return (
-        parts[0][0] +
-        parts[parts.length - 1][0]
-    ).toUpperCase();
+    const parts = name?.trim().split(/\s+/) || [];
+    if (parts.length === 0) return '?';
+    if (parts.length === 1) return parts[0][0].toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
-
-const getRoleBadge = (role: string) => {
-    switch (role) {
-        case 'ADMIN':
-            return {
-                label: 'Quản trị viên',
-                bg: '#F3E8FF',
-                color: '#7E22CE'
-            };
-
-        case 'OWNER':
-            return {
-                label: 'Chủ Homestay',
-                bg: '#CCFBF1',
-                color: '#0F766E'
-            };
-
-        default:
-            return {
-                label: 'Khách hàng',
-                bg: '#F1F5F9',
-                color: '#475569'
-            };
-    }
-};
-
-// Badge trạng thái
-const getStatusBadge = (status: string) => {
-    switch (status) {
-        case 'DANG_HOAT_DONG':
-            return {
-                label: 'Đang hoạt động',
-                color: 'success' as const
-            };
-
-        case 'DA_KHOA':
-            return {
-                label: 'Đã khóa',
-                color: 'error' as const
-            };
-
-        default:
-            return {
-                label: status || 'Chưa xác định',
-                color: 'default' as const
-            };
-    }
-};
-
-// Format ngày
-const formatDate = (date: string | null) => {
-    if (!date) return '---';
-
-    return new Date(date).toLocaleDateString('vi-VN');
-};
+const formatDate = (date: string | null) =>
+    date ? new Date(date).toLocaleDateString('vi-VN') : '---';
 
 function TableUser({
     nguoiDungs,
     loading,
     tuKhoa,
-    vaiTro,
-    trangThai,
     page,
-    rowsPerPage,
+    rowsPerPage = 5,
     totalElements,
+    isSuperAdmin,
     onSearchChange,
-    onVaiTroChange,
-    onTrangThaiChange,
     onPageChange,
     onRowsPerPageChange,
     handleXemChiTiet,
-    handleOpenConfirm
+    handleOpenConfirm,
+    handleDoiVaiTro,
 }: Props) {
+    const totalCols = isSuperAdmin ? 8 : 7;
+
     return (
         <Paper
             elevation={0}
@@ -144,6 +91,7 @@ function TableUser({
                 bgcolor: '#FFFFFF',
             }}
         >
+            {/* Header & Thanh tìm kiếm */}
             <Box
                 sx={{
                     p: 2.5,
@@ -192,350 +140,221 @@ function TableUser({
                 />
             </Box>
 
+            {/* Bảng dữ liệu */}
             <TableContainer>
-                <Table sx={{ minWidth: 900 }}>
-                    <TableHead>
-                        <TableRow sx={{ bgcolor: '#F8FAFC' }}>
-                            <TableCell
-                                align="center"
-                                sx={{
-                                    fontWeight: 700,
-                                    fontSize: '0.75rem',
-                                    color: '#475569',
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.04em',
-                                    width: 70,
-                                }}
-                            >
-                                STT
-                            </TableCell>
-                            <TableCell
-                                sx={{
-                                    fontWeight: 700,
-                                    fontSize: '0.75rem',
-                                    color: '#475569',
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.04em',
-                                }}
-                            >
-                                Ảnh đại diện & Họ tên
-                            </TableCell>
-                            <TableCell
-                                sx={{
-                                    fontWeight: 700,
-                                    fontSize: '0.75rem',
-                                    color: '#475569',
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.04em',
-                                }}
-                            >
-                                Email
-                            </TableCell>
-                            <TableCell
-                                sx={{
-                                    fontWeight: 700,
-                                    fontSize: '0.75rem',
-                                    color: '#475569',
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.04em',
-                                }}
-                            >
-                                Số điện thoại
-                            </TableCell>
-                            <TableCell
-                                sx={{
-                                    fontWeight: 700,
-                                    fontSize: '0.75rem',
-                                    color: '#475569',
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.04em',
-                                }}
-                            >
-                                Ngày tạo
-                            </TableCell>
-                            <TableCell
-                                sx={{
-                                    fontWeight: 700,
-                                    fontSize: '0.75rem',
-                                    color: '#475569',
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.04em',
-                                }}
-                            >
-                                Vai trò
-                            </TableCell>
-                            <TableCell
-                                align="right"
-                                sx={{
-                                    fontWeight: 700,
-                                    fontSize: '0.75rem',
-                                    color: '#475569',
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.04em',
-                                    pr: 3,
-                                }}
-                            >
-                                Thao tác
-                            </TableCell>
+                <Table sx={{ minWidth: 950 }}>
+                    <TableHead
+                        sx={{
+                            bgcolor: '#F8FAFC',
+                            '& th': {
+                                fontWeight: 700,
+                                fontSize: '0.75rem',
+                                color: '#475569',
+                                textTransform: 'uppercase',
+                                letterSpacing: '0.04em',
+                            },
+                        }}
+                    >
+                        <TableRow>
+                            <TableCell align="center" sx={{ width: 70 }}>STT</TableCell>
+                            <TableCell>Ảnh đại diện & Họ tên</TableCell>
+                            <TableCell>Email</TableCell>
+                            <TableCell>Số điện thoại</TableCell>
+                            <TableCell>Ngày tạo</TableCell>
+                            <TableCell>Vai trò</TableCell>
+                            {isSuperAdmin && <TableCell align="center">Cấp quyền</TableCell>}
+                            <TableCell align="right" sx={{ pr: 3 }}>Thao tác</TableCell>
                         </TableRow>
                     </TableHead>
 
                     <TableBody>
                         {loading ? (
-
                             <TableRow>
-                                <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+                                <TableCell colSpan={totalCols} align="center" sx={{ py: 5 }}>
                                     <CircularProgress size={28} />
                                 </TableCell>
                             </TableRow>
-
+                        ) : nguoiDungs.length === 0 ? (
+                            <TableRow>
+                                <TableCell colSpan={totalCols} align="center" sx={{ py: 5, color: '#94A3B8' }}>
+                                    Không tìm thấy người dùng phù hợp
+                                </TableCell>
+                            </TableRow>
                         ) : (
+                            nguoiDungs.map((user, index) => {
+                                const roleBadge = ROLE_CONFIG[user.vaiTro] || ROLE_CONFIG.USER;
+                                const isLocked = user.trangThaiUser === 'BI_KHOA';
+                                const isTargetSuperAdmin = user.vaiTro === 'SUPER_ADMIN';
+                                const isTargetAdmin = user.vaiTro === 'ADMIN';
+                                const isTargetUser = user.vaiTro === 'USER';
 
-                            <>
-                                {nguoiDungs.map((user, index) => {
+                                // Admin thuê chỉ được khóa USER/OWNER; Admin chính khóa được cả ADMIN thuê
+                                const canLockUser = isSuperAdmin
+                                    ? !isTargetSuperAdmin
+                                    : !isTargetSuperAdmin && !isTargetAdmin;
 
-                                    const roleBadge = getRoleBadge(user.vaiTro);
+                                return (
+                                    <TableRow
+                                        key={user.id}
+                                        hover
+                                        sx={{
+                                            bgcolor: isLocked ? '#FFF5F5' : 'inherit',
+                                            '&:hover': { bgcolor: isLocked ? '#FEE2E2 !important' : '#F8FAFC !important' },
+                                            '& td': { borderBottom: '1px solid #F1F5F9', py: 1.75, fontSize: '0.875rem' },
+                                        }}
+                                    >
+                                        <TableCell align="center" sx={{ fontWeight: 600, color: '#64748B' }}>
+                                            {page * rowsPerPage + index + 1}
+                                        </TableCell>
 
-                                    // Kiểm tra trạng thái tài khoản
-                                    const isLocked = user.trangThaiUser === 'DA_KHOA';
-
-                                    return (
-                                        <TableRow
-                                            key={user.id}
-                                            hover
-                                            sx={{
-                                                bgcolor: isLocked ? '#FFF5F5' : 'inherit',
-                                                '&:hover': {
-                                                    bgcolor: isLocked
-                                                        ? '#FEE2E2 !important'
-                                                        : '#F8FAFC !important',
-                                                },
-                                                '& td': {
-                                                    borderBottom: '1px solid #F1F5F9',
-                                                    py: 1.75,
-                                                },
-                                            }}
-                                        >
-                                            {/* STT */}
-                                            <TableCell
-                                                align="center"
-                                                sx={{
-                                                    fontWeight: 600,
-                                                    color: '#64748B',
-                                                    fontSize: '0.875rem'
-                                                }}
-                                            >
-                                                {page * rowsPerPage + index + 1}
-                                            </TableCell>
-
-                                            {/* Ảnh đại diện + Họ tên */}
-                                            <TableCell>
-                                                <Box
+                                        <TableCell>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                                                <Avatar
+                                                    src={user.anhDaiDien || undefined}
+                                                    alt={user.hoTen}
                                                     sx={{
-                                                        display: 'flex',
-                                                        flexDirection: 'row',
-                                                        alignItems: 'center',
-                                                        gap: 1.5
+                                                        width: 40,
+                                                        height: 40,
+                                                        bgcolor: '#E2E8F0',
+                                                        color: '#475569',
+                                                        fontSize: '0.85rem',
+                                                        fontWeight: 700,
                                                     }}
                                                 >
-                                                    <Avatar
-                                                        src={user.anhDaiDien || undefined}
-                                                        alt={user.hoTen}
+                                                    {getInitials(user.hoTen)}
+                                                </Avatar>
+                                                <Box>
+                                                    <Typography sx={{ fontWeight: 600, color: '#0F172A', fontSize: '0.9rem' }}>
+                                                        {user.hoTen}
+                                                    </Typography>
+                                                    {isLocked && (
+                                                        <Typography sx={{ fontSize: '0.75rem', color: '#DC2626', fontWeight: 500 }}>
+                                                            Tài khoản đang bị khóa
+                                                        </Typography>
+                                                    )}
+                                                </Box>
+                                            </Box>
+                                        </TableCell>
+
+                                        <TableCell sx={{ color: '#475569' }}>{user.email}</TableCell>
+
+                                        <TableCell sx={{ fontWeight: 600, color: '#1E293B' }}>
+                                            {user.soDienThoai || '---'}
+                                        </TableCell>
+
+                                        <TableCell sx={{ color: '#64748B' }}>{formatDate(user.ngayTao)}</TableCell>
+
+                                        <TableCell>
+                                            <Chip
+                                                size="small"
+                                                label={
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                                                        <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: roleBadge.color }} />
+                                                        <span>{roleBadge.label}</span>
+                                                    </Box>
+                                                }
+                                                sx={{
+                                                    bgcolor: roleBadge.bg,
+                                                    color: roleBadge.color,
+                                                    fontWeight: 600,
+                                                    fontSize: '0.78rem',
+                                                    borderRadius: '8px',
+                                                    height: 26,
+                                                }}
+                                            />
+                                        </TableCell>
+
+                                        {/* Cột Cấp quyền (Chỉ hiện với SUPER_ADMIN) */}
+                                        {isSuperAdmin && (
+                                            <TableCell align="center">
+                                                {isTargetUser ? (
+                                                    <Button
+                                                        size="small"
+                                                        variant="outlined"
+                                                        disabled={isLocked}
+                                                        onClick={() => handleDoiVaiTro(user, 'ADMIN')}
                                                         sx={{
-                                                            width: 40,
-                                                            height: 40,
-                                                            bgcolor: '#E2E8F0',
-                                                            color: '#475569',
-                                                            fontSize: '0.85rem',
-                                                            fontWeight: 700,
+                                                            borderColor: '#7E22CE',
+                                                            color: '#7E22CE',
+                                                            fontSize: '0.75rem',
+                                                            fontWeight: 600,
+                                                            textTransform: 'none',
+                                                            borderRadius: 2,
+                                                            px: 1.5,
+                                                            '&:hover': {
+                                                                borderColor: '#6B21A8',
+                                                                bgcolor: '#F3E8FF',
+                                                            },
                                                         }}
                                                     >
-                                                        {getInitials(user.hoTen)}
-                                                    </Avatar>
-
-                                                    <Box>
-                                                        <Typography
-                                                            sx={{
-                                                                fontWeight: 600,
-                                                                color: '#0F172A',
-                                                                fontSize: '0.9rem'
-                                                            }}
-                                                        >
-                                                            {user.hoTen}
-                                                        </Typography>
-
-                                                        {isLocked && (
-                                                            <Typography
-                                                                sx={{
-                                                                    fontSize: '0.75rem',
-                                                                    color: '#DC2626',
-                                                                    fontWeight: 500
-                                                                }}
-                                                            >
-                                                                Tài khoản đang bị khóa
-                                                            </Typography>
-                                                        )}
-                                                    </Box>
-                                                </Box>
-                                            </TableCell>
-
-                                            {/* Email */}
-                                            <TableCell
-                                                sx={{
-                                                    color: '#475569',
-                                                    fontSize: '0.875rem'
-                                                }}
-                                            >
-                                                {user.email}
-                                            </TableCell>
-
-                                            {/* Số điện thoại */}
-                                            <TableCell
-                                                sx={{
-                                                    fontWeight: 600,
-                                                    color: '#1E293B',
-                                                    fontSize: '0.875rem'
-                                                }}
-                                            >
-                                                {user.soDienThoai || '---'}
-                                            </TableCell>
-
-                                            {/* Ngày tạo */}
-                                            <TableCell
-                                                sx={{
-                                                    color: '#64748B',
-                                                    fontSize: '0.875rem'
-                                                }}
-                                            >
-                                                {formatDate(user.ngayTao)}
-                                            </TableCell>
-
-                                            {/* Vai trò */}
-                                            <TableCell>
-                                                <Chip
-                                                    label={
-                                                        <Box
-                                                            sx={{
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                                gap: 0.75
-                                                            }}
-                                                        >
-                                                            <Box
-                                                                sx={{
-                                                                    width: 6,
-                                                                    height: 6,
-                                                                    borderRadius: '50%',
-                                                                    bgcolor: roleBadge.color,
-                                                                }}
-                                                            />
-                                                            <span>{roleBadge.label}</span>
-                                                        </Box>
-                                                    }
-                                                    size="small"
-                                                    sx={{
-                                                        bgcolor: roleBadge.bg,
-                                                        color: roleBadge.color,
-                                                        fontWeight: 600,
-                                                        fontSize: '0.78rem',
-                                                        borderRadius: '8px',
-                                                        height: 26,
-                                                    }}
-                                                />
-                                            </TableCell>
-
-                                            {/* Thao tác */}
-                                            <TableCell
-                                                align="right"
-                                                sx={{ pr: 2.5 }}
-                                            >
-                                                <Stack
-                                                    direction="row"
-                                                    spacing={0.5}
-                                                    sx={{ justifyContent: 'flex-end' }}
-                                                >
-                                                    <Tooltip title="Xem chi tiết">
-                                                        <IconButton
-                                                            size="small"
-                                                            onClick={() => handleXemChiTiet(user)}
-                                                            sx={{
-                                                                color: '#475569',
-                                                                '&:hover': {
-                                                                    bgcolor: '#F1F5F9',
-                                                                    color: '#0F172A'
-                                                                },
-                                                            }}
-                                                        >
-                                                            <VisibilityOutlinedIcon fontSize="small" />
-                                                        </IconButton>
-                                                    </Tooltip>
-
-                                                    <Tooltip
-                                                        title={
-                                                            isLocked
-                                                                ? 'Mở khóa tài khoản'
-                                                                : 'Khóa tài khoản'
-                                                        }
+                                                        Cấp Admin
+                                                    </Button>
+                                                ) : isTargetAdmin ? (
+                                                    <Button
+                                                        size="small"
+                                                        variant="text"
+                                                        startIcon={<PersonRemoveOutlinedIcon sx={{ fontSize: 16 }} />}
+                                                        onClick={() => handleDoiVaiTro(user, 'USER')}
+                                                        sx={{
+                                                            color: '#DC2626',
+                                                            fontSize: '0.75rem',
+                                                            fontWeight: 600,
+                                                            textTransform: 'none',
+                                                            borderRadius: 2,
+                                                            px: 1.5,
+                                                            '&:hover': {
+                                                                bgcolor: '#FEE2E2',
+                                                            },
+                                                        }}
                                                     >
+                                                        Gỡ Admin
+                                                    </Button>
+                                                ) : (
+                                                    <Typography sx={{ fontSize: '0.8rem', color: '#94A3B8' }}>
+                                                        ---
+                                                    </Typography>
+                                                )}
+                                            </TableCell>
+                                        )}
+
+                                        <TableCell align="right" sx={{ pr: 2.5 }}>
+                                            <Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
+                                                <Tooltip title="Xem chi tiết">
+                                                    <IconButton
+                                                        size="small"
+                                                        onClick={() => handleXemChiTiet(user)}
+                                                        sx={{ color: '#475569', '&:hover': { bgcolor: '#F1F5F9', color: '#0F172A' } }}
+                                                    >
+                                                        <VisibilityOutlinedIcon fontSize="small" />
+                                                    </IconButton>
+                                                </Tooltip>
+
+                                                {canLockUser && (
+                                                    <Tooltip title={isLocked ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}>
                                                         <IconButton
                                                             size="small"
                                                             onClick={() => handleOpenConfirm(user)}
                                                             sx={{
-                                                                color: isLocked
-                                                                    ? '#DC2626'
-                                                                    : '#0D9488',
-                                                                '&:hover': {
-                                                                    bgcolor: isLocked
-                                                                        ? '#FEE2E2'
-                                                                        : '#CCFBF1',
-                                                                },
+                                                                color: isLocked ? '#DC2626' : '#0D9488',
+                                                                '&:hover': { bgcolor: isLocked ? '#FEE2E2' : '#CCFBF1' },
                                                             }}
                                                         >
-                                                            {isLocked ? (
-                                                                <LockOutlinedIcon fontSize="small" />
-                                                            ) : (
-                                                                <LockOpenOutlinedIcon fontSize="small" />
-                                                            )}
+                                                            {isLocked ? <LockOutlinedIcon fontSize="small" /> : <LockOpenOutlinedIcon fontSize="small" />}
                                                         </IconButton>
                                                     </Tooltip>
-                                                </Stack>
-                                            </TableCell>
-
-                                        </TableRow>
-                                    );
-                                })}
-
-                                {/* Không có dữ liệu */}
-                                {nguoiDungs.length === 0 && (
-                                    <TableRow>
-                                        <TableCell
-                                            colSpan={7}
-                                            align="center"
-                                            sx={{
-                                                py: 5,
-                                                color: '#94A3B8'
-                                            }}
-                                        >
-                                            Không tìm thấy người dùng phù hợp
+                                                )}
+                                            </Stack>
                                         </TableCell>
                                     </TableRow>
-                                )}
-                            </>
-
+                                );
+                            })
                         )}
                     </TableBody>
-
                 </Table>
             </TableContainer>
 
-
             {/* Thanh phân trang */}
-            <Box
-                sx={{
-                    borderTop: '1px solid #F1F5F9',
-                    bgcolor: '#FFFFFF',
-                }}
-            >
+            <Box sx={{ borderTop: '1px solid #F1F5F9', bgcolor: '#FFFFFF' }}>
                 <Pagination
                     trang={page}
                     kichThuoc={rowsPerPage}

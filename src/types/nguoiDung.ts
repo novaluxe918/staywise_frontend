@@ -18,6 +18,8 @@ export interface NguoiDungResponse {
     ngayTao: string | null;
 }
 
+export type VaiTro = 'USER' | 'OWNER' | 'ADMIN' | 'SUPER_ADMIN';
+
 export interface NguoiDungRequest {
     hoTen: string;
     soDienThoai: string;

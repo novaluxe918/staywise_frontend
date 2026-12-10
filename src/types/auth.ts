@@ -1,4 +1,4 @@
-export type VaiTro = "USER" | "OWNER" | "ADMIN";
+export type VaiTro = "USER" | "OWNER" | "ADMIN" | "SUPER_ADMIN";
 
 export interface DangKyDTO{
     hoTen: string,
@@ -19,7 +19,7 @@ export interface DangNhapResponse{
     token: string;
     id: number;
     email: string;
-     vaiTro: "USER" | "OWNER" |  "ADMIN"; 
+     vaiTro: VaiTro;
     hoTen: string;
      anhDaiDien: string | null;
 }

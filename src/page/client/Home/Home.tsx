@@ -23,6 +23,7 @@ import HeroSection from "../../../components/client/HeroSection";
 import DiscoverSection from "../../../components/client/DiscoverSection";
 import FeaturesSection from "../../../components/client/FeaturesSection";
 import BecomeHostBanner from "../../../components/client/BecomeHostBanner";
+import Footer from "../../../components/client/Footer";
 
 // Danh sách các "Vibe" nghỉ dưỡng
 const VIBES = [
@@ -91,54 +92,9 @@ function Home() {
         overflow: "hidden",
       }}
     >
-      {/* 1. Banner và thanh tìm kiếm chính */}
       <HeroSection />
 
-      {/* 2. Dải chọn nhanh theo phong cách nghỉ dưỡng (Mood Filter) */}
-      <Container maxWidth="lg" sx={{ mt: { xs: 4, md: 6 }, mb: 2 }}>
-        <Stack
-          direction="row"
-          spacing={1.5}
-          sx={{
-            overflowX: "auto",
-            pb: 1,
-            justifyContent: { xs: "flex-start", md: "center" },
-            "&::-webkit-scrollbar": { display: "none" },
-          }}
-        >
-          {VIBES.map((vibe) => {
-            const isActive = selectedVibe === vibe.id;
-            return (
-              <Chip
-                key={vibe.id}
-                icon={vibe.icon}
-                label={vibe.label}
-                onClick={() => setSelectedVibe(vibe.id)}
-                sx={{
-                  px: 1,
-                  py: 2.3,
-                  borderRadius: "999px",
-                  fontWeight: 600,
-                  fontSize: "0.875rem",
-                  transition: "all 0.25s ease",
-                  bgcolor: isActive ? "#0d9488" : "#F8FAFC",
-                  color: isActive ? "#FFFFFF" : "#334155",
-                  border: "1px solid",
-                  borderColor: isActive ? "#0d9488" : "#E2E8F0",
-                  "& .MuiChip-icon": {
-                    color: isActive ? "#FFFFFF" : "#0d9488",
-                  },
-                  "&:hover": {
-                    bgcolor: isActive ? "#00695c" : "#F0FDF4",
-                    transform: "translateY(-2px)",
-                  },
-                }}
-              />
-            );
-          })}
-        </Stack>
-      </Container>
-
+  
       {/* 3. Khám phá homestay (kèm vệt sáng mờ trang trí phía sau) */}
       <Box sx={{ position: "relative" }}>
         <Box
@@ -230,6 +186,8 @@ function Home() {
 
       {/* 6. Banner trở thành chủ nhà */}
       <BecomeHostBanner />
+
+      <Footer />
     </Box>
   );
 }
