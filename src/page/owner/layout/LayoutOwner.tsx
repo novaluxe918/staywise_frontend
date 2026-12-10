@@ -2,6 +2,7 @@ import React from 'react';
 import { Outlet } from 'react-router-dom';
 import OwnerSidebar from '../../../components/owner/OwnerSidebar';
 import HeaderOwner from '../../../components/owner/HeaderOwner';
+import ChatWidget from '../chat/ChatWidget';
 
 function LayoutOwner() {
   return (
@@ -20,6 +21,7 @@ function LayoutOwner() {
           <Outlet />
         </div>
       </main>
+   
     </div>
   );
 }

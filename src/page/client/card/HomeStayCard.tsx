@@ -144,7 +144,7 @@ function HomeStayCard({
                                 whiteSpace: "nowrap",
                             }}
                         >
-                            {homeStay.diaChi}
+                            {homeStay.phuongXa},{homeStay.tinhThanh}
                         </Typography>
                     </Box>
                 </Box>

@@ -44,7 +44,6 @@ const ADMIN_MENUS = [
     title: "Chất lượng & Phản hồi",
     items: [
       { text: "Quản lý Đánh giá", path: "/admin/danh-gia", icon: Star },
-      { text: "Quản lý Đề xuất", path: "/admin/de-xuat", icon: MessageSquarePlus },
     ],
   },
 ];

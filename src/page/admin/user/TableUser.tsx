@@ -293,7 +293,6 @@ function TableUser({
                                                     <Button
                                                         size="small"
                                                         variant="text"
-                                                        startIcon={<PersonRemoveOutlinedIcon sx={{ fontSize: 16 }} />}
                                                         onClick={() => handleDoiVaiTro(user, 'USER')}
                                                         sx={{
                                                             color: '#DC2626',

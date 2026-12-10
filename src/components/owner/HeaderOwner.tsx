@@ -220,45 +220,6 @@ export default function HeaderOwner() {
               </Select>
             </Box>
           </div>
-
-          <TextField
-            placeholder="Tìm mã đặt phòng, tên khách..."
-            size="small"
-            fullWidth
-            sx={{
-              maxWidth: 380,
-              display: { xs: "none", lg: "flex" },
-              "& .MuiOutlinedInput-root": {
-                height: 44,
-                borderRadius: "14px",
-                bgcolor: "rgba(241, 245, 249, 0.75)",
-                fontSize: 13.5,
-                "& fieldset": { borderColor: "transparent" },
-                "&:hover": { bgcolor: "rgba(241, 245, 249, 1)" },
-                "&.Mui-focused": {
-                  bgcolor: "#ffffff",
-                  boxShadow: "0 8px 24px -4px rgba(16, 185, 129, 0.14)",
-                  "& fieldset": { borderColor: "#10b981", borderWidth: "1.5px" },
-                },
-              },
-            }}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Search size={17} color="#64748b" />
-                  </InputAdornment>
-                ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <kbd className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-400">
-                      ⌘K
-                    </kbd>
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
         </Stack>
 
         {/* BÊN PHẢI: Thông báo & Tài khoản */}

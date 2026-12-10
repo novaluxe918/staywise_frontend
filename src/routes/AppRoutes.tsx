@@ -21,8 +21,6 @@ import QuanLyOwner from "../page/admin/homestayowner/QuanLyOwner";
 import QuanLyHomeStay from "../page/admin/homestay/QuanLyHomeStay";
 import QuanLyUser from "../page/admin/user/QuanLyUser";
 import HoSo from "../page/owner/homestay/HoSo";
-import ChatDeXuat from "../page/owner/dexuat/ChatDeXuat";
-import QuanLyDeXuat from "../page/admin/dexuat/QuanLyDeXuat";
 import QuanLyGiuong from "../page/admin/giuong/QuanLyGiuong";
 import QuanLyGiaPhong from "../page/owner/giaphong/QuanLyGiaPhong";
 import ChiTietHomeStay from "../page/client/homestay/ChiTietHomeStay";
@@ -35,6 +33,8 @@ import KhamPhaHomeStay from "../page/client/homestay/KhamPhaHomeStay";
 import QuanLyKhuyenMai from "../page/owner/khuyenMai/QuanLyKhuyenMai";
 import QuanLyUuDai from "../page/admin/khuyenMai/QuanLyUuDai";
 import UuDai from "../page/client/uudai/UuDai";
+import QuanLyDatPhong from "../page/owner/datphong/QuanLyDatPhong";
+import LichSuDatPhong from "../page/client/thanhtoan/LichSuDatPhong";
 
 
 
@@ -65,6 +65,7 @@ function AppRoutes() {
           element={<DanhSachHomeStay />}
           
         />
+         <Route path="/lich-su" element={<LichSuDatPhong />} />
         <Route path="/uu-dai" element={<UuDai />} />
         <Route path="/ve-chung-toi" element={<About />} />
         
@@ -87,7 +88,6 @@ function AppRoutes() {
         <Route path="homestays" element={<QuanLyHomeStay />} />
 
         <Route path="users" element={<QuanLyUser />} />
-        <Route path="de-xuat" element={<QuanLyDeXuat />} />
         <Route path="giuong" element={<QuanLyGiuong />} />
         <Route path="khuyen-mai" element={<QuanLyUuDai />} />
       </Route>
@@ -97,9 +97,9 @@ function AppRoutes() {
         <Route path="/tong-quan" element={<Dasboard />} />
         <Route path="/quan-ly-phong" element={<QuanLyPhong />} />
         <Route path="/ho-so" element={<HoSo />} />
-        <Route path="/de-xuat" element={<ChatDeXuat />} />
         <Route path="/gia-phong" element={<QuanLyGiaPhong />} />
         <Route path="/khuyen-mai" element={<QuanLyKhuyenMai />} />
+        <Route path="/quan-ly-dat-phong" element={<QuanLyDatPhong />} />
       </Route>
 
       {/* Đăng ký thông tin HomeStay */}
