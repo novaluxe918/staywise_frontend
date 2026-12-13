@@ -1,6 +1,7 @@
 import React from 'react';
 import Header from '../../../components/client/Header';
 import { Outlet } from 'react-router-dom';
+import ChatBox from '../chatbox/ChatBox';
 
 function ClientLayout() {
     return (
@@ -10,6 +11,8 @@ function ClientLayout() {
             <main>
                 <Outlet />
             </main>
+
+            <ChatBox />
         </div>
     );
 }
