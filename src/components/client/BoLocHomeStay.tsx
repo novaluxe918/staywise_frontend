@@ -58,6 +58,9 @@ const BoLocHomeStay = ({
                 p: 2.5,
                 position: { md: "sticky" },
                 top: 20,
+                height: "fit-content",
+                maxHeight: "none",
+                overflow: "visible",
             }}
         >
             {/* TIÊU ĐỀ */}
@@ -174,7 +177,7 @@ const BoLocHomeStay = ({
                     Loại homestay
                 </Typography>
 
-                <FormGroup>
+               <FormGroup sx={{ overflow: "visible" }}>
                     {danhSachLoai.map((loai) => (
                         <FormControlLabel
                             key={loai.value}

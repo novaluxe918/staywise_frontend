@@ -107,7 +107,6 @@ function SearchBox() {
     if (form.ngayTraPhong <= form.ngayNhanPhong)
       return toast.error("Ngày trả phòng phải sau ngày nhận phòng!");
 
-  
     const tinhDuocChon = danhSachTinhThanh.find(
       (tinh) => Number(tinh.code) === Number(form.maTinhThanh)
     );
@@ -115,18 +114,22 @@ function SearchBox() {
     if (!tinhDuocChon)
       return toast.error("Không tìm thấy tỉnh/thành phố đã chọn!");
 
+    const soNguoi = form.soNguoiLon + form.soTreEm;
+
     const params = new URLSearchParams();
 
-    Object.entries(form).forEach(([key, value]) => {
-      if (value !== "") {
-        params.set(key, String(value));
-      }
-    });
-
     params.set("tinhThanh", tinhDuocChon.name);
+    params.set("ngayNhanPhong", form.ngayNhanPhong);
+    params.set("ngayTraPhong", form.ngayTraPhong);
+    params.set("soNguoi", String(soNguoi));
+
+    if (form.loaiHomeStay) {
+      params.set("loaiHomeStay", form.loaiHomeStay);
+    }
 
     navigate(`/homestay?${params.toString()}`);
   };
+
   const tatCaTabTheLoai = [
     { value: "", label: "Tất cả chỗ nghỉ" },
     ...danhSachTheLoai,

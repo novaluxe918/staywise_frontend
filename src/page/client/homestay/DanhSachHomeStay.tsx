@@ -17,8 +17,13 @@ import BoLocHomeStay from "../../../components/client/BoLocHomeStay";
 
 const DanhSachHomeStay = () => {
     const [searchParams] = useSearchParams();
+
     const tinhThanh = searchParams.get("tinhThanh") || "";
     const loaiParam = searchParams.get("loaiHomeStay") || undefined;
+
+    const ngayNhanPhong = searchParams.get("ngayNhanPhong") || "";
+    const ngayTraPhong = searchParams.get("ngayTraPhong") || "";
+    const soNguoi = Number(searchParams.get("soNguoi"));
 
     const [danhSachHomeStay, setDanhSachHomeStay] = useState<HomeStay[]>([]);
     const [dangTai, setDangTai] = useState(false);
@@ -36,17 +41,35 @@ const DanhSachHomeStay = () => {
             return;
         }
 
+        if (!ngayNhanPhong || !ngayTraPhong || !Number.isInteger(soNguoi) || soNguoi <= 0) {
+            setDanhSachHomeStay([]);
+            setLoi("Vui lòng chọn ngày nhận phòng, ngày trả phòng và số người.");
+            return;
+        }
+
+        if (ngayTraPhong <= ngayNhanPhong) {
+            setDanhSachHomeStay([]);
+            setLoi("Ngày trả phòng phải sau ngày nhận phòng.");
+            return;
+        }
+
         const layDanhSach = async () => {
             try {
                 setDangTai(true);
                 setLoi("");
+
                 const duLieu = await timKiemHomeStay({
                     tinhThanh,
                     loaiHomeStay: loaiParam,
+                    ngayNhanPhong,
+                    ngayTraPhong,
+                    soNguoi,
                     trang: 0,
                     kichThuoc: 50,
                 });
+
                 setDanhSachHomeStay(duLieu.content ?? []);
+
             } catch (error) {
                 console.error("Lỗi lấy danh sách HomeStay:", error);
                 setDanhSachHomeStay([]);
@@ -57,7 +80,14 @@ const DanhSachHomeStay = () => {
         };
 
         layDanhSach();
-    }, [tinhThanh, loaiParam]);
+
+    }, [
+        tinhThanh,
+        loaiParam,
+        ngayNhanPhong,
+        ngayTraPhong,
+        soNguoi
+    ]);
 
     const { danhSachKhuVuc, danhSachTienIch, danhSachLoai } = useMemo(() => {
         const khuVucSet = new Set<string>();

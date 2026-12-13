@@ -74,6 +74,9 @@ export interface FormTimKiem {
 export interface ThamSoTimKiemHomeStay {
     tinhThanh: string;
     loaiHomeStay?: string;
+    ngayNhanPhong: string;
+    ngayTraPhong: string;
+    soNguoi: number;
     trang?: number;
     kichThuoc?: number;
 }

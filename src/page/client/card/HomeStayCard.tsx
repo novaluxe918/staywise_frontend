@@ -152,7 +152,7 @@ function HomeStayCard({
                 {/* Tiện ích (chỉ hiện ở dạng ngang) */}
                 {isHorizontal && (homeStay.tienIchHienThi?.length ?? 0) > 0 && (
                     <Stack direction="row" sx={{ mt: 1, gap: 0.8, flexWrap: "wrap" }}>
-                        {homeStay.tienIchHienThi!.slice(0, 4).map((ti) => (
+                        {homeStay.tienIchHienThi!.map((ti) => (
                             <Chip
                                 key={ti}
                                 label={ti}

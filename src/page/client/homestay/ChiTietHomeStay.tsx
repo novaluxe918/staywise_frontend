@@ -10,6 +10,8 @@ import {
     ArrowLeft, CalendarCheck, CheckCircle2, ChevronLeft, ChevronRight,
     Image as ImageIcon, Mail, MapPin, Phone, Sparkles, UserRound, Wifi, X,
 } from "lucide-react";
+import KhuVucDanhGia from "../danhgia/KhuVucDanhGia";
+import { useAuth } from "../../../context/AuthContext";
 
 const green = "#15803D";
 const cardSx = { p: { xs: 2.5, md: 3 }, borderRadius: 3.5, border: "1px solid #E2E8F0" };
@@ -22,6 +24,8 @@ const iconBoxSx = (bg = "#F0FDF4", color = green) => ({
 export default function ChiTietHomeStay() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+     const { nguoiDung } = useAuth();
+
 
     const [homeStay, setHomeStay] = useState<HomeStay | null>(null);
     const [loading, setLoading] = useState(true);
@@ -161,6 +165,13 @@ export default function ChiTietHomeStay() {
                                 </Box>
                             ) : <Typography color="text.secondary" sx={{ fontSize: 14 }}>Chưa có thông tin dịch vụ.</Typography>}
                         </Paper>
+
+                        <Paper elevation={0} sx={cardSx}>
+                            <KhuVucDanhGia
+                                maHomeStay={homeStay.id}
+                                daDangNhap={Boolean(nguoiDung)}
+                            />
+                        </Paper>
                     </Stack>
 
                     {/* Cột liên hệ */}
@@ -222,7 +233,6 @@ export default function ChiTietHomeStay() {
                                 </Stack>
                             ))}
                         </Stack>
-                        {/*  */}
 
                         <Divider sx={{ my: 2.5 }} />
 
@@ -243,7 +253,6 @@ export default function ChiTietHomeStay() {
                 </Box>
             </Container>
 
-            {/* Lightbox phóng to ảnh */}
             <Dialog open={lightboxIdx !== null} onClose={() => setLightboxIdx(null)} maxWidth="lg" fullWidth slotProps={{ paper: { sx: { bgcolor: "#0F172A", borderRadius: 3 } } }}>
                 {lightboxIdx !== null && (
                     <Box sx={{ position: "relative", textAlign: "center", p: 2 }}>
