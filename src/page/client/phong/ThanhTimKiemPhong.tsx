@@ -139,7 +139,6 @@ export default function ThanhTimKiemPhong({
                         "&:hover": { bgcolor: "#004d40" },
                     }}
                 >
-                    Cập nhật
                 </Button>
             </Stack>
         </Paper>

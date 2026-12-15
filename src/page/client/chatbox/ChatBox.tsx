@@ -12,7 +12,7 @@ import {
     Typography,
     Zoom,
 } from "@mui/material";
-import { Bot, MessageCircle, Send, Sparkles, User, X } from "lucide-react";
+import { Bot, MapPin, MessageCircle, Send, Sparkles, User, X } from "lucide-react";
 import type { HomeStayDeXuatAI, Message } from "../../../types/ai";
 import { timKiemHomeStayAI } from "../../../services/aiService";
 
@@ -98,37 +98,145 @@ const ChatBox = () => {
         }
     };
 
-    const renderHomeStay = (homeStay: HomeStayDeXuatAI) => (
+   
+const renderHomeStay = (homeStay: HomeStayDeXuatAI) => {
+    const danhSachPhong = homeStay.danhSachPhong ?? [];
+
+    // Có danh sách phòng thì đây là kết quả tìm phòng
+    const dangTimPhong = danhSachPhong.length > 0;
+
+    return (
         <Paper
             key={homeStay.maHomeStay}
             elevation={0}
-            sx={{ p: 1.5, borderRadius: 2.5, border: "1px solid #dcfce7", bgcolor: "#fff", color: "#1e293b" }}
+            sx={{
+                p: 1.8,
+                borderRadius: 3,
+                border: "1px solid #dcfce7",
+                bgcolor: "#fff",
+                color: "#1e293b",
+            }}
         >
-            <Typography sx={{ fontWeight: 700, fontSize: 14 }}>{homeStay.tenHomeStay}</Typography>
-            <Typography sx={{ mt: 0.5, fontSize: 12, color: "text.secondary" }}>{homeStay.diaChi}</Typography>
-            <Typography sx={{ fontSize: 12 }} color="text.secondary">
-                {[homeStay.phuongXa, homeStay.tinhThanh].filter(Boolean).join(", ")}
-            </Typography>
-            <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#15803d", mt: 1 }}>
-                Tổng tiền: {formatCurrency(homeStay.tongTien)}
-            </Typography>
-            <Typography color="text.secondary" sx={{ mt: 1, fontSize: 11 }}>
-                {homeStay.danhSachPhong.length} phòng được đề xuất
+            {/* Tên HomeStay */}
+            <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
+                <Typography sx={{ fontWeight: 700, fontSize: 14 }}>
+                    {homeStay.tenHomeStay}
+                </Typography>
+
+                {homeStay.theLoaiHomeStay && (
+                    <Chip
+                        label={homeStay.theLoaiHomeStay}
+                        size="small"
+                        sx={{
+                            bgcolor: "#dcfce7",
+                            color: "#15803d",
+                            fontSize: 10,
+                        }}
+                    />
+                )}
+            </Box>
+
+            {/* Địa chỉ */}
+            <Stack direction="row" spacing={0.6} sx={{ mt: 1, alignItems: "flex-start" }}>
+                <MapPin size={14} color="#64748b" />
+                <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+                    {homeStay.diaChi}
+                </Typography>
+            </Stack>
+
+            <Typography sx={{ fontSize: 12, color: "text.secondary", mt: 0.5 }}>
+                {[homeStay.phuongXa, homeStay.tinhThanh]
+                    .filter(Boolean)
+                    .join(", ")}
             </Typography>
 
-            {homeStay.danhSachPhong.map((phong) => (
-                <Box key={phong.maPhong} sx={{ mt: 1, p: 1, borderRadius: 1.5, bgcolor: "#f0fdf4" }}>
-                    <Typography sx={{ fontSize: 12, fontWeight: 600 }}>{phong.tenPhong}</Typography>
-                    <Typography sx={{ fontSize: 11 }} color="text.secondary">
-                        Loại phòng: {phong.loaiPhong}
+            {/* Trường hợp tìm HomeStay */}
+            {!dangTimPhong && (
+                <Box
+                    sx={{
+                        mt: 1.5,
+                        p: 1.3,
+                        bgcolor: "#f0fdf4",
+                        borderRadius: 2,
+                    }}
+                >
+                    <Typography sx={{ fontSize: 11, color: "#64748b" }}>
+                        Giá phòng từ
                     </Typography>
-                    <Typography sx={{ fontSize: 12, color: "#15803d", fontWeight: 600 }}>
-                        {formatCurrency(phong.tongTien)}
+
+                    <Typography
+                        sx={{
+                            fontSize: 17,
+                            fontWeight: 800,
+                            color: "#15803d",
+                        }}
+                    >
+                        {homeStay.giaThapNhat != null
+                            ? formatCurrency(homeStay.giaThapNhat)
+                            : "Chưa có giá tham khảo"}
+                    </Typography>
+
+                    <Typography sx={{ fontSize: 10, color: "#64748b", mt: 0.3 }}>
+                        Giá thấp nhất của các phòng đang hoạt động
                     </Typography>
                 </Box>
-            ))}
+            )}
+
+            {/* Trường hợp tìm phòng */}
+            {dangTimPhong && (
+                <>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            fontWeight: 700,
+                            color: "#15803d",
+                            mt: 1.5,
+                        }}
+                    >
+                        Tổng tiền: {formatCurrency(homeStay.tongTien)}
+                    </Typography>
+
+                    <Typography sx={{ fontSize: 11, color: "text.secondary", mt: 1 }}>
+                        {danhSachPhong.length} phòng được đề xuất
+                    </Typography>
+
+                    {danhSachPhong.map((phong) => (
+                        <Box
+                            key={phong.maPhong}
+                            sx={{
+                                mt: 1,
+                                p: 1.2,
+                                borderRadius: 2,
+                                bgcolor: "#f0fdf4",
+                            }}
+                        >
+                            <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                                {phong.tenPhong}
+                            </Typography>
+
+                            <Typography
+                                sx={{ fontSize: 11 }}
+                                color="text.secondary"
+                            >
+                                Loại phòng: {phong.loaiPhong}
+                            </Typography>
+
+                            <Typography
+                                sx={{
+                                    fontSize: 12,
+                                    color: "#15803d",
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {formatCurrency(phong.tongTien)}
+                            </Typography>
+                        </Box>
+                    ))}
+                </>
+            )}
         </Paper>
     );
+};
 
     const canSend = Boolean(input.trim()) && !loading;
 

@@ -28,6 +28,7 @@ export interface HomeStayDeXuatAI {
     theLoaiHomeStay: string;
     danhSachPhong: PhongDeXuatAI[];
     tongTien: number | null;
+     giaThapNhat?: number | null;
 }
 
 export interface PhongDeXuatAI {

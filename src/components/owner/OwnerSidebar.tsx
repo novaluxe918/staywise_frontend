@@ -30,7 +30,7 @@ const MENUS = [
   {
     title: "Khách hàng & Cơ sở",
     items: [
-      { name: "Đánh giá từ khách", path: "/admin/danh-gia-tu-khach", icon: Star },
+      { name: "Đánh giá từ khách", path: "/danh-gia-tu-khach", icon: Star },
       { name: "Hồ sơ Homestay", path: "/ho-so", icon: Building2 },
     ],
   },

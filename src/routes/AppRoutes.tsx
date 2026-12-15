@@ -35,6 +35,7 @@ import QuanLyUuDai from "../page/admin/khuyenMai/QuanLyUuDai";
 import UuDai from "../page/client/uudai/UuDai";
 import QuanLyDatPhong from "../page/owner/datphong/QuanLyDatPhong";
 import LichSuDatPhong from "../page/client/thanhtoan/LichSuDatPhong";
+import DanhGiaTuKhach from "../page/owner/danhGia/DanhGiaTuKhach";
 
 
 
@@ -100,6 +101,7 @@ function AppRoutes() {
         <Route path="/gia-phong" element={<QuanLyGiaPhong />} />
         <Route path="/khuyen-mai" element={<QuanLyKhuyenMai />} />
         <Route path="/quan-ly-dat-phong" element={<QuanLyDatPhong />} />
+        <Route path="/danh-gia-tu-khach" element={<DanhGiaTuKhach />} />
       </Route>
 
       {/* Đăng ký thông tin HomeStay */}

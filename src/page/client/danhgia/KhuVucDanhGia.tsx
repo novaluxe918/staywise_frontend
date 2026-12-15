@@ -69,7 +69,7 @@ export default function KhuVucDanhGia({
         taiDanhGia();
     }, [maHomeStay]);
 
-    // Gửi đánh giá
+
     const handleGuiDanhGia = async () => {
 
         if (!daDangNhap) {
@@ -315,7 +315,56 @@ export default function KhuVucDanhGia({
                                 {item.noiDung}
                             </Typography>
 
+                            {item.phanHoi && (
+                                <Box
+                                    sx={{
+                                        mt: 2,
+                                        ml: { xs: 0, sm: 5.5 },
+                                        p: 2,
+                                        bgcolor: "#F0FDF4",
+                                        borderRadius: 2,
+                                        borderLeft: "4px solid #15803D",
+                                    }}
+                                >
+                                    <Typography
+                                        sx={{
+                                            fontWeight: 700,
+                                            color: "#15803D",
+                                            fontSize: 14,
+                                            mb: 1,
+                                        }}
+                                    >
+                                        Phản hồi từ chủ HomeStay
+                                    </Typography>
+
+                                    <Typography
+                                        sx={{
+                                            color: "#334155",
+                                            fontSize: 14,
+                                            lineHeight: 1.8,
+                                            whiteSpace: "pre-line",
+                                        }}
+                                    >
+                                        {item.phanHoi}
+                                    </Typography>
+
+                                    {item.ngayPhanHoi && (
+                                        <Typography
+                                            sx={{
+                                                mt: 1,
+                                                fontSize: 12,
+                                                color: "#64748B",
+                                            }}
+                                        >
+                                            Phản hồi lúc:{" "}
+                                            {new Date(item.ngayPhanHoi).toLocaleString("vi-VN")}
+                                        </Typography>
+                                    )}
+                                </Box>
+                            )}
+
                             <Divider sx={{ mt: 2 }} />
+
                         </Box>
                     ))}
                 </Stack>
