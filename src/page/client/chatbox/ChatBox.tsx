@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
     Avatar,
     Box,
@@ -6,30 +6,32 @@ import {
     CircularProgress,
     Fab,
     IconButton,
+    Link as MuiLink,
     Paper,
     Stack,
     TextField,
     Typography,
     Zoom,
 } from "@mui/material";
-import { Bot, MapPin, MessageCircle, Send, Sparkles, User, X } from "lucide-react";
-import type { HomeStayDeXuatAI, Message } from "../../../types/ai";
-import { timKiemHomeStayAI } from "../../../services/aiService";
+import { Bot, MessageCircle, Send, Sparkles, User, X } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import { useNavigate } from "react-router-dom";
+import { sendChatMessage } from "../../../services/aiService";
+import type { Message } from "../../../types/ai";
+
 
 const GRADIENT_BG = "linear-gradient(135deg, #10b981 0%, #15803d 100%)";
 
 const SUGGESTIONS = [
     "Tìm homestay ở Đà Nẵng",
+    "Tìm homestay tại trung tâm Huế giá rẻ",
     "Tìm homestay gần biển",
     "Tìm phòng cho gia đình",
-    "Tìm homestay giá rẻ",
 ];
+
 
 const getCurrentTime = () =>
     new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-
-const formatCurrency = (price: number | null | undefined) =>
-    price != null ? `${price.toLocaleString("vi-VN")} VNĐ` : "Chưa có giá";
 
 const BotAvatar = () => (
     <Avatar sx={{ width: 28, height: 28, bgcolor: "#dcfce7", color: "#15803d" }}>
@@ -51,6 +53,7 @@ const ChatBox = () => {
     ]);
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const navigate = useNavigate();
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -68,18 +71,14 @@ const ChatBox = () => {
         setLoading(true);
 
         try {
-            const ketQua = await timKiemHomeStayAI(noiDung);
+            const reply = await sendChatMessage(noiDung);
             setMessages((prev) => [
                 ...prev,
                 {
                     id: Date.now() + 1,
-                    content:
-                        ketQua.length > 0
-                            ? `Mình tìm được ${ketQua.length} HomeStay phù hợp với yêu cầu của bạn!`
-                            : "Rất tiếc, mình chưa tìm thấy HomeStay phù hợp. Bạn thử thay đổi địa điểm, ngày nhận phòng hoặc ngân sách nhé.",
+                    content: reply,
                     sender: "bot",
                     time: getCurrentTime(),
-                    results: ketQua,
                 },
             ]);
         } catch (error) {
@@ -88,7 +87,7 @@ const ChatBox = () => {
                 ...prev,
                 {
                     id: Date.now() + 1,
-                    content: "Đã xảy ra lỗi khi tìm kiếm. Vui lòng thử lại sau nhé!",
+                    content: "Đã xảy ra lỗi khi kết nối trợ lý AI. Vui lòng thử lại sau nhé!",
                     sender: "bot",
                     time: getCurrentTime(),
                 },
@@ -98,146 +97,6 @@ const ChatBox = () => {
         }
     };
 
-   
-const renderHomeStay = (homeStay: HomeStayDeXuatAI) => {
-    const danhSachPhong = homeStay.danhSachPhong ?? [];
-
-    // Có danh sách phòng thì đây là kết quả tìm phòng
-    const dangTimPhong = danhSachPhong.length > 0;
-
-    return (
-        <Paper
-            key={homeStay.maHomeStay}
-            elevation={0}
-            sx={{
-                p: 1.8,
-                borderRadius: 3,
-                border: "1px solid #dcfce7",
-                bgcolor: "#fff",
-                color: "#1e293b",
-            }}
-        >
-            {/* Tên HomeStay */}
-            <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
-                <Typography sx={{ fontWeight: 700, fontSize: 14 }}>
-                    {homeStay.tenHomeStay}
-                </Typography>
-
-                {homeStay.theLoaiHomeStay && (
-                    <Chip
-                        label={homeStay.theLoaiHomeStay}
-                        size="small"
-                        sx={{
-                            bgcolor: "#dcfce7",
-                            color: "#15803d",
-                            fontSize: 10,
-                        }}
-                    />
-                )}
-            </Box>
-
-            {/* Địa chỉ */}
-            <Stack direction="row" spacing={0.6} sx={{ mt: 1, alignItems: "flex-start" }}>
-                <MapPin size={14} color="#64748b" />
-                <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
-                    {homeStay.diaChi}
-                </Typography>
-            </Stack>
-
-            <Typography sx={{ fontSize: 12, color: "text.secondary", mt: 0.5 }}>
-                {[homeStay.phuongXa, homeStay.tinhThanh]
-                    .filter(Boolean)
-                    .join(", ")}
-            </Typography>
-
-            {/* Trường hợp tìm HomeStay */}
-            {!dangTimPhong && (
-                <Box
-                    sx={{
-                        mt: 1.5,
-                        p: 1.3,
-                        bgcolor: "#f0fdf4",
-                        borderRadius: 2,
-                    }}
-                >
-                    <Typography sx={{ fontSize: 11, color: "#64748b" }}>
-                        Giá phòng từ
-                    </Typography>
-
-                    <Typography
-                        sx={{
-                            fontSize: 17,
-                            fontWeight: 800,
-                            color: "#15803d",
-                        }}
-                    >
-                        {homeStay.giaThapNhat != null
-                            ? formatCurrency(homeStay.giaThapNhat)
-                            : "Chưa có giá tham khảo"}
-                    </Typography>
-
-                    <Typography sx={{ fontSize: 10, color: "#64748b", mt: 0.3 }}>
-                        Giá thấp nhất của các phòng đang hoạt động
-                    </Typography>
-                </Box>
-            )}
-
-            {/* Trường hợp tìm phòng */}
-            {dangTimPhong && (
-                <>
-                    <Typography
-                        sx={{
-                            fontSize: 13,
-                            fontWeight: 700,
-                            color: "#15803d",
-                            mt: 1.5,
-                        }}
-                    >
-                        Tổng tiền: {formatCurrency(homeStay.tongTien)}
-                    </Typography>
-
-                    <Typography sx={{ fontSize: 11, color: "text.secondary", mt: 1 }}>
-                        {danhSachPhong.length} phòng được đề xuất
-                    </Typography>
-
-                    {danhSachPhong.map((phong) => (
-                        <Box
-                            key={phong.maPhong}
-                            sx={{
-                                mt: 1,
-                                p: 1.2,
-                                borderRadius: 2,
-                                bgcolor: "#f0fdf4",
-                            }}
-                        >
-                            <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
-                                {phong.tenPhong}
-                            </Typography>
-
-                            <Typography
-                                sx={{ fontSize: 11 }}
-                                color="text.secondary"
-                            >
-                                Loại phòng: {phong.loaiPhong}
-                            </Typography>
-
-                            <Typography
-                                sx={{
-                                    fontSize: 12,
-                                    color: "#15803d",
-                                    fontWeight: 600,
-                                }}
-                            >
-                                {formatCurrency(phong.tongTien)}
-                            </Typography>
-                        </Box>
-                    ))}
-                </>
-            )}
-        </Paper>
-    );
-};
-
     const canSend = Boolean(input.trim()) && !loading;
 
     return (
@@ -246,7 +105,7 @@ const renderHomeStay = (homeStay: HomeStayDeXuatAI) => {
                 <Paper
                     elevation={12}
                     sx={{
-                        width: { xs: "calc(100vw - 32px)", sm: 375 },
+                        width: { xs: "calc(100vw - 32px)", sm: 385 },
                         height: 550,
                         maxHeight: "calc(100dvh - 100px)",
                         borderRadius: 4,
@@ -322,25 +181,58 @@ const renderHomeStay = (homeStay: HomeStayDeXuatAI) => {
                                                 color: isUser ? "white" : "#1e293b",
                                                 boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
                                                 border: isUser ? "none" : "1px solid #f1f5f9",
+                                                fontSize: 13.5,
+                                                lineHeight: 1.5,
+                                                overflowWrap: "anywhere",
+                                                // Tùy chỉnh khoảng cách các thẻ Markdown của AI
+                                                "& p": { m: 0, mb: 0.8, "&:last-child": { mb: 0 } },
+                                                "& ul, & ol": { pl: 2.2, my: 0.5 },
+                                                "& li": { mb: 0.5 },
                                             }}
                                         >
-                                            <Typography
-                                                sx={{
-                                                    fontSize: 13.5,
-                                                    lineHeight: 1.45,
-                                                    whiteSpace: "pre-wrap",
-                                                    overflowWrap: "anywhere",
-                                                }}
-                                            >
-                                                {msg.content}
-                                            </Typography>
-                                        </Box>
+                                            {isUser ? (
+                                                <Typography sx={{ fontSize: 13.5, lineHeight: 1.45, whiteSpace: "pre-wrap" }}>
+                                                    {msg.content}
+                                                </Typography>
+                                            ) : (
+                                                <ReactMarkdown
+                                                    components={{
+                                                        a: ({ href, children }) => {
+                                                            const handleLinkClick = (e: React.MouseEvent) => {
+                                                                if (!href) return;
+                                                                // Chuyển trang nội bộ bằng React Router nếu là link của StayWise
+                                                                if (href.startsWith(window.location.origin)) {
+                                                                    e.preventDefault();
+                                                                    const path = href.replace(window.location.origin, "");
+                                                                    navigate(path);
+                                                                } else if (href.startsWith("/")) {
+                                                                    e.preventDefault();
+                                                                    navigate(href);
+                                                                }
+                                                            };
 
-                                        {msg.results && msg.results.length > 0 && (
-                                            <Stack spacing={1.5} sx={{ mt: 1.5 }}>
-                                                {msg.results.map(renderHomeStay)}
-                                            </Stack>
-                                        )}
+                                                            return (
+                                                                <MuiLink
+                                                                    href={href}
+                                                                    onClick={handleLinkClick}
+                                                                    sx={{
+                                                                        color: "#15803d",
+                                                                        fontWeight: 700,
+                                                                        textDecoration: "underline",
+                                                                        cursor: "pointer",
+                                                                        "&:hover": { color: "#10b981" },
+                                                                    }}
+                                                                >
+                                                                    {children}
+                                                                </MuiLink>
+                                                            );
+                                                        },
+                                                    }}
+                                                >
+                                                    {msg.content}
+                                                </ReactMarkdown>
+                                            )}
+                                        </Box>
 
                                         <Typography
                                             component="span"
@@ -375,7 +267,7 @@ const renderHomeStay = (homeStay: HomeStayDeXuatAI) => {
                                 >
                                     <CircularProgress size={14} color="success" />
                                     <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
-                                        StayWise đang tìm HomeStay...
+                                        StayWise đang suy nghĩ...
                                     </Typography>
                                 </Paper>
                             </Stack>
