@@ -10,6 +10,7 @@ import {
   AlertCircle,
   Clock,
   ShieldCheck,
+  MessageCircle,
 } from "lucide-react";
 import {
   AppBar,
@@ -27,6 +28,7 @@ import {
   Stack,
   TextField,
   Toolbar,
+  Tooltip,
   Typography,
   type SelectChangeEvent,
 } from "@mui/material";
@@ -224,6 +226,27 @@ export default function HeaderOwner() {
 
         {/* BÊN PHẢI: Thông báo & Tài khoản */}
         <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+              <Tooltip title="Hỗ trợ trực tuyến">
+            <IconButton
+              onClick={() => navigate("/chat")}
+              sx={{
+                width: 44,
+                height: 44,
+                borderRadius: "14px",
+                border: "1px solid #e2e8f0",
+                bgcolor: "rgba(248, 250, 252, 0.9)",
+                color: "#475569",
+                transition: "all 0.2s",
+                "&:hover": {
+                  bgcolor: "#ecfdf5",
+                  borderColor: "#6ee7b7",
+                  color: "#059669",
+                },
+              }}
+            >
+              <MessageCircle size={19} strokeWidth={2.1} />
+            </IconButton>
+          </Tooltip>
           <IconButton
             onClick={(e) => setAnchorNotif(e.currentTarget)}
             sx={{

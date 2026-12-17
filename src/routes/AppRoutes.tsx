@@ -36,7 +36,34 @@ import UuDai from "../page/client/uudai/UuDai";
 import QuanLyDatPhong from "../page/owner/datphong/QuanLyDatPhong";
 import LichSuDatPhong from "../page/client/thanhtoan/LichSuDatPhong";
 import DanhGiaTuKhach from "../page/owner/danhGia/DanhGiaTuKhach";
+import { useAuth } from "../context/AuthContext";
+import ChatPage from "../components/chat/ChatPage";
+import { SUPPORT_TEAM_ID } from "../types/chat";
+function ChatRoute({ isAdminRoute = false }: { isAdminRoute?: boolean }) {
+  const { nguoiDung } = useAuth();
+  if (!nguoiDung?.id) return <Navigate to="/dang-nhap" replace />;
 
+  const hoTen =
+    nguoiDung.hoTen?.replace(/\+/g, " ") ||
+    (isAdminRoute ? "Admin" : "Chủ HomeStay");
+
+  return (
+    <ChatPage
+      isAdmin={isAdminRoute}
+      realUserName={hoTen}
+      currentUser={{
+        id: isAdminRoute ? SUPPORT_TEAM_ID : String(nguoiDung.id),
+        name: isAdminRoute ? "Hỗ trợ StayWise" : hoTen,
+        avatar: nguoiDung.anhDaiDien || "",
+      }}
+      initialReceiver={
+        !isAdminRoute
+          ? { id: SUPPORT_TEAM_ID, name: "Hỗ trợ StayWise" }
+          : undefined
+      }
+    />
+  );
+}
 
 
 function AppRoutes() {
@@ -64,12 +91,12 @@ function AppRoutes() {
         <Route
           path="/homestay"
           element={<DanhSachHomeStay />}
-          
+
         />
-         <Route path="/lich-su" element={<LichSuDatPhong />} />
+        <Route path="/lich-su" element={<LichSuDatPhong />} />
         <Route path="/uu-dai" element={<UuDai />} />
         <Route path="/ve-chung-toi" element={<About />} />
-        
+
         <Route path="/kham-pha" element={<KhamPhaHomeStay />} />
       </Route>
 
@@ -91,6 +118,8 @@ function AppRoutes() {
         <Route path="users" element={<QuanLyUser />} />
         <Route path="giuong" element={<QuanLyGiuong />} />
         <Route path="khuyen-mai" element={<QuanLyUuDai />} />
+        <Route path="chat" element={<ChatRoute isAdminRoute={true} />} />
+
       </Route>
 
       {/* Giao diện quản lý OWNER */}
@@ -102,6 +131,8 @@ function AppRoutes() {
         <Route path="/khuyen-mai" element={<QuanLyKhuyenMai />} />
         <Route path="/quan-ly-dat-phong" element={<QuanLyDatPhong />} />
         <Route path="/danh-gia-tu-khach" element={<DanhGiaTuKhach />} />
+        <Route path="/chat" element={<ChatRoute isAdminRoute={false} />} />
+
       </Route>
 
       {/* Đăng ký thông tin HomeStay */}

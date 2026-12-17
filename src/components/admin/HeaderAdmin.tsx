@@ -26,6 +26,7 @@ import {
   LogOut,
   UserRound,
   ShieldCheck,
+  MessageCircle,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -155,6 +156,29 @@ export default function HeaderAdmin() {
               "& .MuiChip-icon": { ml: 1 },
             }}
           />
+
+                  <Tooltip title="Hộp thư hỗ trợ Owner">
+            <IconButton
+              onClick={() => navigate("/admin/chat")}
+              sx={{
+                width: 44,
+                height: 44,
+                borderRadius: "14px",
+                bgcolor: "rgba(248, 250, 252, 0.9)",
+                border: "1px solid #e2e8f0",
+                color: "#475569",
+                transition: "all 0.2s",
+                "&:hover": {
+                  bgcolor: "#f0fdf4",
+                  borderColor: "#99f6e4",
+                  color: "#00695c",
+                  transform: "translateY(-1px)",
+                },
+              }}
+            >
+              <MessageCircle size={19} strokeWidth={2.1} />
+            </IconButton>
+          </Tooltip>
 
           {/* Nút Thông báo */}
           <Tooltip title="Thông báo hệ thống">
