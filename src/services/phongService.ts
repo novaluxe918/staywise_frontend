@@ -15,7 +15,6 @@ export const savePhong = async (data: PhongRequest) => {
     formData.append("dienTich", String(data.dienTich));
     formData.append("loaiPhong", data.loaiPhong);
 
-    // Danh sách giường
     data.danhSachGiuong?.forEach((item, index) => {
         formData.append(
             `danhSachGiuong[${index}].maLoaiGiuong`,
@@ -95,3 +94,31 @@ export const timKiemPhongTheoNgay = async (
 
     return response.data;
 };
+
+
+export const locPhongTheoHomeStay = async (
+    maHomeStay: number,
+    trang = 0,
+    kichThuoc = 50
+) => {
+    const res = await api.get(`/phong/search/${maHomeStay}`, {
+        params: { trang, kichThuoc },
+    });
+    return res.data;
+};
+
+export const timPhongCoGia = async (
+    maHomeStay: number,
+    checkIn: string,
+    checkOut: string,
+    nguoiLon = 2,
+    treEm = 0,
+    trang = 0,
+    kichThuoc = 10
+) => {
+    const res = await api.get(`/phong/search-gia/${maHomeStay}`, {
+        params: { checkIn, checkOut, nguoiLon, treEm, trang, kichThuoc },
+    });
+    return res.data;
+};
+

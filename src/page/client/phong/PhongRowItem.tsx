@@ -39,10 +39,17 @@ interface GiaPhongDisplayProps {
 }
 
 function GiaPhongDisplay({ phong, soDem }: GiaPhongDisplayProps) {
-    if (phong.tongTien == null || phong.giaTrungBinhMoiDem == null) {
+    if (soDem <= 0 || phong.tongTien == null || phong.giaTrungBinhMoiDem == null) {
         return (
-            <Typography sx={{ fontSize: 12, color: "#DC2626", textAlign: { md: "center" } }}>
-                Chưa có giá cho toàn bộ thời gian lưu trú
+            <Typography
+                sx={{
+                    fontSize: 12.5,
+                    color: "#64748B",
+                    textAlign: { md: "center" },
+                    fontStyle: "italic",
+                }}
+            >
+                Chọn ngày để xem giá
             </Typography>
         );
     }
@@ -96,7 +103,6 @@ function GiaPhongDisplay({ phong, soDem }: GiaPhongDisplayProps) {
         </Box>
     );
 }
-
 export interface PhongRowItemProps {
     phong: Phong;
     soDem: number;
@@ -233,6 +239,7 @@ export default function PhongRowItem({
             </Box>
 
             {/* CỘT 3: GIÁ PHÒNG VÀ NÚT CHỌN */}
+            {/* 2. Sửa lại phần CỘT 3 bên trong PhongRowItem */}
             <Box
                 sx={{
                     p: 2.5,
@@ -245,29 +252,50 @@ export default function PhongRowItem({
             >
                 <GiaPhongDisplay phong={phong} soDem={soDem} />
 
-                <Button
-                    variant={daChon ? "contained" : "outlined"}
-                    disabled={khongTheChon}
-                    startIcon={daChon ? <Check size={16} /> : <Plus size={16} />}
-                    onClick={() => onToggleChon(phong.id)}
-                    sx={{
-                        borderRadius: 2,
-                        px: 2.5,
-                        py: 1,
-                        fontWeight: 700,
-                        textTransform: "none",
-                        ...(daChon
-                            ? { bgcolor: "#16A34A", "&:hover": { bgcolor: "#15803D" } }
-                            : {
-                                  borderColor: "#00695c",
-                                  color: "#00695c",
-                                  "&:hover": { borderColor: "#004d40", bgcolor: "#E6F4F1" },
-                              }),
-                    }}
-                >
-                    {daChon ? "Đã chọn" : "Chọn phòng"}
-                </Button>
+                {soDem <= 0 ? (
+                    <Button
+                        variant="outlined"
+                        startIcon={<Eye size={16} />}
+                        onClick={() => onXemChiTiet(phong)}
+                        sx={{
+                            borderRadius: 2,
+                            px: 2.5,
+                            py: 1,
+                            fontWeight: 700,
+                            textTransform: "none",
+                            borderColor: "#00695c",
+                            color: "#00695c",
+                            "&:hover": { borderColor: "#004d40", bgcolor: "#E6F4F1" },
+                        }}
+                    >
+                        Xem chi tiết
+                    </Button>
+                ) : (
+                    <Button
+                        variant={daChon ? "contained" : "outlined"}
+                        disabled={khongTheChon}
+                        startIcon={daChon ? <Check size={16} /> : <Plus size={16} />}
+                        onClick={() => onToggleChon(phong.id)}
+                        sx={{
+                            borderRadius: 2,
+                            px: 2.5,
+                            py: 1,
+                            fontWeight: 700,
+                            textTransform: "none",
+                            ...(daChon
+                                ? { bgcolor: "#16A34A", "&:hover": { bgcolor: "#15803D" } }
+                                : {
+                                    borderColor: "#00695c",
+                                    color: "#00695c",
+                                    "&:hover": { borderColor: "#004d40", bgcolor: "#E6F4F1" },
+                                }),
+                        }}
+                    >
+                        {daChon ? "Đã chọn" : "Chọn phòng"}
+                    </Button>
+                )}
             </Box>
+
         </Box>
     );
 }

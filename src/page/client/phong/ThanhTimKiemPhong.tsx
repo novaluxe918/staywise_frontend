@@ -3,7 +3,13 @@ import { Paper, Stack, TextField, Button, InputAdornment } from "@mui/material";
 import { Calendar, Users, Search } from "lucide-react";
 import type { ThongTinTimKiemPhong } from "../../../types/phong";
 
+const layNgayHomNay = () => new Date().toISOString().split("T")[0];
 
+const congThemMotNgay = (ngay: string) => {
+    const d = new Date(`${ngay}T00:00:00`);
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().split("T")[0];
+};
 
 interface ThanhTimKiemPhongProps {
     giaTriBanDau: ThongTinTimKiemPhong;
@@ -16,8 +22,12 @@ export default function ThanhTimKiemPhong({
     onTimKiem,
     loading = false,
 }: ThanhTimKiemPhongProps) {
-    const [checkIn, setCheckIn] = useState(giaTriBanDau.checkIn);
-    const [checkOut, setCheckOut] = useState(giaTriBanDau.checkOut);
+    const homNay = layNgayHomNay();
+
+    const [checkIn, setCheckIn] = useState(giaTriBanDau.checkIn || homNay);
+    const [checkOut, setCheckOut] = useState(
+        giaTriBanDau.checkOut || congThemMotNgay(homNay)
+    );
     const [nguoiLon, setNguoiLon] = useState(giaTriBanDau.nguoiLon);
     const [treEm, setTreEm] = useState(giaTriBanDau.treEm);
 
@@ -32,6 +42,13 @@ export default function ThanhTimKiemPhong({
         giaTriBanDau.nguoiLon,
         giaTriBanDau.treEm,
     ]);
+
+    const handleChangeCheckIn = (ngayNhanMoi: string) => {
+        setCheckIn(ngayNhanMoi);
+        if (ngayNhanMoi && checkOut <= ngayNhanMoi) {
+            setCheckOut(congThemMotNgay(ngayNhanMoi));
+        }
+    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -63,8 +80,9 @@ export default function ThanhTimKiemPhong({
                     size="small"
                     fullWidth
                     value={checkIn}
-                    onChange={(e) => setCheckIn(e.target.value)}
+                    onChange={(e) => handleChangeCheckIn(e.target.value)}
                     slotProps={{
+                        htmlInput: { min: homNay },
                         inputLabel: { shrink: true },
                         input: {
                             startAdornment: (
@@ -84,6 +102,11 @@ export default function ThanhTimKiemPhong({
                     value={checkOut}
                     onChange={(e) => setCheckOut(e.target.value)}
                     slotProps={{
+                        htmlInput: {
+                            min: checkIn
+                                ? congThemMotNgay(checkIn)
+                                : congThemMotNgay(homNay),
+                        },
                         inputLabel: { shrink: true },
                         input: {
                             startAdornment: (
@@ -139,6 +162,7 @@ export default function ThanhTimKiemPhong({
                         "&:hover": { bgcolor: "#004d40" },
                     }}
                 >
+                    Tìm kiếm
                 </Button>
             </Stack>
         </Paper>
