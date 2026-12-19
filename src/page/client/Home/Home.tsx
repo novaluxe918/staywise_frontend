@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   Box,
   Button,
-  Chip,
   Container,
   Paper,
   Stack,
@@ -10,11 +9,6 @@ import {
 } from "@mui/material";
 import {
   Sparkles,
-  Trees,
-  Waves,
-  Laptop,
-  Flame,
-  PawPrint,
   ArrowRight,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -24,23 +18,14 @@ import DiscoverSection from "../../../components/client/DiscoverSection";
 import FeaturesSection from "../../../components/client/FeaturesSection";
 import BecomeHostBanner from "../../../components/client/BecomeHostBanner";
 import Footer from "../../../components/client/Footer";
+import UuDaiSection from "../uudai/UuDaiSection";
 
-// Danh sách các "Vibe" nghỉ dưỡng
-const VIBES = [
-  { id: "all", label: "Tất cả điểm đến", icon: <Sparkles size={16} /> },
-  { id: "mountain", label: "Trốn phố lên rừng", icon: <Trees size={16} /> },
-  { id: "beach", label: "Chạm sóng biển xanh", icon: <Waves size={16} /> },
-  { id: "workation", label: "Workation chill", icon: <Laptop size={16} /> },
-  { id: "group", label: "Tụ tập & BBQ", icon: <Flame size={16} /> },
-  { id: "pet", label: "Thân thiện thú cưng", icon: <PawPrint size={16} /> },
-];
 
 function Home() {
   const navigate = useNavigate();
 
   const [visible, setVisible] = useState(false);
-  // State lưu vibe đang chọn
-  const [selectedVibe, setSelectedVibe] = useState<string>("all");
+
  
   const [bgColor, setBgColor] = useState<string>("#FFFFFF");
 
@@ -93,7 +78,9 @@ function Home() {
       }}
     >
       <HeroSection />
+      
 
+       <UuDaiSection />
   
       {/* 3. Khám phá homestay (kèm vệt sáng mờ trang trí phía sau) */}
       <Box sx={{ position: "relative" }}>

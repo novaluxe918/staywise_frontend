@@ -25,6 +25,8 @@ interface Props {
     maHomeStay: number;
     timKiem: ThongTinTimKiemPhong;
     danhSachPhong: Phong[];
+    onXacNhan: () => void;
+    dangGui: boolean;
 }
 
 const dinhDangTien = (gia: number) => `${gia.toLocaleString("vi-VN")}đ`;
@@ -35,7 +37,7 @@ const tinhSoDem = (checkIn: string, checkOut: string) =>
         Math.round(
             (new Date(`${checkOut}T00:00:00`).getTime() -
                 new Date(`${checkIn}T00:00:00`).getTime()) /
-                86400000
+            86400000
         )
     );
 
@@ -51,7 +53,7 @@ const layThongTinSucChua = (phong: Phong) => {
     return `${nguoiLon} người lớn${treEm > 0 ? `, ${treEm} trẻ em` : ""}`;
 };
 
-function TomTatDatPhong({ maHomeStay, timKiem, danhSachPhong }: Props) {
+function TomTatDatPhong({ maHomeStay, timKiem, danhSachPhong, onXacNhan, dangGui }: Props) {
     const [homeStay, setHomeStay] = useState<HomeStay | null>(null);
 
     useEffect(() => {
@@ -288,6 +290,8 @@ function TomTatDatPhong({ maHomeStay, timKiem, danhSachPhong }: Props) {
                         fullWidth
                         variant="contained"
                         disableElevation
+                        disabled={dangGui}
+                        onClick={onXacNhan}
                         sx={{
                             mt: 2.5,
                             py: 1.5,
@@ -303,7 +307,7 @@ function TomTatDatPhong({ maHomeStay, timKiem, danhSachPhong }: Props) {
                             },
                         }}
                     >
-                        Xác nhận đặt phòng
+                        {dangGui ? "Đang xử lý..." : "Xác nhận đặt phòng"}
                     </Button>
 
                     <Typography sx={{ fontSize: 11.5, textAlign: "center", mt: 1.25, color: "#64748b" }}>

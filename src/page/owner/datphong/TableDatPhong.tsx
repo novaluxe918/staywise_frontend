@@ -1,342 +1,284 @@
-import React, { useState } from 'react';
 import {
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
   Paper,
+  Stack,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  TablePagination,
-  Chip,
-  Stack,
   Typography,
-  IconButton,
-  Tooltip,
-  Button,
-  Box,
-} from '@mui/material';
-import {
-  Visibility,
-  CheckCircleOutlined,
-  HighlightOff,
-  Login,
-  Logout,
-  Notes,
-  PeopleOutlineOutlined,
-  StarOutlineOutlined,
-} from '@mui/icons-material';
+} from "@mui/material";
+import { CalendarDays, CheckCircle2, Inbox } from "lucide-react";
+import type { DatPhongResponse, TrangThaiDatPhong } from "../../../types/datPhong";
 
-export interface TableDatPhongProps {
-  onViewDetail?: (id: number) => void;
-  onConfirm?: (id: number) => void;
-  onCancel?: (id: number) => void;
-  onCheckIn?: (id: number) => void;
-  onCheckOut?: (id: number) => void;
+interface Props {
+  danhSach: DatPhongResponse[];
+  dangTai: boolean;
+  dangXuLyId: number | null;
+  onXacNhan: (maDatPhong: number) => void;
 }
 
-const TableDatPhong: React.FC<TableDatPhongProps> = ({
-  onViewDetail,
-  onConfirm,
-  onCancel,
-  onCheckIn,
-  onCheckOut,
-}) => {
-  const [page, setPage] = useState<number>(0);
-  const [rowsPerPage, setRowsPerPage] = useState<number>(10);
+const cauHinhTrangThai: Record<
+  TrangThaiDatPhong,
+  { label: string; bgcolor: string; color: string; border: string }
+> = {
+  CHO_XAC_NHAN: {
+    label: "Chờ xác nhận",
+    bgcolor: "#fef3c7",
+    color: "#b45309",
+    border: "#fde68a",
+  },
+  DA_XAC_NHAN: {
+    label: "Đã xác nhận",
+    bgcolor: "#dcfce7",
+    color: "#15803d",
+    border: "#bbf7d0",
+  },
+  DA_HUY: {
+    label: "Đã hủy",
+    bgcolor: "#fee2e2",
+    color: "#b91c1c",
+    border: "#fecaca",
+  },
+  HOAN_TAT: {
+    label: "Hoàn tất",
+    bgcolor: "#e0f2fe",
+    color: "#0369a1",
+    border: "#bae6fd",
+  },
+  TU_CHOI: {
+    label: "Từ chối",
+    bgcolor: "#f1f5f9",
+    color: "#475569",
+    border: "#e2e8f0",
+  },
+};
 
-  const handleChangePage = (_event: unknown, newPage: number): void => {
-    setPage(newPage);
-  };
+const dinhDangTien = (gia: number) => `${gia.toLocaleString("vi-VN")}đ`;
 
-  const handleChangeRowsPerPage = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ): void => {
-    setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0);
-  };
+const dinhDangNgay = (iso: string) =>
+  new Date(iso).toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+
+function TableDatPhong({ danhSach, dangTai, dangXuLyId, onXacNhan }: Props) {
+  if (dangTai) {
+    return (
+      <Paper
+        elevation={0}
+        sx={{
+          py: 10,
+          borderRadius: 4,
+          border: "1px solid #e2e8f0",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 1.5,
+        }}
+      >
+        <CircularProgress size={32} sx={{ color: "#059669" }} />
+        <Typography sx={{ fontSize: 13.5, color: "#64748b" }}>
+          Đang tải danh sách đặt phòng...
+        </Typography>
+      </Paper>
+    );
+  }
+
+  if (!danhSach.length) {
+    return (
+      <Paper
+        elevation={0}
+        sx={{
+          py: 8,
+          px: 3,
+          textAlign: "center",
+          borderRadius: 4,
+          border: "1px dashed #cbd5e1",
+          bgcolor: "#f8fafc",
+        }}
+      >
+        <Box
+          sx={{
+            width: 52,
+            height: 52,
+            mx: "auto",
+            mb: 1.5,
+            borderRadius: "16px",
+            bgcolor: "#ecfdf5",
+            color: "#059669",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Inbox size={26} />
+        </Box>
+        <Typography sx={{ fontWeight: 700, color: "#0f172a", fontSize: 15 }}>
+          Chưa có đơn đặt phòng nào
+        </Typography>
+        <Typography sx={{ fontSize: 13, color: "#64748b", mt: 0.5 }}>
+          Các đơn đặt phòng mới cho cơ sở này sẽ hiển thị tại đây.
+        </Typography>
+      </Paper>
+    );
+  }
 
   return (
-    <Paper
+    <TableContainer
+      component={Paper}
       elevation={0}
       sx={{
-        borderRadius: 3,
-        border: '1px solid',
-        borderColor: 'divider',
-        overflow: 'hidden',
+        borderRadius: 4,
+        border: "1px solid #e2e8f0",
+        boxShadow: "0 4px 20px -4px rgba(15, 23, 42, 0.04)",
+        overflow: "hidden",
       }}
     >
-      <TableContainer>
-        <Table sx={{ minWidth: 1100 }}>
-          <TableHead sx={{ bgcolor: '#f8fafc' }}>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Mã / Ngày đặt</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Khách hàng & Đối tượng</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Phòng</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Nhận / Trả phòng</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Tổng tiền & Thanh toán</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Ghi chú</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Trạng thái & Đánh giá</TableCell>
-              <TableCell align="right" sx={{ fontWeight: 600 }}>
-                Thao tác
-              </TableCell>
-            </TableRow>
-          </TableHead>
+      <Table sx={{ minWidth: 850 }}>
+        <TableHead sx={{ bgcolor: "#f8fafc" }}>
+          <TableRow>
+            <TableCell sx={{ fontWeight: 700, color: "#475569", fontSize: 12.5 }}>
+              MÃ ĐƠN
+            </TableCell>
+            <TableCell sx={{ fontWeight: 700, color: "#475569", fontSize: 12.5 }}>
+              PHÒNG / KHÁCH
+            </TableCell>
+            <TableCell sx={{ fontWeight: 700, color: "#475569", fontSize: 12.5 }}>
+              THỜI GIAN LƯU TRÚ
+            </TableCell>
+            <TableCell sx={{ fontWeight: 700, color: "#475569", fontSize: 12.5 }}>
+              TỔNG TIỀN
+            </TableCell>
+            <TableCell sx={{ fontWeight: 700, color: "#475569", fontSize: 12.5 }}>
+              GHI CHÚ
+            </TableCell>
+            <TableCell sx={{ fontWeight: 700, color: "#475569", fontSize: 12.5 }}>
+              TRẠNG THÁI
+            </TableCell>
+            <TableCell
+              align="right"
+              sx={{ fontWeight: 700, color: "#475569", fontSize: 12.5 }}
+            >
+              THAO TÁC
+            </TableCell>
+          </TableRow>
+        </TableHead>
 
-          <TableBody>
-            {/* Dòng mẫu 1: Chờ xác nhận */}
-            <TableRow hover>
-              <TableCell>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700 }} color="primary">
-                  #maDatPhong
-                </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                  Đặt: ngayDat
-                </Typography>
-                <Typography variant="caption" color="text.disabled" sx={{ display: 'block' }}>
-                  CN: ngayCapNhat
-                </Typography>
-              </TableCell>
+        <TableBody>
+          {danhSach.map((item) => {
+            const tt = cauHinhTrangThai[item.trangThaiDatPhong];
+            const dangXuLy = dangXuLyId === item.maDatPhong;
 
-              <TableCell>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  nguoiDung
-                </Typography>
-                <Stack direction="row" spacing={0.75} sx={{ mt: 0.5 }}>
-                  <Chip
-                    size="small"
-                    icon={<PeopleOutlineOutlined fontSize="small" />}
-                    label="soNguoiDats"
-                    variant="outlined"
-                  />
-                  <Chip
-                    size="small"
-                    label="theLoaiNguoi"
-                    color="info"
-                    variant="outlined"
-                  />
-                </Stack>
-              </TableCell>
-
-              <TableCell>
-                <Chip size="small" label="phong" sx={{ fontWeight: 600 }} />
-              </TableCell>
-
-              <TableCell>
-                <Typography variant="caption" sx={{ display: 'block' }}>
-                  <strong>Nhận:</strong> ngayNhanPhong
-                </Typography>
-                <Typography variant="caption" sx={{ display: 'block', mt: 0.25 }}>
-                  <strong>Trả:</strong> ngayTraPhong
-                </Typography>
-              </TableCell>
-
-              <TableCell>
-                <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                  tongTien
-                </Typography>
-                <Chip
-                  size="small"
-                  label="thanhToans"
-                  color="success"
-                  variant="outlined"
-                  sx={{ mt: 0.5 }}
-                />
-              </TableCell>
-
-              <TableCell sx={{ maxWidth: 180 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <Notes fontSize="small" color="action" />
-                  <Typography variant="caption" color="text.secondary" noWrap>
-                    ghiChu
+            return (
+              <TableRow
+                key={item.maDatPhong}
+                hover
+                sx={{
+                  "&:last-child td, &:last-child th": { border: 0 },
+                  "&:hover": { bgcolor: "#f0fdf4" },
+                  transition: "background-color 0.15s",
+                }}
+              >
+                <TableCell>
+                  <Typography sx={{ fontWeight: 700, color: "#0f172a", fontSize: 13.5 }}>
+                    #{item.maDatPhong}
                   </Typography>
-                </Box>
-              </TableCell>
-
-              <TableCell>
-                <Chip size="small" label="trangThaiDatPhong" color="warning" />
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 0.5,
-                    mt: 0.5,
-                  }}
-                >
-                  <StarOutlineOutlined fontSize="small" color="action" />
-                  <Typography variant="caption" color="text.secondary">
-                    danhGias
+                  <Typography sx={{ fontSize: 11.5, color: "#94a3b8" }}>
+                    {dinhDangNgay(item.ngayDat)}
                   </Typography>
-                </Box>
-              </TableCell>
+                </TableCell>
 
-              <TableCell align="right">
-                <Stack
-                  direction="row"
-                  spacing={0.5}
-                  sx={{ justifyContent: 'flex-end' }}
-                >
-                  <Tooltip title="Xem chi tiết">
-                    <IconButton size="small" onClick={() => onViewDetail?.(1)}>
-                      <Visibility fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Xác nhận đơn">
-                    <IconButton
-                      size="small"
-                      color="success"
-                      onClick={() => onConfirm?.(1)}
-                    >
-                      <CheckCircleOutlined fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Hủy đơn">
-                    <IconButton
-                      size="small"
-                      color="error"
-                      onClick={() => onCancel?.(1)}
-                    >
-                      <HighlightOff fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                </Stack>
-              </TableCell>
-            </TableRow>
-
-            {/* Dòng mẫu 2: Check-in / Check-out */}
-            <TableRow hover>
-              <TableCell>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700 }} color="primary">
-                  #maDatPhong
-                </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                  Đặt: ngayDat
-                </Typography>
-                <Typography variant="caption" color="text.disabled" sx={{ display: "block" }}>
-                  CN: ngayCapNhat
-                </Typography>
-              </TableCell>
-
-              <TableCell>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  nguoiDung
-                </Typography>
-                <Stack direction="row" spacing={0.75} sx={{ mt: 0.5 }}>
-                  <Chip
-                    size="small"
-                    icon={<PeopleOutlineOutlined fontSize="small" />}
-                    label="soNguoiDats"
-                    variant="outlined"
-                  />
-                  <Chip
-                    size="small"
-                    label="theLoaiNguoi"
-                    color="info"
-                    variant="outlined"
-                  />
-                </Stack>
-              </TableCell>
-
-              <TableCell>
-                <Chip size="small" label="phong" sx={{ fontWeight: 600 }} />
-              </TableCell>
-
-              <TableCell>
-                <Typography variant="caption" sx={{ display: "block" }}>
-                  <strong>Nhận:</strong> ngayNhanPhong
-                </Typography>
-                <Typography variant="caption" sx={{ display: "block", mt: 0.25 }}>
-                  <strong>Trả:</strong> ngayTraPhong
-                </Typography>
-              </TableCell>
-
-              <TableCell>
-                <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                  tongTien
-                </Typography>
-                <Chip
-                  size="small"
-                  label="thanhToans"
-                  variant="outlined"
-                  sx={{ mt: 0.5 }}
-                />
-              </TableCell>
-
-              <TableCell sx={{ maxWidth: 180 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <Notes fontSize="small" color="action" />
-                  <Typography variant="caption" color="text.secondary" noWrap>
-                    ghiChu
+                <TableCell>
+                  <Typography sx={{ fontWeight: 600, color: "#1e293b", fontSize: 13.5 }}>
+                    Phòng #{item.maPhong}
                   </Typography>
-                </Box>
-              </TableCell>
-
-              <TableCell>
-                <Chip size="small" label="trangThaiDatPhong" color="success" />
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 0.5,
-                    mt: 0.5,
-                  }}
-                >
-                  <StarOutlineOutlined fontSize="small" color="action" />
-                  <Typography variant="caption" color="text.secondary">
-                    danhGias
+                  <Typography sx={{ fontSize: 12, color: "#64748b" }}>
+                    Khách hàng #{item.maNguoiDung}
                   </Typography>
-                </Box>
-              </TableCell>
+                </TableCell>
 
-              <TableCell align="right">
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  sx={{ justifyContent: 'flex-end' }}
-                >
-                  <Tooltip title="Xem chi tiết">
-                    <IconButton size="small" onClick={() => onViewDetail?.(2)}>
-                      <Visibility fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    startIcon={<Login />}
-                    onClick={() => onCheckIn?.(2)}
-                    sx={{ textTransform: 'none' }}
+                <TableCell>
+                  <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", color: "#334155" }}>
+                    <CalendarDays size={15} color="#059669" />
+                    <Typography sx={{ fontSize: 13, fontWeight: 500 }}>
+                      {dinhDangNgay(item.ngayNhanPhong)} → {dinhDangNgay(item.ngayTraPhong)}
+                    </Typography>
+                  </Stack>
+                </TableCell>
+
+                <TableCell>
+                  <Typography sx={{ fontWeight: 800, color: "#047857", fontSize: 14 }}>
+                    {dinhDangTien(item.tongTien)}
+                  </Typography>
+                </TableCell>
+
+                <TableCell sx={{ maxWidth: 200 }}>
+                  <Typography
+                    noWrap
+                    title={item.ghiChu || ""}
+                    sx={{ fontSize: 13, color: item.ghiChu ? "#475569" : "#94a3b8" }}
                   >
-                    Check-in
-                  </Button>
-                  <Button
-                    size="small"
-                    variant="contained"
-                    color="success"
-                    disableElevation
-                    startIcon={<Logout />}
-                    onClick={() => onCheckOut?.(2)}
-                    sx={{ textTransform: 'none' }}
-                  >
-                    Check-out
-                  </Button>
-                </Stack>
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </TableContainer>
+                    {item.ghiChu || "Không có ghi chú"}
+                  </Typography>
+                </TableCell>
 
-      <TablePagination
-        component="div"
-        count={0}
-        page={page}
-        rowsPerPage={rowsPerPage}
-        onPageChange={handleChangePage}
-        onRowsPerPageChange={handleChangeRowsPerPage}
-        labelRowsPerPage="Số dòng mỗi trang:"
-      />
-    </Paper>
+                <TableCell>
+                  <Chip
+                    label={tt.label}
+                    size="small"
+                    sx={{
+                      bgcolor: tt.bgcolor,
+                      color: tt.color,
+                      border: `1px solid ${tt.border}`,
+                      fontWeight: 700,
+                      fontSize: 12,
+                      height: 26,
+                    }}
+                  />
+                </TableCell>
+
+                <TableCell align="right">
+                  {item.trangThaiDatPhong === "CHO_XAC_NHAN" ? (
+                    <Button
+                      size="small"
+                      variant="contained"
+                      disableElevation
+                      disabled={dangXuLy}
+                      startIcon={<CheckCircle2 size={15} />}
+                      onClick={() => onXacNhan(item.maDatPhong)}
+                      sx={{
+                        bgcolor: "#059669",
+                        textTransform: "none",
+                        fontWeight: 700,
+                        fontSize: 12.5,
+                        borderRadius: "10px",
+                        px: 1.75,
+                        py: 0.7,
+                        "&:hover": { bgcolor: "#047857" },
+                      }}
+                    >
+                      {dangXuLy ? "Đang duyệt..." : "Xác nhận"}
+                    </Button>
+                  ) : (
+                    <Typography sx={{ fontSize: 12, color: "#94a3b8", fontWeight: 500 }}>
+                      Đã xử lý
+                    </Typography>
+                  )}
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
-};
+}
 
 export default TableDatPhong;
