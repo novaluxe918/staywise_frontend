@@ -29,3 +29,17 @@ export const xacNhanDatPhong = async (
   );
   return response.data;
 };
+
+
+export const layLichSuDatPhong = async (
+  maNguoiDung: number,
+  trangThai?: TrangThaiDatPhong
+): Promise<DatPhongResponse[]> => {
+  const response = await api.get<DatPhongResponse[]>(
+    `/dat-phong/nguoi-dung/${maNguoiDung}`,
+    {
+      params: trangThai ? { trangThai } : undefined,
+    }
+  );
+  return response.data;
+};

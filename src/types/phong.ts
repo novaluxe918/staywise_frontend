@@ -95,6 +95,7 @@ export interface Phong {
 giaTrungBinhMoiDem?: number | null;
     tongTienGoc?: number | null;
     giaGocTrungBinhMoiDem?: number | null;
+    conPhong?: boolean;
 }
 
 export interface PhongRequest {

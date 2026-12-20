@@ -122,8 +122,9 @@ export default function PhongRowItem({
 }: PhongRowItemProps) {
     const soNguoiLon = laySoNguoi(phong, "NGUOI_LON");
     const soTreEm = laySoNguoi(phong, "TRE_EM");
-    const khongTheChon = phong.tongTien == null || phong.giaTrungBinhMoiDem == null || soDem <= 0;
-
+    const hetPhong = phong.conPhong === false;
+    const khongTheChon =
+        hetPhong || phong.tongTien == null || phong.giaTrungBinhMoiDem == null || soDem <= 0;
     return (
         <Box
             sx={{
@@ -136,7 +137,7 @@ export default function PhongRowItem({
         >
             {/* CỘT 1: CHI TIẾT PHÒNG */}
             <Box sx={{ p: 2.5, borderRight: { md: "1px solid #E2E8F0" } }}>
-                <Stack direction="row" spacing={1} sx={{ mb: 1, alignItems: "center", flexWrap: "wrap" }}>
+           <Stack direction="row" spacing={1} sx={{ mb: 1, alignItems: "center", flexWrap: "wrap" }}>
                     <Chip
                         label={layNhanLoaiPhong(phong.loaiPhong)}
                         size="small"
@@ -149,6 +150,18 @@ export default function PhongRowItem({
                         variant="outlined"
                         sx={{ fontSize: 11.5 }}
                     />
+                    {soDem > 0 && (
+                        <Chip
+                            label={hetPhong ? "Hết phòng" : "Còn phòng"}
+                            size="small"
+                            sx={{
+                                bgcolor: hetPhong ? "#FEE2E2" : "#DCFCE7",
+                                color: hetPhong ? "#B91C1C" : "#15803D",
+                                fontWeight: 700,
+                                fontSize: 11.5,
+                            }}
+                        />
+                    )}
                 </Stack>
 
                 <Typography sx={{ fontSize: 17.5, fontWeight: 700, color: "#00695c", mb: 0.6 }}>
@@ -272,9 +285,9 @@ export default function PhongRowItem({
                     </Button>
                 ) : (
                     <Button
-                        variant={daChon ? "contained" : "outlined"}
+                        variant={hetPhong ? "outlined" : daChon ? "contained" : "outlined"}
                         disabled={khongTheChon}
-                        startIcon={daChon ? <Check size={16} /> : <Plus size={16} />}
+                        startIcon={hetPhong ? undefined : daChon ? <Check size={16} /> : <Plus size={16} />}
                         onClick={() => onToggleChon(phong.id)}
                         sx={{
                             borderRadius: 2,
@@ -282,20 +295,30 @@ export default function PhongRowItem({
                             py: 1,
                             fontWeight: 700,
                             textTransform: "none",
-                            ...(daChon
-                                ? { bgcolor: "#16A34A", "&:hover": { bgcolor: "#15803D" } }
-                                : {
-                                    borderColor: "#00695c",
-                                    color: "#00695c",
-                                    "&:hover": { borderColor: "#004d40", bgcolor: "#E6F4F1" },
-                                }),
+                            ...(hetPhong
+                                ? {
+                                    borderColor: "#FECACA",
+                                    bgcolor: "#FEF2F2",
+                                    color: "#B91C1C",
+                                    "&.Mui-disabled": {
+                                        borderColor: "#FECACA",
+                                        bgcolor: "#FEF2F2",
+                                        color: "#B91C1C",
+                                    },
+                                }
+                                : daChon
+                                    ? { bgcolor: "#16A34A", "&:hover": { bgcolor: "#15803D" } }
+                                    : {
+                                        borderColor: "#00695c",
+                                        color: "#00695c",
+                                        "&:hover": { borderColor: "#004d40", bgcolor: "#E6F4F1" },
+                                    }),
                         }}
                     >
-                        {daChon ? "Đã chọn" : "Chọn phòng"}
+                        {hetPhong ? "Hết phòng" : daChon ? "Đã chọn" : "Chọn phòng"}
                     </Button>
                 )}
             </Box>
-
         </Box>
     );
 }

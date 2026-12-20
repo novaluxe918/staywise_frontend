@@ -117,13 +117,20 @@ export default function ChiTietPhong() {
         });
     };
 
-    const toggleChonPhong = (id: number) => {
-        setPhongDaChonIds((prev) => {
-            const next = new Set(prev);
-            next.has(id) ? next.delete(id) : next.add(id);
-            return next;
-        });
-    };
+   const toggleChonPhong = (id: number) => {
+    const phong = danhSachPhong.find((p) => p.id === id);
+    if (phong?.conPhong === false) {
+        toast.warning("Phòng này đã được đặt trong khoảng ngày bạn chọn!");
+        return;
+    }
+
+    setPhongDaChonIds((prev) => {
+        const next = new Set(prev);
+        next.has(id) ? next.delete(id) : next.add(id);
+        return next;
+    });
+};
+
 
     return (
         <Box sx={{ bgcolor: "#F8FAFC", minHeight: "100vh", py: 4 }}>
