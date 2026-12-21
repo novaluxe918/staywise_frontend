@@ -26,13 +26,17 @@ interface LoiNgay {
 interface ThanhTimKiemPhongProps {
     giaTriBanDau: ThongTinTimKiemPhong;
     onTimKiem: (giaTriMoi: ThongTinTimKiemPhong) => void;
+    onChangeNgay?: (checkIn: string, checkOut: string) => void;
     loading?: boolean;
+    triggerValidate?: number;
 }
 
 export default function ThanhTimKiemPhong({
     giaTriBanDau,
     onTimKiem,
+    onChangeNgay,
     loading = false,
+    triggerValidate = 0,
 }: ThanhTimKiemPhongProps) {
     const homNay = layNgayHomNay();
 
@@ -73,6 +77,12 @@ export default function ThanhTimKiemPhong({
         return errors;
     };
 
+    useEffect(() => {
+        if (triggerValidate > 0) {
+            setLoi(validateNgay(checkIn, checkOut));
+        }
+    }, [triggerValidate]); // eslint-disable-line react-hooks/exhaustive-deps
+
     const handleChangeCheckIn = (ngayNhanMoi: string) => {
         setCheckIn(ngayNhanMoi);
 
@@ -87,13 +97,15 @@ export default function ThanhTimKiemPhong({
             checkIn: !ngayNhanMoi
                 ? undefined
                 : ngayNhanMoi < homNay
-                ? "Không được chọn ngày trong quá khứ"
-                : undefined,
+                    ? "Không được chọn ngày trong quá khứ"
+                    : undefined,
             checkOut:
                 ngayTraMoi && ngayNhanMoi && ngayTraMoi <= ngayNhanMoi
                     ? "Ngày trả phải sau ngày nhận ít nhất 1 đêm"
                     : undefined,
         }));
+
+        onChangeNgay?.(ngayNhanMoi, ngayTraMoi);
     };
 
     const handleChangeCheckOut = (ngayTraMoi: string) => {
@@ -105,6 +117,8 @@ export default function ThanhTimKiemPhong({
                     ? "Ngày trả phải sau ngày nhận ít nhất 1 đêm"
                     : undefined,
         }));
+
+        onChangeNgay?.(checkIn, ngayTraMoi);
     };
 
     const handleSubmit = (e: React.FormEvent) => {

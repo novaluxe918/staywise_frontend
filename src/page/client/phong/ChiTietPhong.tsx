@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Box, Container, Typography, Paper, Chip, CircularProgress, Stack } from "@mui/material";
 import { ShieldCheck } from "lucide-react";
@@ -31,12 +31,15 @@ export default function ChiTietPhong() {
     const [phongDaChonIds, setPhongDaChonIds] = useState<Set<number>>(new Set());
     const [phongDangXem, setPhongDangXem] = useState<Phong | null>(null);
 
+    const [triggerValidate, setTriggerValidate] = useState(0);
+    const searchBarRef = useRef<HTMLDivElement | null>(null);
+
     const taiDanhSachPhong = useCallback(async () => {
         if (!maHomeStay) return;
         try {
             setLoading(true);
 
-            if (timKiem.checkIn && timKiem.checkOut) {
+            if (timKiem.checkIn && timKiem.checkOut && timKiem.checkOut > timKiem.checkIn) {
                 const res = await timPhongCoGia(
                     maHomeStay,
                     timKiem.checkIn,
@@ -52,7 +55,6 @@ export default function ChiTietPhong() {
                 const danhSach: Phong[] = res.content ?? [];
                 setDanhSachPhong(danhSach.filter((p) => p.giaTrungBinhMoiDem != null));
             }
-
         } catch (error: any) {
             console.error("Lỗi lấy danh sách phòng:", error);
             const msg = error?.response?.data;
@@ -83,7 +85,9 @@ export default function ChiTietPhong() {
     const handleMoXacNhan = async () => {
         if (phongDaChonIds.size === 0) return toast.warning("Vui lòng chọn ít nhất 1 phòng!");
         if (!timKiem.checkIn || !timKiem.checkOut || timKiem.checkOut <= timKiem.checkIn) {
-            return toast.warning("Vui lòng chọn ngày nhận phòng và ngày trả phòng hợp lệ!");
+            setTriggerValidate((prev) => prev + 1);
+            searchBarRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
         }
 
         const bookingData = { maHomeStay, timKiem, danhSachPhong: danhSachPhongDaChon };
@@ -128,6 +132,12 @@ export default function ChiTietPhong() {
     };
 
     const toggleChonPhong = (id: number) => {
+        if (!timKiem.checkIn || !timKiem.checkOut || soDem <= 0) {
+            setTriggerValidate((prev) => prev + 1);
+            searchBarRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+        }
+
         const phong = danhSachPhong.find((p) => p.id === id);
         if (phong?.conPhong === false) {
             toast.warning("Phòng này đã được đặt trong khoảng ngày bạn chọn!");
@@ -153,7 +163,18 @@ export default function ChiTietPhong() {
                     />
                 </Stack>
 
-                <ThanhTimKiemPhong giaTriBanDau={timKiem} onTimKiem={handleThayDoiTimKiem} loading={loading} />
+                <Box ref={searchBarRef}>
+                    <ThanhTimKiemPhong
+                        giaTriBanDau={timKiem}
+                        onTimKiem={handleThayDoiTimKiem}
+                        onChangeNgay={(checkIn, checkOut) => {
+                            setTimKiem((prev) => ({ ...prev, checkIn, checkOut }));
+                            setPhongDaChonIds(new Set());
+                        }}
+                        loading={loading}
+                        triggerValidate={triggerValidate}
+                    />
+                </Box>
 
                 {loading ? (
                     <Box sx={{ display: "flex", justifyContent: "center", py: 10 }}>

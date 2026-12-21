@@ -70,7 +70,7 @@ function GiaPhongDisplay({ phong, soDem }: GiaPhongDisplayProps) {
         );
     }
 
-  const coGiamGia =
+    const coGiamGia =
         phong.giaGocTrungBinhMoiDem != null &&
         phong.giaTrungBinhMoiDem < phong.giaGocTrungBinhMoiDem;
 
@@ -116,6 +116,7 @@ function GiaPhongDisplay({ phong, soDem }: GiaPhongDisplayProps) {
         </Box>
     );
 }
+
 export interface PhongRowItemProps {
     phong: Phong;
     soDem: number;
@@ -135,16 +136,18 @@ export default function PhongRowItem({
 }: PhongRowItemProps) {
     const soNguoiLon = laySoNguoi(phong, "NGUOI_LON");
     const soTreEm = laySoNguoi(phong, "TRE_EM");
-    const hetPhong = phong.conPhong === false;
+    const hetPhong = soDem > 0 && phong.conPhong === false;
     const khongTheChon =
-        hetPhong || phong.tongTien == null || phong.giaTrungBinhMoiDem == null || soDem <= 0;
+        hetPhong || (soDem > 0 && (phong.tongTien == null || phong.giaTrungBinhMoiDem == null));
+
     return (
         <Box
             sx={{
                 borderTop: coBorderTop ? "1px solid #E2E8F0" : "none",
                 display: "grid",
                 gridTemplateColumns: { xs: "1fr", md: "2.4fr 1.6fr 1fr" },
-                bgcolor: daChon ? "#F0FDF4" : "transparent",
+                bgcolor: hetPhong ? "#F8FAFC" : daChon ? "#F0FDF4" : "transparent",
+                opacity: hetPhong ? 0.85 : 1,
                 transition: "0.2s",
             }}
         >
@@ -265,7 +268,6 @@ export default function PhongRowItem({
             </Box>
 
             {/* CỘT 3: GIÁ PHÒNG VÀ NÚT CHỌN */}
-            {/* 2. Sửa lại phần CỘT 3 bên trong PhongRowItem */}
             <Box
                 sx={{
                     p: 2.5,
@@ -278,59 +280,39 @@ export default function PhongRowItem({
             >
                 <GiaPhongDisplay phong={phong} soDem={soDem} />
 
-                {soDem <= 0 ? (
-                    <Button
-                        variant="outlined"
-                        startIcon={<Eye size={16} />}
-                        onClick={() => onXemChiTiet(phong)}
-                        sx={{
-                            borderRadius: 2,
-                            px: 2.5,
-                            py: 1,
-                            fontWeight: 700,
-                            textTransform: "none",
-                            borderColor: "#00695c",
-                            color: "#00695c",
-                            "&:hover": { borderColor: "#004d40", bgcolor: "#E6F4F1" },
-                        }}
-                    >
-                        Xem chi tiết
-                    </Button>
-                ) : (
-                    <Button
-                        variant={hetPhong ? "outlined" : daChon ? "contained" : "outlined"}
-                        disabled={khongTheChon}
-                        startIcon={hetPhong ? undefined : daChon ? <Check size={16} /> : <Plus size={16} />}
-                        onClick={() => onToggleChon(phong.id)}
-                        sx={{
-                            borderRadius: 2,
-                            px: 2.5,
-                            py: 1,
-                            fontWeight: 700,
-                            textTransform: "none",
-                            ...(hetPhong
-                                ? {
+                <Button
+                    variant={hetPhong ? "outlined" : daChon ? "contained" : "outlined"}
+                    disabled={khongTheChon}
+                    startIcon={hetPhong ? undefined : daChon ? <Check size={16} /> : <Plus size={16} />}
+                    onClick={() => onToggleChon(phong.id)}
+                    sx={{
+                        borderRadius: 2,
+                        px: 2.5,
+                        py: 1,
+                        fontWeight: 700,
+                        textTransform: "none",
+                        ...(hetPhong
+                            ? {
+                                borderColor: "#FECACA",
+                                bgcolor: "#FEF2F2",
+                                color: "#B91C1C",
+                                "&.Mui-disabled": {
                                     borderColor: "#FECACA",
                                     bgcolor: "#FEF2F2",
                                     color: "#B91C1C",
-                                    "&.Mui-disabled": {
-                                        borderColor: "#FECACA",
-                                        bgcolor: "#FEF2F2",
-                                        color: "#B91C1C",
-                                    },
-                                }
-                                : daChon
-                                    ? { bgcolor: "#16A34A", "&:hover": { bgcolor: "#15803D" } }
-                                    : {
-                                        borderColor: "#00695c",
-                                        color: "#00695c",
-                                        "&:hover": { borderColor: "#004d40", bgcolor: "#E6F4F1" },
-                                    }),
-                        }}
-                    >
-                        {hetPhong ? "Hết phòng" : daChon ? "Đã chọn" : "Chọn phòng"}
-                    </Button>
-                )}
+                                },
+                            }
+                            : daChon
+                                ? { bgcolor: "#16A34A", "&:hover": { bgcolor: "#15803D" } }
+                                : {
+                                    borderColor: "#00695c",
+                                    color: "#00695c",
+                                    "&:hover": { borderColor: "#004d40", bgcolor: "#E6F4F1" },
+                                }),
+                    }}
+                >
+                    {hetPhong ? "Hết phòng" : daChon ? "Đã chọn" : "Chọn phòng"}
+                </Button>
             </Box>
         </Box>
     );
