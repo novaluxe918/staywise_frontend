@@ -39,7 +39,7 @@ interface GiaPhongDisplayProps {
 }
 
 function GiaPhongDisplay({ phong, soDem }: GiaPhongDisplayProps) {
-    if (soDem <= 0 || phong.tongTien == null || phong.giaTrungBinhMoiDem == null) {
+    if (phong.giaTrungBinhMoiDem == null) {
         return (
             <Typography
                 sx={{
@@ -49,12 +49,28 @@ function GiaPhongDisplay({ phong, soDem }: GiaPhongDisplayProps) {
                     fontStyle: "italic",
                 }}
             >
-                Chọn ngày để xem giá
+                Chưa có giá
             </Typography>
         );
     }
 
-    const coGiamGia =
+    if (phong.tongTien == null || soDem <= 0) {
+        return (
+            <Box sx={{ width: "100%", textAlign: { md: "center" } }}>
+                <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+                    Giá chỉ từ / đêm
+                </Typography>
+                <Typography sx={{ fontSize: 17, fontWeight: 800, color: "#15803D", lineHeight: 1.2 }}>
+                    {dinhDangTien(phong.giaTrungBinhMoiDem)}
+                </Typography>
+                <Typography sx={{ fontSize: 11.5, color: "#64748B", mt: 0.4, fontStyle: "italic" }}>
+                    Chọn ngày để đặt
+                </Typography>
+            </Box>
+        );
+    }
+
+  const coGiamGia =
         phong.giaGocTrungBinhMoiDem != null &&
         phong.giaTrungBinhMoiDem < phong.giaGocTrungBinhMoiDem;
 
@@ -63,7 +79,6 @@ function GiaPhongDisplay({ phong, soDem }: GiaPhongDisplayProps) {
             <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
                 Giá trung bình / đêm
             </Typography>
-
             {coGiamGia && (
                 <Typography
                     sx={{
@@ -78,11 +93,9 @@ function GiaPhongDisplay({ phong, soDem }: GiaPhongDisplayProps) {
                     {dinhDangTien(phong.giaGocTrungBinhMoiDem!)}
                 </Typography>
             )}
-
             <Typography sx={{ fontSize: 17, fontWeight: 800, color: "#15803D", lineHeight: 1.2 }}>
                 {dinhDangTien(phong.giaTrungBinhMoiDem)}
             </Typography>
-
             <Typography sx={{ fontSize: 12, color: "#475569", mt: 0.5 }}>
                 Tổng {soDem} đêm:{" "}
                 {coGiamGia && phong.tongTienGoc != null && (
@@ -137,7 +150,7 @@ export default function PhongRowItem({
         >
             {/* CỘT 1: CHI TIẾT PHÒNG */}
             <Box sx={{ p: 2.5, borderRight: { md: "1px solid #E2E8F0" } }}>
-           <Stack direction="row" spacing={1} sx={{ mb: 1, alignItems: "center", flexWrap: "wrap" }}>
+                <Stack direction="row" spacing={1} sx={{ mb: 1, alignItems: "center", flexWrap: "wrap" }}>
                     <Chip
                         label={layNhanLoaiPhong(phong.loaiPhong)}
                         size="small"

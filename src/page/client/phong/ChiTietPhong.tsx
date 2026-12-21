@@ -5,17 +5,13 @@ import { ShieldCheck } from "lucide-react";
 import Swal from "sweetalert2";
 
 import { type Phong, type ThongTinTimKiemPhong } from "../../../types/phong";
-import { timPhongCoGia } from "../../../services/phongService";
+import { locPhongTheoHomeStay, timPhongCoGia } from "../../../services/phongService";
 import { toast } from "../../../utils/toast";
 import { useAuth } from "../../../context/AuthContext";
 import ThanhTimKiemPhong from "./ThanhTimKiemPhong";
 import ModalChiTietPhong from "./ModalChiTietPhong";
 import PhongRowItem from "./PhongRowItem";
 import TomTatDat from "./TomTatDat";
-
-
-const layNgayMacDinh = (congThemNgay = 0) =>
-    new Date(Date.now() + congThemNgay * 86400000).toISOString().split("T")[0];
 
 export default function ChiTietPhong() {
     const navigate = useNavigate();
@@ -24,8 +20,8 @@ export default function ChiTietPhong() {
     const maHomeStay = Number(searchParams.get("maHomeStay")) || undefined;
 
     const [timKiem, setTimKiem] = useState<ThongTinTimKiemPhong>(() => ({
-        checkIn: searchParams.get("checkIn") || layNgayMacDinh(0),
-        checkOut: searchParams.get("checkOut") || layNgayMacDinh(1),
+        checkIn: searchParams.get("checkIn") || "",
+        checkOut: searchParams.get("checkOut") || "",
         nguoiLon: Number(searchParams.get("nguoiLon")) || 1,
         treEm: Number(searchParams.get("treEm")) || 0,
     }));
@@ -35,30 +31,37 @@ export default function ChiTietPhong() {
     const [phongDaChonIds, setPhongDaChonIds] = useState<Set<number>>(new Set());
     const [phongDangXem, setPhongDangXem] = useState<Phong | null>(null);
 
-   const taiDanhSachPhong = useCallback(async () => {
-    if (!maHomeStay || !timKiem.checkIn || !timKiem.checkOut) return;
-    try {
-        setLoading(true);
-        const res = await timPhongCoGia(
-            maHomeStay,
-            timKiem.checkIn,
-            timKiem.checkOut,
-            timKiem.nguoiLon,
-            timKiem.treEm,
-            0,
-            50
-        );
-        setDanhSachPhong(res.content ?? []);
-    } catch (error: any) {
-        console.error("Lỗi lấy danh sách phòng:", error);
-        const msg = error?.response?.data;
-        toast.error(typeof msg === "string" ? msg : "Không thể lấy danh sách phòng!");
-        setDanhSachPhong([]);
-    } finally {
-        setLoading(false);
-    }
-}, [maHomeStay, timKiem.checkIn, timKiem.checkOut, timKiem.nguoiLon, timKiem.treEm]);
+    const taiDanhSachPhong = useCallback(async () => {
+        if (!maHomeStay) return;
+        try {
+            setLoading(true);
 
+            if (timKiem.checkIn && timKiem.checkOut) {
+                const res = await timPhongCoGia(
+                    maHomeStay,
+                    timKiem.checkIn,
+                    timKiem.checkOut,
+                    timKiem.nguoiLon,
+                    timKiem.treEm,
+                    0,
+                    50
+                );
+                setDanhSachPhong(res.content ?? []);
+            } else {
+                const res = await locPhongTheoHomeStay(maHomeStay, 0, 50);
+                const danhSach: Phong[] = res.content ?? [];
+                setDanhSachPhong(danhSach.filter((p) => p.giaTrungBinhMoiDem != null));
+            }
+
+        } catch (error: any) {
+            console.error("Lỗi lấy danh sách phòng:", error);
+            const msg = error?.response?.data;
+            toast.error(typeof msg === "string" ? msg : "Không thể lấy danh sách phòng!");
+            setDanhSachPhong([]);
+        } finally {
+            setLoading(false);
+        }
+    }, [maHomeStay, timKiem.checkIn, timKiem.checkOut, timKiem.nguoiLon, timKiem.treEm]);
 
     useEffect(() => {
         taiDanhSachPhong();
@@ -70,14 +73,17 @@ export default function ChiTietPhong() {
     );
 
     const soDem = useMemo(() => {
-        const ms = new Date(`${timKiem.checkOut}T00:00:00`).getTime() - new Date(`${timKiem.checkIn}T00:00:00`).getTime();
+        if (!timKiem.checkIn || !timKiem.checkOut) return 0;
+        const ms =
+            new Date(`${timKiem.checkOut}T00:00:00`).getTime() -
+            new Date(`${timKiem.checkIn}T00:00:00`).getTime();
         return Math.max(0, Math.round(ms / 86400000));
     }, [timKiem.checkIn, timKiem.checkOut]);
 
     const handleMoXacNhan = async () => {
         if (phongDaChonIds.size === 0) return toast.warning("Vui lòng chọn ít nhất 1 phòng!");
         if (!timKiem.checkIn || !timKiem.checkOut || timKiem.checkOut <= timKiem.checkIn) {
-            return toast.warning("Ngày trả phòng phải sau ngày nhận phòng!");
+            return toast.warning("Vui lòng chọn ngày nhận phòng và ngày trả phòng hợp lệ!");
         }
 
         const bookingData = { maHomeStay, timKiem, danhSachPhong: danhSachPhongDaChon };
@@ -101,7 +107,11 @@ export default function ChiTietPhong() {
     };
 
     const handleThayDoiTimKiem = (giaTriMoi: ThongTinTimKiemPhong) => {
-        if (!giaTriMoi.checkIn || !giaTriMoi.checkOut || giaTriMoi.checkOut <= giaTriMoi.checkIn) {
+        if (!giaTriMoi.checkIn || !giaTriMoi.checkOut) {
+            toast.warning("Vui lòng chọn đầy đủ ngày nhận phòng và ngày trả phòng!");
+            return;
+        }
+        if (giaTriMoi.checkOut <= giaTriMoi.checkIn) {
             toast.warning("Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 đêm!");
             return;
         }
@@ -117,20 +127,19 @@ export default function ChiTietPhong() {
         });
     };
 
-   const toggleChonPhong = (id: number) => {
-    const phong = danhSachPhong.find((p) => p.id === id);
-    if (phong?.conPhong === false) {
-        toast.warning("Phòng này đã được đặt trong khoảng ngày bạn chọn!");
-        return;
-    }
+    const toggleChonPhong = (id: number) => {
+        const phong = danhSachPhong.find((p) => p.id === id);
+        if (phong?.conPhong === false) {
+            toast.warning("Phòng này đã được đặt trong khoảng ngày bạn chọn!");
+            return;
+        }
 
-    setPhongDaChonIds((prev) => {
-        const next = new Set(prev);
-        next.has(id) ? next.delete(id) : next.add(id);
-        return next;
-    });
-};
-
+        setPhongDaChonIds((prev) => {
+            const next = new Set(prev);
+            next.has(id) ? next.delete(id) : next.add(id);
+            return next;
+        });
+    };
 
     return (
         <Box sx={{ bgcolor: "#F8FAFC", minHeight: "100vh", py: 4 }}>
@@ -163,7 +172,11 @@ export default function ChiTietPhong() {
                                 <Box sx={{ py: 7, px: 3, textAlign: "center" }}>
                                     <Typography sx={{ fontWeight: 600, color: "#334155", mb: 0.5 }}>Chưa có phòng nào khả dụng</Typography>
                                     <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
-                                        {!maHomeStay ? "Thiếu mã homestay trên đường dẫn (maHomeStay)." : "Homestay này hiện chưa đăng thông tin phòng."}
+                                        {!maHomeStay
+                                            ? "Thiếu mã homestay trên đường dẫn (maHomeStay)."
+                                            : timKiem.checkIn && timKiem.checkOut
+                                                ? "Không có phòng phù hợp với ngày và số lượng khách đã chọn."
+                                                : "Homestay này hiện chưa có phòng nào đã cập nhật giá."}
                                     </Typography>
                                 </Box>
                             ) : (

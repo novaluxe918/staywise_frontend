@@ -14,53 +14,59 @@ import {
   Typography,
 } from "@mui/material";
 import {
+  BedDouble,
+  Building2,
   CalendarDays,
   Clock,
   FileText,
   History,
-  Home,
+  Moon,
   ReceiptText,
 } from "lucide-react";
 import type { DatPhongResponse, TrangThaiDatPhong } from "../../../types/datPhong";
 import { useAuth } from "../../../context/AuthContext";
 import { layLichSuDatPhong } from "../../../services/datPhongService";
 
-
 type TabFilter = "TAT_CA" | TrangThaiDatPhong;
 
 const cauHinhTrangThai: Record<
   TrangThaiDatPhong,
-  { label: string; bgcolor: string; color: string; border: string }
+  { label: string; bgcolor: string; color: string; border: string; accent: string }
 > = {
   CHO_XAC_NHAN: {
     label: "Chờ xác nhận",
     bgcolor: "#fef3c7",
     color: "#b45309",
     border: "#fde68a",
+    accent: "#f59e0b",
   },
   DA_XAC_NHAN: {
     label: "Đã xác nhận",
     bgcolor: "#dcfce7",
     color: "#15803d",
     border: "#bbf7d0",
+    accent: "#10b981",
   },
   DA_HUY: {
     label: "Đã hủy",
     bgcolor: "#fee2e2",
     color: "#b91c1c",
     border: "#fecaca",
+    accent: "#ef4444",
   },
   HOAN_TAT: {
     label: "Hoàn tất",
     bgcolor: "#e0f2fe",
     color: "#0369a1",
     border: "#bae6fd",
+    accent: "#0ea5e9",
   },
   TU_CHOI: {
     label: "Từ chối",
     bgcolor: "#f1f5f9",
     color: "#475569",
     border: "#e2e8f0",
+    accent: "#94a3b8",
   },
 };
 
@@ -81,6 +87,14 @@ const dinhDangNgayGio = (iso: string) =>
     hour: "2-digit",
     minute: "2-digit",
   });
+
+const tinhSoDem = (nhan: string, tra: string) => {
+  const start = new Date(nhan);
+  const end = new Date(tra);
+  start.setHours(0, 0, 0, 0);
+  end.setHours(0, 0, 0, 0);
+  return Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000));
+};
 
 export default function LichSuDatPhong() {
   const navigate = useNavigate();
@@ -116,27 +130,56 @@ export default function LichSuDatPhong() {
 
   if (!nguoiDung) {
     return (
-      <Container maxWidth="md" sx={{ py: 10, textAlign: "center" }}>
-        <Typography sx={{ fontSize: 18, fontWeight: 700, mb: 1 }}>
-          Bạn chưa đăng nhập
-        </Typography>
-        <Typography color="text.secondary" sx={{ mb: 3 }}>
-          Vui lòng đăng nhập để xem lịch sử đặt phòng của bạn.
-        </Typography>
-        <Button
-          variant="contained"
-          onClick={() => navigate("/dang-nhap")}
+      <Container maxWidth="sm" sx={{ py: 12 }}>
+        <Paper
+          elevation={0}
           sx={{
-            bgcolor: "#059669",
-            textTransform: "none",
-            fontWeight: 700,
-            borderRadius: 2.5,
-            px: 3,
-            "&:hover": { bgcolor: "#047857" },
+            p: 5,
+            textAlign: "center",
+            borderRadius: 4,
+            border: "1px solid #e2e8f0",
+            bgcolor: "#ffffff",
           }}
         >
-          Đăng nhập ngay
-        </Button>
+          <Box
+            sx={{
+              width: 56,
+              height: 56,
+              mx: "auto",
+              mb: 2,
+              borderRadius: "18px",
+              bgcolor: "#ecfdf5",
+              color: "#059669",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <History size={28} />
+          </Box>
+          <Typography sx={{ fontSize: 19, fontWeight: 800, color: "#0f172a", mb: 0.75 }}>
+            Bạn chưa đăng nhập
+          </Typography>
+          <Typography color="text.secondary" sx={{ fontSize: 14, mb: 3 }}>
+            Vui lòng đăng nhập để xem lịch sử đặt phòng của bạn.
+          </Typography>
+          <Button
+            variant="contained"
+            disableElevation
+            onClick={() => navigate("/dang-nhap")}
+            sx={{
+              bgcolor: "#059669",
+              textTransform: "none",
+              fontWeight: 700,
+              borderRadius: 2.5,
+              px: 3.5,
+              py: 1.1,
+              "&:hover": { bgcolor: "#047857" },
+            }}
+          >
+            Đăng nhập ngay
+          </Button>
+        </Paper>
       </Container>
     );
   }
@@ -144,30 +187,55 @@ export default function LichSuDatPhong() {
   return (
     <Box sx={{ bgcolor: "#f8fafc", minHeight: "100vh", py: 4 }}>
       <Container maxWidth="lg">
-        {/* Tiêu đề */}
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", mb: 3 }}>
-          <Box
-            sx={{
-              width: 44,
-              height: 44,
-              borderRadius: "14px",
-              bgcolor: "#dcfce7",
-              color: "#15803d",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <History size={22} />
-          </Box>
-          <Box>
-            <Typography sx={{ fontSize: 24, fontWeight: 800, color: "#0f172a" }}>
-              Lịch sử đặt phòng
-            </Typography>
-            <Typography sx={{ fontSize: 13.5, color: "#64748b" }}>
-              Theo dõi trạng thái các đơn đặt phòng của bạn tại StayWise.
-            </Typography>
-          </Box>
+        {/* Header trang */}
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={2}
+          sx={{
+            justifyContent: "space-between",
+            alignItems: { xs: "flex-start", sm: "center" },
+            mb: 3,
+          }}
+        >
+          <Stack direction="row" spacing={1.75} sx={{ alignItems: "center" }}>
+            <Box
+              sx={{
+                width: 48,
+                height: 48,
+                borderRadius: "16px",
+                background: "linear-gradient(135deg, #10b981 0%, #0d9488 100%)",
+                color: "#ffffff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: "0 8px 16px -4px rgba(16, 185, 129, 0.35)",
+              }}
+            >
+              <History size={24} />
+            </Box>
+            <Box>
+              <Typography sx={{ fontSize: 24, fontWeight: 800, color: "#0f172a", lineHeight: 1.2 }}>
+                Lịch sử đặt phòng
+              </Typography>
+              <Typography sx={{ fontSize: 13.5, color: "#64748b", mt: 0.3 }}>
+                Theo dõi trạng thái và thông tin các chuyến đi của bạn tại StayWise.
+              </Typography>
+            </Box>
+          </Stack>
+
+          {!dangTai && (
+            <Chip
+              label={`${danhSach.length} đơn đặt phòng`}
+              sx={{
+                bgcolor: "#ecfdf5",
+                color: "#047857",
+                border: "1px solid #a7f3d0",
+                fontWeight: 700,
+                fontSize: 12.5,
+                px: 0.75,
+              }}
+            />
+          )}
         </Stack>
 
         {/* Tabs lọc trạng thái */}
@@ -176,9 +244,10 @@ export default function LichSuDatPhong() {
           sx={{
             mb: 3,
             px: 1.5,
-            borderRadius: 3,
+            borderRadius: 3.5,
             border: "1px solid #e2e8f0",
             bgcolor: "#ffffff",
+            boxShadow: "0 2px 10px -4px rgba(15, 23, 42, 0.04)",
           }}
         >
           <Tabs
@@ -192,7 +261,8 @@ export default function LichSuDatPhong() {
                 fontWeight: 600,
                 fontSize: 13.5,
                 color: "#64748b",
-                minHeight: 48,
+                minHeight: 50,
+                px: 2.25,
               },
               "& .Mui-selected": { color: "#059669 !important", fontWeight: 700 },
               "& .MuiTabs-indicator": {
@@ -210,10 +280,13 @@ export default function LichSuDatPhong() {
           </Tabs>
         </Paper>
 
-        {/* Nội dung */}
+        {/* Danh sách đơn */}
         {dangTai ? (
-          <Box sx={{ display: "flex", justifyContent: "center", py: 10 }}>
-            <CircularProgress sx={{ color: "#059669" }} />
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", py: 10, gap: 1.5 }}>
+            <CircularProgress size={34} sx={{ color: "#059669" }} />
+            <Typography sx={{ fontSize: 13.5, color: "#64748b" }}>
+              Đang tải lịch sử đặt phòng...
+            </Typography>
           </Box>
         ) : danhSach.length === 0 ? (
           <Paper
@@ -227,12 +300,27 @@ export default function LichSuDatPhong() {
               bgcolor: "#ffffff",
             }}
           >
-            <ReceiptText size={36} color="#94a3b8" />
-            <Typography sx={{ fontWeight: 700, fontSize: 16, mt: 1.5, color: "#0f172a" }}>
+            <Box
+              sx={{
+                width: 60,
+                height: 60,
+                mx: "auto",
+                mb: 2,
+                borderRadius: "18px",
+                bgcolor: "#f1f5f9",
+                color: "#64748b",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <ReceiptText size={30} />
+            </Box>
+            <Typography sx={{ fontWeight: 800, fontSize: 17, color: "#0f172a" }}>
               Chưa có đơn đặt phòng nào
             </Typography>
-            <Typography sx={{ fontSize: 13.5, color: "#64748b", mt: 0.5, mb: 2.5 }}>
-              Khi bạn đặt phòng, thông tin và trạng thái đơn sẽ hiển thị tại đây.
+            <Typography sx={{ fontSize: 13.5, color: "#64748b", mt: 0.5, mb: 3 }}>
+              Hãy chọn một homestay ưng ý để bắt đầu kỳ nghỉ của bạn.
             </Typography>
             <Button
               variant="contained"
@@ -243,6 +331,8 @@ export default function LichSuDatPhong() {
                 textTransform: "none",
                 fontWeight: 700,
                 borderRadius: 2.5,
+                px: 3,
+                py: 1,
                 "&:hover": { bgcolor: "#047857" },
               }}
             >
@@ -250,115 +340,209 @@ export default function LichSuDatPhong() {
             </Button>
           </Paper>
         ) : (
-          <Stack spacing={2}>
+          <Stack spacing={2.25}>
             {danhSach.map((don) => {
               const tt = cauHinhTrangThai[don.trangThaiDatPhong];
+              const soDem = tinhSoDem(don.ngayNhanPhong, don.ngayTraPhong);
 
               return (
                 <Paper
                   key={don.maDatPhong}
                   elevation={0}
                   sx={{
-                    p: 2.5,
-                    borderRadius: 3.5,
+                    borderRadius: 4,
                     border: "1px solid #e2e8f0",
+                    borderLeft: `4px solid ${tt.accent}`,
                     bgcolor: "#ffffff",
-                    transition: "all 0.2s",
+                    overflow: "hidden",
+                    transition: "all 0.2s ease",
                     "&:hover": {
                       borderColor: "#a7f3d0",
-                      boxShadow: "0 8px 24px -8px rgba(15, 23, 42, 0.08)",
+                      borderLeftColor: tt.accent,
+                      boxShadow: "0 12px 28px -10px rgba(15, 23, 42, 0.08)",
                     },
                   }}
                 >
-                  {/* Header của card */}
+                  {/* Header thẻ đơn */}
                   <Stack
                     direction={{ xs: "column", sm: "row" }}
-                    spacing={1}
+                    spacing={1.25}
                     sx={{
+                      px: 2.75,
+                      py: 2,
+                      background: "linear-gradient(90deg, #f8fafc 0%, #ffffff 100%)",
                       justifyContent: "space-between",
                       alignItems: { xs: "flex-start", sm: "center" },
                     }}
                   >
-                    <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
-                      <Typography sx={{ fontWeight: 800, fontSize: 15.5, color: "#0f172a" }}>
-                        Đơn đặt phòng #{don.maDatPhong}
-                      </Typography>
-                      <Chip
-                        label={tt.label}
-                        size="small"
+                    <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+                      <Box
                         sx={{
-                          bgcolor: tt.bgcolor,
-                          color: tt.color,
-                          border: `1px solid ${tt.border}`,
-                          fontWeight: 700,
-                          fontSize: 12,
-                          height: 24,
+                          width: 42,
+                          height: 42,
+                          borderRadius: "13px",
+                          bgcolor: "#ecfdf5",
+                          color: "#059669",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
                         }}
-                      />
+                      >
+                        <Building2 size={20} />
+                      </Box>
+                      <Box>
+                        <Typography sx={{ fontSize: 16, fontWeight: 800, color: "#0f172a", lineHeight: 1.25 }}>
+                          {don.tenHomeStay || "Homestay"}
+                        </Typography>
+                        <Stack direction="row" spacing={1} sx={{ alignItems: "center", mt: 0.35 }}>
+                          <Typography sx={{ fontSize: 12, color: "#cbd5e1" }}>•</Typography>
+                          <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", color: "#64748b" }}>
+                            <Clock size={12.5} />
+                            <Typography sx={{ fontSize: 12 }}>
+                              {dinhDangNgayGio(don.ngayDat)}
+                            </Typography>
+                          </Stack>
+                        </Stack>
+                      </Box>
                     </Stack>
 
-                    <Stack direction="row" spacing={0.6} sx={{ alignItems: "center", color: "#64748b" }}>
-                      <Clock size={14} />
-                      <Typography sx={{ fontSize: 12.5 }}>
-                        Đặt lúc: {dinhDangNgayGio(don.ngayDat)}
-                      </Typography>
-                    </Stack>
+                    <Chip
+                      label={tt.label}
+                      size="small"
+                      sx={{
+                        bgcolor: tt.bgcolor,
+                        color: tt.color,
+                        border: `1px solid ${tt.border}`,
+                        fontWeight: 700,
+                        fontSize: 12,
+                        height: 28,
+                        px: 0.5,
+                      }}
+                    />
                   </Stack>
 
-                  <Divider sx={{ my: 1.75, borderColor: "#f1f5f9" }} />
+                  <Divider sx={{ borderColor: "#f1f5f9" }} />
 
-                  {/* Thông tin chính */}
-                  <Box
-                    sx={{
-                      display: "grid",
-                      gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" },
-                      gap: 2,
-                      alignItems: "center",
-                    }}
-                  >
-                    <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-                      <Home size={16} color="#059669" />
-                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: "#1e293b" }}>
-                        Phòng #{don.maPhong}
-                      </Typography>
-                    </Stack>
-
-                    <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-                      <CalendarDays size={16} color="#059669" />
-                      <Typography sx={{ fontSize: 13.5, color: "#334155" }}>
-                        {dinhDangNgay(don.ngayNhanPhong)} → {dinhDangNgay(don.ngayTraPhong)}
-                      </Typography>
-                    </Stack>
-
-                    <Box sx={{ textAlign: { xs: "left", sm: "right" } }}>
-                      <Typography sx={{ fontSize: 12, color: "#64748b" }}>
-                        Tổng tiền
-                      </Typography>
-                      <Typography sx={{ fontSize: 18, fontWeight: 800, color: "#047857" }}>
-                        {dinhDangTien(don.tongTien)}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  {don.ghiChu && (
-                    <Stack
-                      direction="row"
-                      spacing={0.8}
+                  {/* Nội dung chính */}
+                  <Box sx={{ px: 2.75, py: 2.25 }}>
+                    <Box
                       sx={{
-                        mt: 1.5,
-                        p: 1.25,
-                        borderRadius: 2,
-                        bgcolor: "#f8fafc",
-                        color: "#475569",
-                        alignItems: "flex-start",
+                        display: "grid",
+                        gridTemplateColumns: { xs: "1fr", md: "1.2fr 1.5fr 1fr" },
+                        gap: 2,
+                        alignItems: "center",
                       }}
                     >
-                      <FileText size={15} style={{ marginTop: 2, flexShrink: 0 }} />
-                      <Typography sx={{ fontSize: 13 }}>
-                        Ghi chú: {don.ghiChu}
-                      </Typography>
-                    </Stack>
-                  )}
+                      {/* Phòng */}
+                      <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
+                        <Box
+                          sx={{
+                            p: 0.9,
+                            borderRadius: 2,
+                            bgcolor: "#f1f5f9",
+                            color: "#475569",
+                            display: "flex",
+                          }}
+                        >
+                          <BedDouble size={18} />
+                        </Box>
+                        <Box>
+                          <Typography sx={{ fontSize: 11.5, color: "#64748b", fontWeight: 500 }}>
+                            Phòng lưu trú
+                          </Typography>
+                          <Typography sx={{ fontSize: 14, fontWeight: 700, color: "#1e293b" }}>
+                            {don.tenPhong || `Phòng #${don.maPhong}`}
+                          </Typography>
+                        </Box>
+                      </Stack>
+
+                      {/* Thời gian lưu trú */}
+                      <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
+                        <Box
+                          sx={{
+                            p: 0.9,
+                            borderRadius: 2,
+                            bgcolor: "#ecfdf5",
+                            color: "#059669",
+                            display: "flex",
+                          }}
+                        >
+                          <CalendarDays size={18} />
+                        </Box>
+                        <Box>
+                          <Typography sx={{ fontSize: 11.5, color: "#64748b", fontWeight: 500 }}>
+                            Nhận phòng → Trả phòng
+                          </Typography>
+                          <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+                            <Typography sx={{ fontSize: 14, fontWeight: 700, color: "#1e293b" }}>
+                              {dinhDangNgay(don.ngayNhanPhong)} → {dinhDangNgay(don.ngayTraPhong)}
+                            </Typography>
+                            <Chip
+                              icon={<Moon size={12} />}
+                              label={`${soDem} đêm`}
+                              size="small"
+                              sx={{
+                                height: 21,
+                                fontSize: 11,
+                                fontWeight: 700,
+                                bgcolor: "#f1f5f9",
+                                color: "#334155",
+                                "& .MuiChip-icon": { color: "#059669", ml: 0.6 },
+                              }}
+                            />
+                          </Stack>
+                        </Box>
+                      </Stack>
+
+                      {/* Tổng tiền */}
+                      <Box
+                        sx={{
+                          textAlign: { xs: "left", md: "right" },
+                          p: { xs: 1.5, md: 0 },
+                          borderRadius: 2.5,
+                          bgcolor: { xs: "#f0fdf4", md: "transparent" },
+                        }}
+                      >
+                        <Typography sx={{ fontSize: 11.5, color: "#64748b", fontWeight: 500 }}>
+                          Tổng thanh toán
+                        </Typography>
+                        <Typography
+                          sx={{
+                            fontSize: 20,
+                            fontWeight: 800,
+                            color: "#047857",
+                            letterSpacing: "-0.02em",
+                          }}
+                        >
+                          {dinhDangTien(don.tongTien)}
+                        </Typography>
+                      </Box>
+                    </Box>
+
+                    {/* Ghi chú */}
+                    {don.ghiChu && (
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                          mt: 2,
+                          px: 1.5,
+                          py: 1.1,
+                          borderRadius: 2.5,
+                          bgcolor: "#f8fafc",
+                          border: "1px solid #f1f5f9",
+                          color: "#475569",
+                          alignItems: "flex-start",
+                        }}
+                      >
+                        <FileText size={15} color="#059669" style={{ marginTop: 2, flexShrink: 0 }} />
+                        <Typography sx={{ fontSize: 13, lineHeight: 1.45 }}>
+                          <b>Ghi chú:</b> {don.ghiChu}
+                        </Typography>
+                      </Stack>
+                    )}
+                  </Box>
                 </Paper>
               );
             })}

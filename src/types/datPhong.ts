@@ -7,21 +7,21 @@ export type TrangThaiDatPhong =
   | "HOAN_TAT"
   | "TU_CHOI";
 
-  export interface SoNguoiDatDTO {
+export interface SoNguoiDatDTO {
   theLoaiNguoi: "NGUOI_LON" | "TRE_EM";
   soLuong: number;
-  
+
 }
 
 export interface DatPhongRequest {
   maNguoiDung: number;
   maPhong: number;
-  ngayNhanPhong: string; 
-  ngayTraPhong: string; 
+  ngayNhanPhong: string;
+  ngayTraPhong: string;
   tongTien: number;
   ghiChu: string;
   theLoaiNguoi: "NGUOI_LON" | "TRE_EM";
-   soNguoiDats: SoNguoiDatDTO[];
+  soNguoiDats: SoNguoiDatDTO[];
 }
 
 export interface DatPhongResponse {
@@ -35,11 +35,13 @@ export interface DatPhongResponse {
   ghiChu: string;
   trangThaiDatPhong: TrangThaiDatPhong;
   message?: string;
+  tenPhong?: string;
+  tenHomeStay?: string;
 }
 
 export interface DuLieuDatPhong {
-    maHomeStay: number;
-    timKiem: ThongTinTimKiemPhong;
-    danhSachPhong: Phong[];
+  maHomeStay: number;
+  timKiem: ThongTinTimKiemPhong;
+  danhSachPhong: Phong[];
 }
 

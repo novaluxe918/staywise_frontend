@@ -111,14 +111,15 @@ export const timPhongCoGia = async (
     maHomeStay: number,
     checkIn: string,
     checkOut: string,
-    nguoiLon = 2,
+    nguoiLon = 1,
     treEm = 0,
     trang = 0,
-    kichThuoc = 10
+    kichThuoc = 50
 ) => {
     const res = await api.get(`/phong/search-gia/${maHomeStay}`, {
         params: { checkIn, checkOut, nguoiLon, treEm, trang, kichThuoc },
     });
     return res.data;
 };
+
 

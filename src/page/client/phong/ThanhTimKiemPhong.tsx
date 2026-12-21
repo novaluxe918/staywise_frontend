@@ -3,13 +3,25 @@ import { Paper, Stack, TextField, Button, InputAdornment } from "@mui/material";
 import { Calendar, Users, Search } from "lucide-react";
 import type { ThongTinTimKiemPhong } from "../../../types/phong";
 
-const layNgayHomNay = () => new Date().toISOString().split("T")[0];
+const dinhDangLocalDate = (d: Date) => {
+    const nam = d.getFullYear();
+    const thang = String(d.getMonth() + 1).padStart(2, "0");
+    const ngay = String(d.getDate()).padStart(2, "0");
+    return `${nam}-${thang}-${ngay}`;
+};
+
+const layNgayHomNay = () => dinhDangLocalDate(new Date());
 
 const congThemMotNgay = (ngay: string) => {
     const d = new Date(`${ngay}T00:00:00`);
     d.setDate(d.getDate() + 1);
-    return d.toISOString().split("T")[0];
+    return dinhDangLocalDate(d);
 };
+
+interface LoiNgay {
+    checkIn?: string;
+    checkOut?: string;
+}
 
 interface ThanhTimKiemPhongProps {
     giaTriBanDau: ThongTinTimKiemPhong;
@@ -24,18 +36,18 @@ export default function ThanhTimKiemPhong({
 }: ThanhTimKiemPhongProps) {
     const homNay = layNgayHomNay();
 
-    const [checkIn, setCheckIn] = useState(giaTriBanDau.checkIn || homNay);
-    const [checkOut, setCheckOut] = useState(
-        giaTriBanDau.checkOut || congThemMotNgay(homNay)
-    );
+    const [checkIn, setCheckIn] = useState(giaTriBanDau.checkIn || "");
+    const [checkOut, setCheckOut] = useState(giaTriBanDau.checkOut || "");
     const [nguoiLon, setNguoiLon] = useState(giaTriBanDau.nguoiLon);
     const [treEm, setTreEm] = useState(giaTriBanDau.treEm);
+    const [loi, setLoi] = useState<LoiNgay>({});
 
     useEffect(() => {
-        setCheckIn(giaTriBanDau.checkIn);
-        setCheckOut(giaTriBanDau.checkOut);
+        setCheckIn(giaTriBanDau.checkIn || "");
+        setCheckOut(giaTriBanDau.checkOut || "");
         setNguoiLon(giaTriBanDau.nguoiLon);
         setTreEm(giaTriBanDau.treEm);
+        setLoi({});
     }, [
         giaTriBanDau.checkIn,
         giaTriBanDau.checkOut,
@@ -43,21 +55,75 @@ export default function ThanhTimKiemPhong({
         giaTriBanDau.treEm,
     ]);
 
+    const validateNgay = (ngayNhan: string, ngayTra: string): LoiNgay => {
+        const errors: LoiNgay = {};
+
+        if (!ngayNhan) {
+            errors.checkIn = "Vui lòng chọn ngày nhận phòng";
+        } else if (ngayNhan < homNay) {
+            errors.checkIn = "Không được chọn ngày trong quá khứ";
+        }
+
+        if (!ngayTra) {
+            errors.checkOut = "Vui lòng chọn ngày trả phòng";
+        } else if (ngayNhan && ngayTra <= ngayNhan) {
+            errors.checkOut = "Ngày trả phải sau ngày nhận ít nhất 1 đêm";
+        }
+
+        return errors;
+    };
+
     const handleChangeCheckIn = (ngayNhanMoi: string) => {
         setCheckIn(ngayNhanMoi);
-        if (ngayNhanMoi && checkOut <= ngayNhanMoi) {
-            setCheckOut(congThemMotNgay(ngayNhanMoi));
+
+        let ngayTraMoi = checkOut;
+        if (ngayNhanMoi && checkOut && checkOut <= ngayNhanMoi) {
+            ngayTraMoi = congThemMotNgay(ngayNhanMoi);
+            setCheckOut(ngayTraMoi);
         }
+
+        setLoi((prev) => ({
+            ...prev,
+            checkIn: !ngayNhanMoi
+                ? undefined
+                : ngayNhanMoi < homNay
+                ? "Không được chọn ngày trong quá khứ"
+                : undefined,
+            checkOut:
+                ngayTraMoi && ngayNhanMoi && ngayTraMoi <= ngayNhanMoi
+                    ? "Ngày trả phải sau ngày nhận ít nhất 1 đêm"
+                    : undefined,
+        }));
+    };
+
+    const handleChangeCheckOut = (ngayTraMoi: string) => {
+        setCheckOut(ngayTraMoi);
+        setLoi((prev) => ({
+            ...prev,
+            checkOut:
+                ngayTraMoi && checkIn && ngayTraMoi <= checkIn
+                    ? "Ngày trả phải sau ngày nhận ít nhất 1 đêm"
+                    : undefined,
+        }));
     };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+
+        const errors = validateNgay(checkIn, checkOut);
+        setLoi(errors);
+
+        if (Object.keys(errors).length > 0) {
+            return;
+        }
+
         onTimKiem({ checkIn, checkOut, nguoiLon, treEm });
     };
 
     return (
         <Paper
             component="form"
+            noValidate
             onSubmit={handleSubmit}
             elevation={0}
             sx={{
@@ -72,7 +138,7 @@ export default function ThanhTimKiemPhong({
             <Stack
                 direction={{ xs: "column", md: "row" }}
                 spacing={1.5}
-                sx={{ alignItems: "stretch" }}
+                sx={{ alignItems: { xs: "stretch", md: "flex-start" } }}
             >
                 <TextField
                     label="Ngày nhận phòng"
@@ -81,6 +147,8 @@ export default function ThanhTimKiemPhong({
                     fullWidth
                     value={checkIn}
                     onChange={(e) => handleChangeCheckIn(e.target.value)}
+                    error={Boolean(loi.checkIn)}
+                    helperText={loi.checkIn}
                     slotProps={{
                         htmlInput: { min: homNay },
                         inputLabel: { shrink: true },
@@ -100,7 +168,9 @@ export default function ThanhTimKiemPhong({
                     size="small"
                     fullWidth
                     value={checkOut}
-                    onChange={(e) => setCheckOut(e.target.value)}
+                    onChange={(e) => handleChangeCheckOut(e.target.value)}
+                    error={Boolean(loi.checkOut)}
+                    helperText={loi.checkOut}
                     slotProps={{
                         htmlInput: {
                             min: checkIn
@@ -154,6 +224,7 @@ export default function ThanhTimKiemPhong({
                     startIcon={<Search size={18} />}
                     sx={{
                         px: 3.5,
+                        height: 40,
                         borderRadius: 2,
                         fontWeight: 700,
                         textTransform: "none",
@@ -162,7 +233,6 @@ export default function ThanhTimKiemPhong({
                         "&:hover": { bgcolor: "#004d40" },
                     }}
                 >
-                    Tìm kiếm
                 </Button>
             </Stack>
         </Paper>
