@@ -7,6 +7,13 @@ export type TrangThaiDatPhong =
   | "HOAN_TAT"
   | "TU_CHOI";
 
+export type TrangThaiThanhToan =
+  | "CHO_THANH_TOAN"
+  | "DA_THANH_TOAN"
+  | "THAT_BAI"
+  | "DA_HOAN_TIEN"
+  | "DA_HUY";
+
 export interface SoNguoiDatDTO {
   theLoaiNguoi: "NGUOI_LON" | "TRE_EM";
   soLuong: number;
@@ -36,7 +43,10 @@ export interface DatPhongResponse {
   trangThaiDatPhong: TrangThaiDatPhong;
   message?: string;
   tenPhong?: string;
+tenNguoiDung?: string;
   tenHomeStay?: string;
+  hanThanhToan?: string | null;
+   trangThaiThanhToan?: TrangThaiThanhToan | null;
 }
 
 export interface DuLieuDatPhong {

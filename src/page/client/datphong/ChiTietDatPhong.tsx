@@ -55,74 +55,99 @@ function ChiTietDatPhong() {
         };
     }, [duLieu, navigate]);
 
-    const handleXacNhanDatPhong = async () => {
-        if (!nguoiDung?.id || !duLieu) {
-            Swal.fire({
+  const handleXacNhanDatPhong = async () => {
+    if (!nguoiDung?.id || !duLieu) {
+        Swal.fire({
+            icon: "warning",
+            title: "Thiếu thông tin",
+            text: "Vui lòng đăng nhập để hoàn tất đặt phòng.",
+            confirmButtonColor: "#15803d",
+        });
+        return;
+    }
+
+    setDangGui(true);
+    try {
+        const ngayNhanPhong = `${duLieu.timKiem.checkIn}T14:00:00`;
+        const ngayTraPhong = `${duLieu.timKiem.checkOut}T12:00:00`;
+
+        // 1. Tạo danh sách số người đặt (NGUOI_LON, TRE_EM)
+        const soNguoiDats: { theLoaiNguoi: "NGUOI_LON" | "TRE_EM"; soLuong: number }[] = [];
+        if (duLieu.timKiem.nguoiLon > 0) {
+            soNguoiDats.push({
+                theLoaiNguoi: "NGUOI_LON",
+                soLuong: duLieu.timKiem.nguoiLon,
+            });
+        }
+        if (duLieu.timKiem.treEm > 0) {
+            soNguoiDats.push({
+                theLoaiNguoi: "TRE_EM",
+                soLuong: duLieu.timKiem.treEm,
+            });
+        }
+
+        const ketQuaDatPhongs = await Promise.all(
+            duLieu.danhSachPhong.map((phong) =>
+                taoDatPhong({
+                    maNguoiDung: nguoiDung.id,
+                    maPhong: phong.id,
+                    ngayNhanPhong,
+                    ngayTraPhong,
+                    tongTien: phong.tongTien ?? 0,
+                    ghiChu: ghiChu.trim(),
+                    theLoaiNguoi: "NGUOI_LON",
+                    soNguoiDats,
+                })
+            )
+        );
+
+        const donDauTien = ketQuaDatPhongs[0];
+
+        await Swal.fire({
+            icon: "success",
+            title: "Đã tạm giữ phòng trong 5 phút!",
+            text: "Vui lòng hoàn tất thanh toán trong vòng 5 phút để giữ chỗ.",
+            confirmButtonColor: "#15803d",
+            confirmButtonText: "Đến trang thanh toán",
+        });
+
+        navigate(`/thanh-toan/${donDauTien.maDatPhong}`, {
+            state: {
+                hanThanhToan: donDauTien.hanThanhToan,
+                danhSachDon: ketQuaDatPhongs,
+            },
+        });
+    } catch (error: any) {
+        console.error("Lỗi đặt phòng:", error);
+
+        if (error?.response?.status === 409) {
+            await Swal.fire({
                 icon: "warning",
-                title: "Thiếu thông tin",
-                text: "Vui lòng đăng nhập để hoàn tất đặt phòng.",
+                title: "Phòng vừa có người đặt",
+                text:
+                    error.response?.data ||
+                    "Phòng này vừa có người giữ chỗ hoặc đặt trong khoảng ngày bạn chọn. Vui lòng chọn phòng khác!",
                 confirmButtonColor: "#15803d",
             });
+            // Quay lại trang trước để khách chọn phòng khác (hoặc gọi lại API tải danh sách phòng)
+            navigate(-1);
             return;
         }
 
-        setDangGui(true);
-        try {
-            const ngayNhanPhong = `${duLieu.timKiem.checkIn}T14:00:00`;
-            const ngayTraPhong = `${duLieu.timKiem.checkOut}T12:00:00`;
+        Swal.fire({
+            icon: "error",
+            title: "Đặt phòng thất bại",
+            text:
+                typeof error?.response?.data === "string"
+                    ? error.response.data
+                    : "Đã có lỗi xảy ra, vui lòng thử lại sau.",
+            confirmButtonColor: "#15803d",
+        });
+    } finally {
+        setDangGui(false);
+    }
+};
 
-            // 1. Tạo danh sách số người đặt (NGUOI_LON, TRE_EM)
-            const soNguoiDats: { theLoaiNguoi: "NGUOI_LON" | "TRE_EM"; soLuong: number }[] = [];
-            if (duLieu.timKiem.nguoiLon > 0) {
-                soNguoiDats.push({
-                    theLoaiNguoi: "NGUOI_LON",
-                    soLuong: duLieu.timKiem.nguoiLon,
-                });
-            }
-            if (duLieu.timKiem.treEm > 0) {
-                soNguoiDats.push({
-                    theLoaiNguoi: "TRE_EM",
-                    soLuong: duLieu.timKiem.treEm,
-                });
-            }
-
-            // 2. Gửi kèm soNguoiDats vào taoDatPhong
-            await Promise.all(
-                duLieu.danhSachPhong.map((phong) =>
-                    taoDatPhong({
-                        maNguoiDung: nguoiDung.id,
-                        maPhong: phong.id,
-                        ngayNhanPhong,
-                        ngayTraPhong,
-                        tongTien: phong.tongTien ?? 0,
-                        ghiChu: ghiChu.trim(),
-                        theLoaiNguoi: "NGUOI_LON",
-                        soNguoiDats,
-                    })
-                )
-            );
-
-            await Swal.fire({
-                icon: "success",
-                title: "Đặt phòng thành công!",
-                text: "Đơn của bạn đang ở trạng thái chờ chủ homestay xác nhận.",
-                confirmButtonColor: "#15803d",
-                confirmButtonText: "Hoàn tất",
-            });
-
-            navigate("/");
-        } catch (error) {
-            console.error("Lỗi đặt phòng:", error);
-            Swal.fire({
-                icon: "error",
-                title: "Đặt phòng thất bại",
-                text: "Đã có lỗi xảy ra, vui lòng thử lại sau.",
-                confirmButtonColor: "#15803d",
-            });
-        } finally {
-            setDangGui(false);
-        }
-    };
 
     if (!duLieu?.danhSachPhong?.length) return null;
 

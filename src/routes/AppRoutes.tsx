@@ -39,6 +39,7 @@ import DanhGiaTuKhach from "../page/owner/danhGia/DanhGiaTuKhach";
 import { useAuth } from "../context/AuthContext";
 import ChatPage from "../components/chat/ChatPage";
 import { SUPPORT_TEAM_ID } from "../types/chat";
+import ThanhToan from "../page/client/thanhtoan/ThanhToan";
 function ChatRoute({ isAdminRoute = false }: { isAdminRoute?: boolean }) {
   const { nguoiDung } = useAuth();
   if (!nguoiDung?.id) return <Navigate to="/dang-nhap" replace />;
@@ -98,6 +99,9 @@ function AppRoutes() {
         <Route path="/ve-chung-toi" element={<About />} />
 
         <Route path="/kham-pha" element={<KhamPhaHomeStay />} />
+
+        <Route path="/thanh-toan/:maDatPhong" element={<ThanhToan />} />
+
       </Route>
 
       <Route path="/admin" element={<LayoutAdmin />}>
@@ -140,6 +144,7 @@ function AppRoutes() {
         path="/dang-ky-homestay"
         element={<DangKyThongTin />}
       />
+
 
       <Route path="/cap-nhat-thong-tin" element={<ProfilePage />} />
 

@@ -10,6 +10,7 @@ import {
 import {
     BedDouble,
     CheckCircle2,
+    Clock,
     Home,
     Maximize2,
     ReceiptText,
@@ -284,6 +285,24 @@ function TomTatDatPhong({ maHomeStay, timKiem, danhSachPhong, onXacNhan, dangGui
                             </Typography>
                         </Box>
                     </Box>
+
+                         <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                            mt: 2,
+                            p: 1.5,
+                            borderRadius: 2.5,
+                            bgcolor: "#fffbeb",
+                            border: "1px solid #fde68a",
+                            alignItems: "center",
+                        }}
+                    >
+                        <Clock size={16} color="#d97706" style={{ flexShrink: 0 }} />
+                        <Typography sx={{ fontSize: 12, color: "#92400e", lineHeight: 1.4 }}>
+                            Sau khi bấm xác nhận, hệ thống sẽ <b>tạm giữ phòng trong 5 phút</b> để bạn hoàn tất thanh toán.
+                        </Typography>
+                    </Stack>
 
                     {/* Nút xác nhận */}
                     <Button
