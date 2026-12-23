@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Box, Paper, Stack, Tab, Tabs, Typography } from "@mui/material";
+import { Box, Paper, Tab, Tabs, Typography } from "@mui/material";
 import { Building2, CheckCircle2, Clock, ListChecks } from "lucide-react";
 import Swal from "sweetalert2";
 import TableDatPhong from "./TableDatPhong";
 import { useHomeStay } from "../../../context/HomeStayContext";
 import type { DatPhongResponse, TrangThaiDatPhong } from "../../../types/datPhong";
-import { layDanhSachDatPhongByHomeStay, xacNhanDatPhong } from "../../../services/datPhongService";
+import { showAllDatPhong, xacNhanDatPhong } from "../../../services/datPhongService";
 
 type TabFilter = "TAT_CA" | TrangThaiDatPhong;
 
@@ -17,19 +17,27 @@ function QuanLyDatPhong() {
   const [dangTai, setDangTai] = useState(false);
   const [dangXuLyId, setDangXuLyId] = useState<number | null>(null);
 
+  const [trang, setTrang] = useState(0);
+  const [kichThuoc, setKichThuoc] = useState(5);
+  const [tongSoBanGhi, setTongSoBanGhi] = useState(0);
+
   const taiDanhSach = useCallback(async () => {
     if (!homeStayDangChon) {
       setDanhSach([]);
+      setTongSoBanGhi(0);
       return;
     }
     setDangTai(true);
     try {
       const trangThai = tab === "TAT_CA" ? undefined : tab;
-      const data = await layDanhSachDatPhongByHomeStay(
-        Number(homeStayDangChon),
-        trangThai
-      );
-      setDanhSach(data);
+      const data = await showAllDatPhong({
+        maHomeStay: Number(homeStayDangChon),
+        trangThai,
+        trang,
+        kichThuoc,
+      });
+      setDanhSach(data.content);
+      setTongSoBanGhi(data.page.totalElements);
     } catch (error) {
       console.error("Lỗi tải danh sách đặt phòng:", error);
       Swal.fire({
@@ -41,11 +49,21 @@ function QuanLyDatPhong() {
     } finally {
       setDangTai(false);
     }
-  }, [homeStayDangChon, tab]);
+  }, [homeStayDangChon, tab, trang, kichThuoc]);
 
   useEffect(() => {
     void taiDanhSach();
   }, [taiDanhSach]);
+
+  const handleDoiTab = (_: React.SyntheticEvent, val: TabFilter) => {
+    setTab(val);
+    setTrang(0);
+  };
+
+  const handleDoiKichThuoc = (kichThuocMoi: number) => {
+    setKichThuoc(kichThuocMoi);
+    setTrang(0);
+  };
 
   const handleXacNhan = async (maDatPhong: number) => {
     const result = await Swal.fire({
@@ -135,21 +153,21 @@ function QuanLyDatPhong() {
 
   const thongKe = [
     {
-      label: "Tổng số đơn hiển thị",
-      value: danhSach.length,
+      label: "Tổng số đơn",
+      value: tongSoBanGhi,
       icon: ListChecks,
       bg: "#f0fdf4",
       color: "#059669",
     },
     {
-      label: "Đang chờ xác nhận",
+      label: "Đang chờ xác nhận (trang này)",
       value: soChoXacNhan,
       icon: Clock,
       bg: "#fffbeb",
       color: "#d97706",
     },
     {
-      label: "Đã xác nhận",
+      label: "Đã xác nhận (trang này)",
       value: soDaXacNhan,
       icon: CheckCircle2,
       bg: "#ecfdf5",
@@ -159,7 +177,6 @@ function QuanLyDatPhong() {
 
   return (
     <Box sx={{ p: { xs: 2, md: 3.5 }, maxWidth: 1400, mx: "auto" }}>
-      {/* Tiêu đề trang */}
       <Box sx={{ mb: 3 }}>
         <Typography sx={{ fontSize: 24, fontWeight: 800, color: "#0f172a" }}>
           Quản lý đặt phòng
@@ -169,7 +186,6 @@ function QuanLyDatPhong() {
         </Typography>
       </Box>
 
-      {/* Thẻ thống kê nhanh */}
       <Box
         sx={{
           display: "grid",
@@ -218,7 +234,6 @@ function QuanLyDatPhong() {
         ))}
       </Box>
 
-      {/* Tabs lọc trạng thái */}
       <Paper
         elevation={0}
         sx={{
@@ -231,7 +246,7 @@ function QuanLyDatPhong() {
       >
         <Tabs
           value={tab}
-          onChange={(_, val: TabFilter) => setTab(val)}
+          onChange={handleDoiTab}
           sx={{
             "& .MuiTab-root": {
               textTransform: "none",
@@ -254,12 +269,16 @@ function QuanLyDatPhong() {
         </Tabs>
       </Paper>
 
-      {/* Bảng dữ liệu */}
       <TableDatPhong
         danhSach={danhSach}
         dangTai={dangTai}
         dangXuLyId={dangXuLyId}
         onXacNhan={handleXacNhan}
+        trang={trang}
+        kichThuoc={kichThuoc}
+        tongSoBanGhi={tongSoBanGhi}
+        onChangePage={setTrang}
+        onChangeRowsPerPage={handleDoiKichThuoc}
       />
     </Box>
   );

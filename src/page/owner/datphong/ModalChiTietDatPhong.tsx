@@ -227,7 +227,7 @@ export default function ModalChiTietDatPhong({
           <DongThongTin
             icon={<User size={16} color="#059669" />}
             label="Khách hàng"
-            value={`#${don.maNguoiDung}`}
+            value={don.tenNguoiDung || `Khách hàng #${don.maNguoiDung}`}
           />
           <DongThongTin
             icon={<CalendarDays size={16} color="#059669" />}

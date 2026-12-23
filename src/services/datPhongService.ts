@@ -1,9 +1,26 @@
-import type { DatPhongRequest, DatPhongResponse, TrangThaiDatPhong } from "../types/datPhong"
-import api from "./api";
+import type { DatPhongRequest, DatPhongResponse, ThamSoShowAllDatPhong, TrangThaiDatPhong } from "../types/datPhong"
+import api, { type PageResponse } from "./api";
 
 export const taoDatPhong = async (payload: DatPhongRequest): Promise<DatPhongResponse> => {
     const response = await api.post<DatPhongResponse>("/dat-phong/save", payload);
     return response.data;
+};
+
+export const showAllDatPhong = async (
+  params: ThamSoShowAllDatPhong
+): Promise<PageResponse<DatPhongResponse>> => {
+  const res = await api.get<PageResponse<DatPhongResponse>>("/dat-phong/show-all", {
+    params: {
+      page: params.trang ?? 0,
+      size: params.kichThuoc ?? 10,
+      ...(params.maHomeStay ? { maHomeStay: params.maHomeStay } : {}),
+      ...(params.trangThai ? { trangThai: params.trangThai } : {}),
+      ...(params.tuKhoa?.trim() ? { tuKhoa: params.tuKhoa.trim() } : {}),
+      ...(params.sortBy ? { sortBy: params.sortBy } : {}),
+      ...(params.sortDir ? { sortDir: params.sortDir } : {}),
+    },
+  });
+  return res.data;
 };
 
 

@@ -1,3 +1,4 @@
+import type { PageParams } from "../services/api";
 import type { Phong, SoNguoiRequest, ThongTinTimKiemPhong } from "./phong";
 
 export type TrangThaiDatPhong =
@@ -13,6 +14,11 @@ export type TrangThaiThanhToan =
   | "THAT_BAI"
   | "DA_HOAN_TIEN"
   | "DA_HUY";
+
+  export interface ThamSoShowAllDatPhong extends PageParams {
+  maHomeStay?: number;
+  trangThai?: TrangThaiDatPhong;
+}
 
 export interface SoNguoiDatDTO {
   theLoaiNguoi: "NGUOI_LON" | "TRE_EM";
