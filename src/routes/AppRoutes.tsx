@@ -1,5 +1,4 @@
-
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import Dasboard from "../page/owner/dasboard/Dasboard";
 import QuanLyPhong from "../page/owner/phong/QuanLyPhong";
@@ -40,6 +39,63 @@ import { useAuth } from "../context/AuthContext";
 import ChatPage from "../components/chat/ChatPage";
 import { SUPPORT_TEAM_ID } from "../types/chat";
 import ThanhToan from "../page/client/thanhtoan/ThanhToan";
+
+function getDefaultRouteByRole(vaiTro?: string) {
+  const role = (vaiTro || "").replace("ROLE_", "").toUpperCase();
+  if (role === "ADMIN" || role === "SUPER_ADMIN") {
+    return "/admin/tong-quan";
+  }
+  if (role === "OWNER") {
+    return "/tong-quan";
+  }
+  return "/";
+}
+
+function ProtectedRoute({
+  children,
+  allowedRoles,
+}: {
+  children: React.ReactNode;
+  allowedRoles?: string[];
+}) {
+  const { nguoiDung } = useAuth();
+  const location = useLocation();
+
+  if (!nguoiDung?.id) {
+    return <Navigate to="/dang-nhap" state={{ from: location }} replace />;
+  }
+
+  const role = (nguoiDung.vaiTro || "").replace("ROLE_", "").toUpperCase();
+  if (allowedRoles && !allowedRoles.includes(role)) {
+    return <Navigate to={getDefaultRouteByRole(nguoiDung.vaiTro)} replace />;
+  }
+
+  return <>{children}</>;
+}
+
+function HomeRedirect() {
+  const { nguoiDung } = useAuth();
+
+  if (nguoiDung?.id) {
+    const target = getDefaultRouteByRole(nguoiDung.vaiTro);
+    if (target !== "/") {
+      return <Navigate to={target} replace />;
+    }
+  }
+
+  return <Home />;
+}
+
+function GuestRoute({ children }: { children: React.ReactNode }) {
+  const { nguoiDung } = useAuth();
+
+  if (nguoiDung?.id) {
+    return <Navigate to={getDefaultRouteByRole(nguoiDung.vaiTro)} replace />;
+  }
+
+  return <>{children}</>;
+}
+
 function ChatRoute({ isAdminRoute = false }: { isAdminRoute?: boolean }) {
   const { nguoiDung } = useAuth();
   if (!nguoiDung?.id) return <Navigate to="/dang-nhap" replace />;
@@ -66,68 +122,102 @@ function ChatRoute({ isAdminRoute = false }: { isAdminRoute?: boolean }) {
   );
 }
 
-
 function AppRoutes() {
   return (
     <Routes>
       {/* Trang xác thực */}
-      <Route path="/dang-ky" element={<DangKy />} />
-      <Route path="/dang-nhap" element={<DangNhap />} />
+      <Route
+        path="/dang-ky"
+        element={
+          <GuestRoute>
+            <DangKy />
+          </GuestRoute>
+        }
+      />
+      <Route
+        path="/dang-nhap"
+        element={
+          <GuestRoute>
+            <DangNhap />
+          </GuestRoute>
+        }
+      />
 
-      {/* Giao diện khách hàng */}
+      {/* Giao diện khách hàng (Public) */}
       <Route path="/" element={<ClientLayout />}>
-        <Route index element={<Home />} />
-
-        <Route
-          path="/homestay/:id"
-          element={<ChiTietHomeStay />}
-        />
-
+        <Route index element={<HomeRedirect />} />
+        <Route path="/homestay/:id" element={<ChiTietHomeStay />} />
         <Route path="/chon-phong" element={<ChiTietPhong />} />
-
-        <Route path="/chi-tiet-dat" element={<ChiTietDatPhong />} />
-
-        <Route path="/tai-khoan" element={<Profile />} />
-
-        <Route
-          path="/homestay"
-          element={<DanhSachHomeStay />}
-
-        />
-        <Route path="/lich-su" element={<LichSuDatPhong />} />
+        <Route path="/homestay" element={<DanhSachHomeStay />} />
         <Route path="/uu-dai" element={<UuDai />} />
         <Route path="/ve-chung-toi" element={<About />} />
-
         <Route path="/kham-pha" element={<KhamPhaHomeStay />} />
 
-        <Route path="/thanh-toan/:maDatPhong" element={<ThanhToan />} />
-
+        {/* Các trang khách hàng yêu cầu đăng nhập */}
+        <Route
+          path="/chi-tiet-dat"
+          element={
+            <ProtectedRoute>
+              <ChiTietDatPhong />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tai-khoan"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/lich-su"
+          element={
+            <ProtectedRoute>
+              <LichSuDatPhong />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/thanh-toan/:maDatPhong"
+          element={
+            <ProtectedRoute>
+              <ThanhToan />
+            </ProtectedRoute>
+          }
+        />
       </Route>
 
-      <Route path="/admin" element={<LayoutAdmin />}>
+      {/* Giao diện quản lý ADMIN */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
+            <LayoutAdmin />
+          </ProtectedRoute>
+        }
+      >
         <Route index element={<Navigate to="tong-quan" replace />} />
-
         <Route path="tong-quan" element={<AdminDasboard />} />
-
         <Route path="chu-homestay" element={<QuanLyOwner />} />
-
         <Route path="tien-ich" element={<QuanLyTheLoai />} />
-
         <Route path="tien-ichcs" element={<QuanLyTienIch />} />
-
         <Route path="dich-vu" element={<QuanLyDichVu />} />
-
         <Route path="homestays" element={<QuanLyHomeStay />} />
-
         <Route path="users" element={<QuanLyUser />} />
         <Route path="giuong" element={<QuanLyGiuong />} />
         <Route path="khuyen-mai" element={<QuanLyUuDai />} />
         <Route path="chat" element={<ChatRoute isAdminRoute={true} />} />
-
       </Route>
 
       {/* Giao diện quản lý OWNER */}
-      <Route element={<LayoutOwner />}>
+      <Route
+        element={
+          <ProtectedRoute allowedRoles={["OWNER"]}>
+            <LayoutOwner />
+          </ProtectedRoute>
+        }
+      >
         <Route path="/tong-quan" element={<Dasboard />} />
         <Route path="/quan-ly-phong" element={<QuanLyPhong />} />
         <Route path="/ho-so" element={<HoSo />} />
@@ -136,18 +226,25 @@ function AppRoutes() {
         <Route path="/quan-ly-dat-phong" element={<QuanLyDatPhong />} />
         <Route path="/danh-gia-tu-khach" element={<DanhGiaTuKhach />} />
         <Route path="/chat" element={<ChatRoute isAdminRoute={false} />} />
-
       </Route>
 
-      {/* Đăng ký thông tin HomeStay */}
+      {/* Đăng ký thông tin HomeStay & Cập nhật thông tin */}
       <Route
         path="/dang-ky-homestay"
-        element={<DangKyThongTin />}
+        element={
+          <ProtectedRoute>
+            <DangKyThongTin />
+          </ProtectedRoute>
+        }
       />
-
-
-      <Route path="/cap-nhat-thong-tin" element={<ProfilePage />} />
-
+      <Route
+        path="/cap-nhat-thong-tin"
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        }
+      />
     </Routes>
   );
 }

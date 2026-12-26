@@ -57,16 +57,16 @@ export default function HeaderAdmin() {
   };
 
   const handleLogout = async () => {
-    handleCloseMenu();
-    try {
-      await dangXuat();
-    } catch (err) {
-      console.error("Lỗi đăng xuất", err);
-    } finally {
-      await xoaPhienDangNhap();
-      navigate("/", { replace: true });
-    }
-  };
+  handleCloseMenu();
+  try {
+    await dangXuat();
+  } catch (err) {
+    console.error("Lỗi đăng xuất", err);
+  } finally {
+    await xoaPhienDangNhap();
+    window.location.href = "/"; 
+  }
+};
 
   const hoTen = nguoiDung?.hoTen?.replace(/\+/g, " ") || "Quản trị viên";
   const anhDaiDien = nguoiDung?.anhDaiDien || undefined;

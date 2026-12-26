@@ -66,6 +66,8 @@ function UuDai() {
       id: item.id,
       tenHomeStay: item.tenHomeStay,
       diaChi: item.diaChi,
+      tinhThanh: item.tinhThanh,
+      phuongXa: item.phuongXa,
       tenTheLoaiHomeStay: `Ưu đãi: ${item.tenPhong}`,
       giaThapNhat: item.giaSauGiamUuDai,
       danhSachHinhAnh: item.anhDaiDien

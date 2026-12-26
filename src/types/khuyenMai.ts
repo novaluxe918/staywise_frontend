@@ -65,10 +65,10 @@ export interface HomeStayUuDai {
     tenHomeStay: string;
     diaChi: string;
     anhDaiDien: string | null;
-
+    phuongXa: string;
+    tinhThanh: string;
     maPhong: number;
     tenPhong: string;
-
     giaGocUuDai: number;
     giaSauGiamUuDai: number;
     phanTramTietKiem: number;

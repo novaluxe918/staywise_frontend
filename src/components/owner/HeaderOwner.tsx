@@ -94,11 +94,12 @@ export default function HeaderOwner() {
     };
   }, [nguoiDung?.id]);
 
-  const handleLogout = async () => {
-    setAnchorUser(null);
-    await dangXuat();
-    navigate("/", { replace: true });
-  };
+ const handleLogout = async () => {
+  setAnchorUser(null);
+  await dangXuat();
+  window.location.href = "/"; 
+};
+
 
   const handleDangKyHomeStay = async () => {
     setAnchorUser(null);

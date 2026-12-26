@@ -44,6 +44,8 @@ function UuDaiSection() {
       id: item.id,
       tenHomeStay: item.tenHomeStay,
       diaChi: item.diaChi,
+       phuongXa: item.phuongXa,
+    tinhThanh: item.tinhThanh,
       tenTheLoaiHomeStay: `Ưu đãi: ${item.tenPhong}`,
       giaThapNhat: item.giaSauGiamUuDai,
       danhSachHinhAnh: item.anhDaiDien
