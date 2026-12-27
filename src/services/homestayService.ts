@@ -1,5 +1,5 @@
 
-import type { HomeStay, HomeStayOption, ThamSoTimKiemHomeStay, TheLoaiHomeStayResponse } from "../types/homestay";
+import type { DiemDenNoiBat, HomeStay, HomeStayOption, ThamSoTimKiemHomeStay, TheLoaiHomeStayResponse } from "../types/homestay";
 import api, { type PageResponse } from "./api";
 
 
@@ -97,14 +97,27 @@ export const timKiemHomeStay = async (
 
 export const layDanhSachHomeStayKhamPha = async (
     trang: number = 0,
-    kichThuoc: number = 8
+    kichThuoc: number = 8,
+    tinhThanh?: string,
+    loaiHinh?: string
 ): Promise<PageResponse<HomeStay>> => {
+    const params: Record<string, string | number> = { trang, kichThuoc };
+
+    if (tinhThanh) params.tinhThanh = tinhThanh;
+    if (loaiHinh) params.loaiHinh = loaiHinh;
+
     const response = await api.get<PageResponse<HomeStay>>(
         "/homestay/kham-pha",
-        {
-            params: { trang, kichThuoc },
-        }
+        { params }
     );
 
     return response.data;
 };
+
+
+export const getDiemDenNoiBat = async (limit = 4): Promise<DiemDenNoiBat[]> => {
+  const res = await api.get<DiemDenNoiBat[]>("/homestay/diem-den-noi-bat", {
+    params: { limit },
+  });
+  return res.data;
+}

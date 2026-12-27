@@ -80,3 +80,9 @@ export interface ThamSoTimKiemHomeStay {
     trang?: number;
     kichThuoc?: number;
 }
+
+export interface DiemDenNoiBat {
+  tinhThanh: string;
+  soLuong: number;
+  anhDaiDien: string | null;
+}

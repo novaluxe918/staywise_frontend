@@ -8,9 +8,8 @@ import {
   CalendarDays,
   ShieldCheck,
   ChevronRight,
-  MessageCircleHeart,
-  BedSingle,
   Tags,
+  ReceiptText,
 } from "lucide-react";
 import { Box, Typography, Chip, Stack } from "@mui/material";
 
@@ -24,6 +23,7 @@ const MENUS = [
       { name: "Quản lý Phòng", path: "/quan-ly-phong", icon: BedDouble },
       { name: "Bảng giá & Mùa vụ", path: "/gia-phong", icon: CalendarDays },
       { name: "Quản lý Đặt phòng", path: "/quan-ly-dat-phong", icon: CalendarCheck },
+      { name: "Lịch sử thanh toán", path: "/lich-su-thanh-toan", icon: ReceiptText },
        { name: "Quản lý khuyến mãi", path: "/khuyen-mai", icon: Tags },
     ],
   },

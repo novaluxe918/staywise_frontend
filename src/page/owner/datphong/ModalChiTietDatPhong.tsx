@@ -153,7 +153,7 @@ export default function ModalChiTietDatPhong({
           </Box>
           <Box>
             <Typography sx={{ fontWeight: 800, fontSize: 17.5, color: "#0f172a" }}>
-              Chi tiết đơn #{don.maDatPhong}
+              Chi tiết đơn
             </Typography>
             <Typography sx={{ fontSize: 12.5, color: "#475569" }}>
               Đặt lúc: {dinhDangNgayGio(don.ngayDat)}

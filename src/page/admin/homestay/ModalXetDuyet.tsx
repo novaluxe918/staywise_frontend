@@ -233,13 +233,6 @@ function ModalXetDuyet({
                                     >
                                         {homeStay.tenHomeStay}
                                     </Typography>
-
-                                    <Typography
-                                        variant="caption"
-                                        color="text.secondary"
-                                    >
-                                        Mã HomeStay: {homeStay.id}
-                                    </Typography>
                                 </Box>
 
                                 <Chip

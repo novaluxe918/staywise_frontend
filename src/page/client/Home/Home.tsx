@@ -19,6 +19,7 @@ import FeaturesSection from "../../../components/client/FeaturesSection";
 import BecomeHostBanner from "../../../components/client/BecomeHostBanner";
 import Footer from "../../../components/client/Footer";
 import UuDaiSection from "../uudai/UuDaiSection";
+import DiemDenNoiBatSection from "./DiemDenNoiBatSection";
 
 
 function Home() {
@@ -81,6 +82,8 @@ function Home() {
       
 
        <UuDaiSection />
+
+       <DiemDenNoiBatSection />
   
       {/* 3. Khám phá homestay (kèm vệt sáng mờ trang trí phía sau) */}
       <Box sx={{ position: "relative" }}>

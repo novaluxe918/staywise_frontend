@@ -39,6 +39,7 @@ import { useAuth } from "../context/AuthContext";
 import ChatPage from "../components/chat/ChatPage";
 import { SUPPORT_TEAM_ID } from "../types/chat";
 import ThanhToan from "../page/client/thanhtoan/ThanhToan";
+import LichSuThanhToanPage from "../page/owner/thanhtoan/LichSuThanhToanPage";
 
 function getDefaultRouteByRole(vaiTro?: string) {
   const role = (vaiTro || "").replace("ROLE_", "").toUpperCase();
@@ -226,6 +227,8 @@ function AppRoutes() {
         <Route path="/quan-ly-dat-phong" element={<QuanLyDatPhong />} />
         <Route path="/danh-gia-tu-khach" element={<DanhGiaTuKhach />} />
         <Route path="/chat" element={<ChatRoute isAdminRoute={false} />} />
+        <Route path="/lich-su-thanh-toan" element={<LichSuThanhToanPage />} />
+
       </Route>
 
       {/* Đăng ký thông tin HomeStay & Cập nhật thông tin */}
