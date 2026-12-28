@@ -56,13 +56,15 @@ export const savePhong = async (data: PhongRequest) => {
 export const showAllPhong = async (
     trang: number,
     kichThuoc: number,
-    maHomeStay?: number
+    maHomeStay?: number,
+    tuKhoa?: string
 ): Promise<PageResponse<Phong>> => {
     const response = await api.get("/phong/timKiem", {
         params: {
             trang,
             kichThuoc,
             maHomeStay,
+            tuKhoa: tuKhoa?.trim() || undefined,
         },
     });
 

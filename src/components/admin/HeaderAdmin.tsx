@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   AppBar,
   Toolbar,
@@ -16,6 +16,7 @@ import {
   TextField,
   InputAdornment,
   Button,
+  CircularProgress,
 } from "@mui/material";
 import {
   Search,
@@ -33,6 +34,8 @@ import { useNavigate } from "react-router-dom";
 import { DRAWER_WIDTH } from "./SidebarAdmin";
 import { useAuth } from "../../context/AuthContext";
 import { dangXuat } from "../../services/authService";
+import type { ThongBao } from "../../types/thongBaoTypes";
+import thongBaoService from "../../services/thongBaoService";
 
 const MENU_PAPER_SX = {
   mt: 1.5,
@@ -41,35 +44,105 @@ const MENU_PAPER_SX = {
   boxShadow: "0 20px 44px -10px rgba(15, 23, 42, 0.14)",
 };
 
-export default function HeaderAdmin() {
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const moDropDown = Boolean(anchorEl);
-
-  const { nguoiDung, dangXuat: xoaPhienDangNhap } = useAuth();
-  const navigate = useNavigate();
-
-  const handleOpenMenu = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleCloseMenu = () => {
-    setAnchorEl(null);
-  };
-
-  const handleLogout = async () => {
-  handleCloseMenu();
-  try {
-    await dangXuat();
-  } catch (err) {
-    console.error("Lỗi đăng xuất", err);
-  } finally {
-    await xoaPhienDangNhap();
-    window.location.href = "/"; 
-  }
+const MENU_ITEM_SX = {
+  py: 1.2,
+  px: 1.5,
+  borderRadius: "12px",
+  gap: 1.5,
+  fontSize: 13.5,
+  fontWeight: 500,
 };
 
+const ICON_BTN_SX = {
+  width: 44,
+  height: 44,
+  borderRadius: "14px",
+  bgcolor: "rgba(248, 250, 252, 0.9)",
+  border: "1px solid #e2e8f0",
+  color: "#475569",
+  transition: "all 0.2s",
+  "&:hover": {
+    bgcolor: "#f0fdf4",
+    borderColor: "#99f6e4",
+    color: "#00695c",
+    transform: "translateY(-1px)",
+  },
+};
+
+const MENU_ORIGIN = {
+  anchorOrigin: { vertical: "bottom" as const, horizontal: "right" as const },
+  transformOrigin: { vertical: "top" as const, horizontal: "right" as const },
+};
+
+export default function HeaderAdmin() {
+  const navigate = useNavigate();
+  const { nguoiDung, dangXuat: xoaPhienDangNhap } = useAuth();
+
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [anchorThongBao, setAnchorThongBao] = useState<null | HTMLElement>(null);
+  const [danhSachThongBao, setDanhSachThongBao] = useState<ThongBao[]>([]);
+  const [soThongBaoChuaDoc, setSoThongBaoChuaDoc] = useState(0);
+  const [dangTaiThongBao, setDangTaiThongBao] = useState(false);
+
+  const moDropDown = Boolean(anchorEl);
   const hoTen = nguoiDung?.hoTen?.replace(/\+/g, " ") || "Quản trị viên";
-  const anhDaiDien = nguoiDung?.anhDaiDien || undefined;
+
+  const taiThongBao = useCallback(async () => {
+    try {
+      const [danhSach, soLuong] = await Promise.all([
+        thongBaoService.layDanhSachThongBao(),
+        thongBaoService.demThongBaoChuaDoc(),
+      ]);
+      setDanhSachThongBao(danhSach);
+      setSoThongBaoChuaDoc(soLuong);
+    } catch (error) {
+      console.error("Lỗi tải thông báo:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    taiThongBao();
+    const interval = setInterval(taiThongBao, 30000);
+    return () => clearInterval(interval);
+  }, [taiThongBao]);
+
+  const handleLogout = async () => {
+    setAnchorEl(null);
+    try {
+      await dangXuat();
+    } catch (err) {
+      console.error("Lỗi đăng xuất", err);
+    } finally {
+      await xoaPhienDangNhap();
+      window.location.href = "/";
+    }
+  };
+
+  const handleMoThongBao = async (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorThongBao(event.currentTarget);
+    setDangTaiThongBao(true);
+    try {
+      await taiThongBao();
+    } finally {
+      setDangTaiThongBao(false);
+    }
+  };
+
+  const handleClickThongBao = async (item: ThongBao) => {
+    try {
+      if (!item.daDoc) {
+        await thongBaoService.danhDauDaDoc(item.id);
+        setDanhSachThongBao((prev) =>
+          prev.map((tb) => (tb.id === item.id ? { ...tb, daDoc: true } : tb))
+        );
+        setSoThongBaoChuaDoc((prev) => Math.max(0, prev - 1));
+      }
+      setAnchorThongBao(null);
+      if (item.duongDan) navigate(item.duongDan);
+    } catch (error) {
+      console.error("Lỗi xử lý thông báo:", error);
+    }
+  };
 
   return (
     <AppBar
@@ -87,15 +160,8 @@ export default function HeaderAdmin() {
         color: "#0f172a",
       }}
     >
-      <Toolbar
-        sx={{
-          justifyContent: "space-between",
-          height: 74,
-          px: { xs: 2, md: 3.5 },
-          gap: 2,
-        }}
-      >
-        {/* Thanh tìm kiếm Command Style */}
+      <Toolbar sx={{ justifyContent: "space-between", height: 74, px: { xs: 2, md: 3.5 }, gap: 2 }}>
+        {/* Thanh tìm kiếm */}
         <TextField
           placeholder="Tìm kiếm homestay, người dùng, đánh giá..."
           size="small"
@@ -113,10 +179,7 @@ export default function HeaderAdmin() {
               "&.Mui-focused": {
                 bgcolor: "#ffffff",
                 boxShadow: "0 8px 24px -4px rgba(0, 105, 92, 0.14)",
-                "& fieldset": {
-                  borderColor: "#0d9488",
-                  borderWidth: "1.5px",
-                },
+                "& fieldset": { borderColor: "#0d9488", borderWidth: "1.5px" },
               },
             },
           }}
@@ -138,9 +201,8 @@ export default function HeaderAdmin() {
           }}
         />
 
-        {/* Cụm công cụ & Tài khoản bên phải */}
+        {/* Cụm công cụ & Tài khoản */}
         <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-          {/* Chip trạng thái hệ thống */}
           <Chip
             icon={<Sparkles size={14} color="#00695c" />}
             label="Live System"
@@ -157,98 +219,76 @@ export default function HeaderAdmin() {
             }}
           />
 
-                  <Tooltip title="Hộp thư hỗ trợ Owner">
-            <IconButton
-              onClick={() => navigate("/admin/chat")}
-              sx={{
-                width: 44,
-                height: 44,
-                borderRadius: "14px",
-                bgcolor: "rgba(248, 250, 252, 0.9)",
-                border: "1px solid #e2e8f0",
-                color: "#475569",
-                transition: "all 0.2s",
-                "&:hover": {
-                  bgcolor: "#f0fdf4",
-                  borderColor: "#99f6e4",
-                  color: "#00695c",
-                  transform: "translateY(-1px)",
-                },
-              }}
-            >
+          <Tooltip title="Hộp thư hỗ trợ Owner">
+            <IconButton onClick={() => navigate("/admin/chat")} sx={ICON_BTN_SX}>
               <MessageCircle size={19} strokeWidth={2.1} />
             </IconButton>
           </Tooltip>
 
-          {/* Nút Thông báo */}
-          <Tooltip title="Thông báo hệ thống">
-            <IconButton
-              sx={{
-                width: 44,
-                height: 44,
-                borderRadius: "14px",
-                bgcolor: "rgba(248, 250, 252, 0.9)",
-                border: "1px solid #e2e8f0",
-                color: "#475569",
-                transition: "all 0.2s",
-                "&:hover": {
-                  bgcolor: "#f0fdf4",
-                  borderColor: "#99f6e4",
-                  color: "#00695c",
-                  transform: "translateY(-1px)",
-                },
-              }}
-            >
-              <Badge
-                variant="dot"
-                color="error"
-                sx={{
-                  "& .MuiBadge-badge": {
-                    width: 9,
-                    height: 9,
-                    border: "2px solid #ffffff",
-                    top: 2,
-                    right: 2,
-                  },
-                }}
-              >
-                <Bell size={19} strokeWidth={2.1} />
-              </Badge>
-            </IconButton>
-          </Tooltip>
+          <IconButton onClick={handleMoThongBao} sx={{ color: "text.primary" }}>
+            <Badge badgeContent={soThongBaoChuaDoc} color="error" max={99}>
+              <Bell size={19} strokeWidth={2.1} />
+            </Badge>
+          </IconButton>
 
-          {/* Nút Cài đặt nhanh */}
+          <Menu
+            anchorEl={anchorThongBao}
+            open={Boolean(anchorThongBao)}
+            onClose={() => setAnchorThongBao(null)}
+            slotProps={{ paper: { sx: { width: 360, maxHeight: 450, borderRadius: 2, mt: 1 } } }}
+          >
+            <Box sx={{ px: 2, py: 1.5 }}>
+              <Typography sx={{ fontWeight: 700 }}>Thông báo</Typography>
+              <Typography variant="caption" color="text.secondary">
+                Bạn có {soThongBaoChuaDoc} thông báo chưa đọc
+              </Typography>
+            </Box>
+            <Divider />
+
+            {dangTaiThongBao ? (
+              <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
+                <CircularProgress size={24} />
+              </Box>
+            ) : danhSachThongBao.length === 0 ? (
+              <Box sx={{ p: 3, textAlign: "center" }}>
+                <Typography color="text.secondary">Bạn chưa có thông báo nào.</Typography>
+              </Box>
+            ) : (
+              danhSachThongBao.map((item) => (
+                <MenuItem
+                  key={item.id}
+                  onClick={() => handleClickThongBao(item)}
+                  sx={{
+                    whiteSpace: "normal",
+                    alignItems: "flex-start",
+                    py: 1.5,
+                    bgcolor: item.daDoc ? "transparent" : "rgba(21, 128, 61, 0.08)",
+                  }}
+                >
+                  <Box sx={{ width: "100%" }}>
+                    <Typography variant="body2" sx={{ fontWeight: item.daDoc ? 400 : 700 }}>
+                      {item.noiDung}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {new Date(item.ngayTao).toLocaleString("vi-VN")}
+                    </Typography>
+                  </Box>
+                </MenuItem>
+              ))
+            )}
+          </Menu>
+
           <Tooltip title="Cấu hình nhanh">
-            <IconButton
-              sx={{
-                width: 44,
-                height: 44,
-                borderRadius: "14px",
-                bgcolor: "rgba(248, 250, 252, 0.9)",
-                border: "1px solid #e2e8f0",
-                color: "#475569",
-                transition: "all 0.2s",
-                "&:hover": {
-                  bgcolor: "#f0fdf4",
-                  borderColor: "#99f6e4",
-                  color: "#00695c",
-                  transform: "translateY(-1px)",
-                },
-              }}
-            >
+            <IconButton sx={ICON_BTN_SX}>
               <SlidersHorizontal size={18} strokeWidth={2.1} />
             </IconButton>
           </Tooltip>
 
-          <Divider
-            orientation="vertical"
-            flexItem
-            sx={{ my: 2.2, borderColor: "#e2e8f0" }}
-          />
+          <Divider orientation="vertical" flexItem sx={{ my: 2.2, borderColor: "#e2e8f0" }} />
 
           {/* Nút Hồ sơ Quản trị viên */}
           <Button
-            onClick={handleOpenMenu}
+            onClick={(e) => setAnchorEl(e.currentTarget)}
             disableRipple
             endIcon={
               <ChevronDown
@@ -271,16 +311,13 @@ export default function HeaderAdmin() {
               bgcolor: moDropDown ? "#f0fdf4" : "transparent",
               color: "#0f172a",
               textTransform: "none",
-              "&:hover": {
-                bgcolor: "#f8fafc",
-                borderColor: "#e2e8f0",
-              },
+              "&:hover": { bgcolor: "#f8fafc", borderColor: "#e2e8f0" },
             }}
           >
             <div className="rounded-full bg-gradient-to-tr from-[#00695c] to-teal-500 p-[2px]">
               <Avatar
                 alt={hoTen}
-                src={anhDaiDien}
+                src={nguoiDung?.anhDaiDien || undefined}
                 sx={{
                   width: 36,
                   height: 36,
@@ -295,45 +332,14 @@ export default function HeaderAdmin() {
               </Avatar>
             </div>
 
-            <Box
-              sx={{
-                display: { xs: "none", md: "block" },
-                textAlign: "left",
-                minWidth: 90,
-                maxWidth: 155,
-              }}
-            >
-              <Box
-                sx={{
-                  display: "flex",
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 0.5,
-                }}
-              >
-                <Typography
-                  noWrap
-                  sx={{
-                    fontSize: 13.5,
-                    fontWeight: 700,
-                    color: "#0f172a",
-                    lineHeight: 1.3,
-                  }}
-                >
+            <Box sx={{ display: { xs: "none", md: "block" }, textAlign: "left", minWidth: 90, maxWidth: 155 }}>
+              <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+                <Typography noWrap sx={{ fontSize: 13.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.3 }}>
                   {hoTen}
                 </Typography>
                 <ShieldCheck size={14} color="#00695c" style={{ flexShrink: 0 }} />
-              </Box>
-
-              <Typography
-                sx={{
-                  fontSize: 11.5,
-                  color: "#00695c",
-                  fontWeight: 600,
-                }}
-              >
-                Super Admin
-              </Typography>
+              </Stack>
+              <Typography sx={{ fontSize: 11.5, color: "#00695c", fontWeight: 600 }}>Super Admin</Typography>
             </Box>
           </Button>
 
@@ -341,19 +347,12 @@ export default function HeaderAdmin() {
           <Menu
             anchorEl={anchorEl}
             open={moDropDown}
-            onClose={handleCloseMenu}
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-            transformOrigin={{ vertical: "top", horizontal: "right" }}
-            slotProps={{
-              paper: {
-                sx: { ...MENU_PAPER_SX, width: 255, p: 1 },
-              },
-            }}
+            onClose={() => setAnchorEl(null)}
+            {...MENU_ORIGIN}
+            slotProps={{ paper: { sx: { ...MENU_PAPER_SX, width: 255, p: 1 } } }}
           >
             <div className="mb-1.5 rounded-xl bg-slate-50 px-3.5 py-2.5">
-              <Typography noWrap sx={{ fontWeight: 700, fontSize: 14 }}>
-                {hoTen}
-              </Typography>
+              <Typography noWrap sx={{ fontWeight: 700, fontSize: 14 }}>{hoTen}</Typography>
               {nguoiDung?.email && (
                 <Typography noWrap sx={{ color: "#64748b", fontSize: 12, mt: 0.2 }}>
                   {nguoiDung.email}
@@ -362,32 +361,16 @@ export default function HeaderAdmin() {
               <Chip
                 size="small"
                 label="Quản trị viên cấp cao"
-                sx={{
-                  mt: 0.8,
-                  height: 22,
-                  fontSize: 11,
-                  fontWeight: 600,
-                  bgcolor: "#dcfce7",
-                  color: "#00695c",
-                }}
+                sx={{ mt: 0.8, height: 22, fontSize: 11, fontWeight: 600, bgcolor: "#dcfce7", color: "#00695c" }}
               />
             </div>
 
             <MenuItem
               onClick={() => {
-                handleCloseMenu();
+                setAnchorEl(null);
                 navigate("/cap-nhat-thong-tin");
               }}
-              sx={{
-                py: 1.2,
-                px: 1.5,
-                borderRadius: "12px",
-                gap: 1.5,
-                fontSize: 13.5,
-                fontWeight: 500,
-                color: "#334155",
-                "&:hover": { bgcolor: "#f0fdf4", color: "#00695c" },
-              }}
+              sx={{ ...MENU_ITEM_SX, color: "#334155", "&:hover": { bgcolor: "#f0fdf4", color: "#00695c" } }}
             >
               <UserRound size={18} />
               Cập nhật thông tin
@@ -397,16 +380,7 @@ export default function HeaderAdmin() {
 
             <MenuItem
               onClick={handleLogout}
-              sx={{
-                py: 1.2,
-                px: 1.5,
-                borderRadius: "12px",
-                gap: 1.5,
-                fontSize: 13.5,
-                fontWeight: 600,
-                color: "#dc2626",
-                "&:hover": { bgcolor: "#fef2f2" },
-              }}
+              sx={{ ...MENU_ITEM_SX, fontWeight: 600, color: "#dc2626", "&:hover": { bgcolor: "#fef2f2" } }}
             >
               <LogOut size={18} />
               Đăng xuất

@@ -56,23 +56,22 @@ export default function LichSuThanhToanPage() {
       setData([]);
       return;
     }
-
     const fetchLichSu = async () => {
       try {
         setLoading(true);
         const result = await getLichSuThanhToanByHomeStay(
-          nguoiDung.id,
           Number(homeStayDangChon),
           trangThai
         );
         setData(result);
-        setTrang(0); 
+        setTrang(0);
       } catch (error) {
         console.error("Lỗi lấy lịch sử thanh toán:", error);
       } finally {
         setLoading(false);
       }
     };
+
 
     void fetchLichSu();
   }, [nguoiDung?.id, homeStayDangChon, trangThai]);

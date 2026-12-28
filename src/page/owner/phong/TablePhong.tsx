@@ -17,6 +17,7 @@ import {
 } from "@mui/material";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import KingBedOutlinedIcon from "@mui/icons-material/KingBedOutlined";
 import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
 
@@ -33,6 +34,7 @@ interface Props {
     onChangeRowsPerPage: (kichThuocMoi: number) => void;
     onEdit: (phong: Phong) => void;
     onDelete: (phong: Phong) => void;
+    onView: (phong: Phong) => void;
 }
 
 const TEN_LOAI_PHONG: Record<string, string> = {
@@ -75,6 +77,7 @@ export default function TablePhong({
     onChangeRowsPerPage,
     onEdit,
     onDelete,
+    onView
 }: Props) {
     const laySoNguoi = (phong: Phong, loaiNguoi: "NGUOI_LON" | "TRE_EM") =>
         phong.danhSachSoNguoi?.find((item) => item.theLoaiNguoi === loaiNguoi)?.soLuong ?? 0;
@@ -225,6 +228,15 @@ export default function TablePhong({
 
                                         <TableCell>
                                             <Stack direction="row" spacing={0.5}>
+                                                <Tooltip title="Xem chi tiết">
+                                                    <IconButton
+                                                        size="small"
+                                                        color="info"
+                                                        onClick={() => onView(phong)}
+                                                    >
+                                                        <VisibilityOutlinedIcon fontSize="small" />
+                                                    </IconButton>
+                                                </Tooltip>
                                                 <Tooltip title="Chỉnh sửa">
                                                     <IconButton
                                                         size="small"

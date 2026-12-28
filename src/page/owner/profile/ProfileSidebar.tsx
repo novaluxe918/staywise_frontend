@@ -40,10 +40,7 @@ interface ProfileSidebarProps {
 
 const MENU_ITEMS = [
     { key: "personal", label: "Thông tin cá nhân & Liên hệ", icon: UserRound },
-    { key: "legal", label: "Giấy tờ pháp lý & Kinh doanh", icon: FileBadge },
-    { key: "security", label: "Bảo mật & Đăng nhập", icon: Lock },
-    { key: "bank", label: "Tài khoản ngân hàng nhận tiền", icon: Landmark },
-    { key: "notifications", label: "Cài đặt thông báo vận hành", icon: BellRing },
+    { key: "password", label: "Đổi mật khẩu", icon: Lock },
 ];
 
 export const ProfileSidebar: React.FC<ProfileSidebarProps> = ({
