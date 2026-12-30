@@ -2,19 +2,17 @@ import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
-  UserCheck,
   Building2,
   HandPlatter,
   Layers,
   Sparkles,
   Star,
-  MessageSquarePlus,
   ShieldCheck,
   ChevronRight,
   BedSingle,
   Tag,
 } from "lucide-react";
-import { Box, Typography, Chip, Stack, patch } from "@mui/material";
+import { Box, Typography, Chip, Stack } from "@mui/material";
 
 import logo from "../../assets/logo.png";
 
@@ -26,7 +24,6 @@ const ADMIN_MENUS = [
     items: [
       { text: "Tổng quan", path: "/admin/tong-quan", icon: LayoutDashboard },
       { text: "Quản lý tài khoản User", path: "/admin/users", icon: Users },
-      { text: "Quản lý Chủ HomeStay", path: "/admin/chu-homestay", icon: UserCheck },
       { text: "Quản lý HomeStay", path: "/admin/homestays", icon: Building2 },
       { text: "Quản lý Giường", path:"/admin/giuong", icon: BedSingle},
       { text: "Quản lý Khuyến Mãi", path:"/admin/khuyen-mai", icon: Tag}

@@ -6,21 +6,30 @@ import { useAuth } from '../../../context/AuthContext';
 import type { PageResponse } from '../../../services/api';
 import {
     capNhatTrangThaiUser,
+    capNhatTrangThaiXacMinh,
     doiVaiTroNguoiDung,
     getThongTinNguoiDung,
 } from '../../../services/nguoiDungService';
-import type { NguoiDungResponse, VaiTro } from '../../../types/nguoiDung';
+import type {
+    CapNhatTrangThaiXacMinhRequest,
+    NguoiDungResponse,
+    VaiTro,
+} from '../../../types/nguoiDung';
 import { toast } from '../../../utils/toast';
 
 import ModalXemChiTiet from './ModalXemChiTiet';
 import ModalXacNhanTrangThai from './ModalXacNhanTrangThai';
 import TableUser from './TableUser';
+import ModalXemGiayTo from './ModalXemGiayTo';
+import ModalThamDinh from './ModalThamDinh';
 
 function QuanLyUser() {
     const { isSuperAdmin } = useAuth();
 
     const [openDetail, setOpenDetail] = useState(false);
     const [openConfirm, setOpenConfirm] = useState(false);
+    const [openGiayTo, setOpenGiayTo] = useState(false);
+    const [openThamDinh, setOpenThamDinh] = useState(false);
     const [loadingStatus, setLoadingStatus] = useState(false);
 
     const [selectedUser, setSelectedUser] =
@@ -106,6 +115,16 @@ function QuanLyUser() {
         setOpenConfirm(true);
     };
 
+    const handleXemGiayTo = (user: NguoiDungResponse) => {
+        setSelectedUser(user);
+        setOpenGiayTo(true);
+    };
+
+    const handleCapNhatTrangThai = (user: NguoiDungResponse) => {
+        setSelectedUser(user);
+        setOpenThamDinh(true);
+    };
+
     const handleConfirmStatus = async () => {
         if (!selectedUser) return;
 
@@ -134,6 +153,30 @@ function QuanLyUser() {
             toast.error('Cập nhật trạng thái tài khoản thất bại');
         } finally {
             setLoadingStatus(false);
+        }
+    };
+
+    const handleSubmitThamDinh = async (
+        id: number,
+        data: CapNhatTrangThaiXacMinhRequest
+    ) => {
+        try {
+            await capNhatTrangThaiXacMinh(id, data);
+
+            toast.success(
+                data.trangThaiXacMinh === 'DA_XAC_MINH'
+                    ? 'Duyệt hồ sơ chủ homestay thành công'
+                    : 'Đã từ chối hồ sơ chủ homestay'
+            );
+
+            setOpenThamDinh(false);
+            setSelectedUser(null);
+            await fetchNguoiDung();
+        } catch (error: any) {
+            console.error('Lỗi thẩm định hồ sơ:', error);
+            toast.error(
+                error?.response?.data?.message || 'Thẩm định hồ sơ thất bại'
+            );
         }
     };
 
@@ -225,6 +268,8 @@ function QuanLyUser() {
                 handleXemChiTiet={handleXemChiTiet}
                 handleOpenConfirm={handleOpenConfirm}
                 handleDoiVaiTro={handleDoiVaiTro}
+                handleXemGiayTo={handleXemGiayTo}
+                handleCapNhatTrangThai={handleCapNhatTrangThai}
             />
 
             <ModalXemChiTiet
@@ -240,6 +285,19 @@ function QuanLyUser() {
                 isLocked={selectedUser?.trangThaiUser === 'BI_KHOA'}
                 userName={selectedUser?.hoTen ?? ''}
                 loading={loadingStatus}
+            />
+
+            <ModalXemGiayTo
+                open={openGiayTo}
+                owner={selectedUser}
+                onClose={() => setOpenGiayTo(false)}
+            />
+
+            <ModalThamDinh
+                open={openThamDinh}
+                owner={selectedUser}
+                onClose={() => setOpenThamDinh(false)}
+                onSubmit={handleSubmitThamDinh}
             />
         </div>
     );

@@ -43,7 +43,12 @@ export default function LichSuDatPhong() {
 
   const moTrangThanhToan = (don: DatPhongResponse) =>
     navigate(`/thanh-toan/${don.maDatPhong}`, {
-      state: { donDatPhong: don, hanThanhToan: don.hanThanhToan, tongTien: don.tongTien },
+      state: {
+        donDatPhong: don,
+        hanThanhToan: don.hanThanhToan,
+        tongTien: don.tongTien,
+        trangThaiThanhToan: don.trangThaiThanhToan, 
+      },
     });
 
   if (!nguoiDung) {

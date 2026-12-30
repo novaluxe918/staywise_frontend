@@ -15,7 +15,8 @@ export type TrangThaiThanhToan =
   | "DA_HOAN_TIEN"
   | "DA_HUY";
 
-  export interface ThamSoShowAllDatPhong extends PageParams {
+
+export interface ThamSoShowAllDatPhong extends PageParams {
   maHomeStay?: number;
   trangThai?: TrangThaiDatPhong;
 }
@@ -49,10 +50,12 @@ export interface DatPhongResponse {
   trangThaiDatPhong: TrangThaiDatPhong;
   message?: string;
   tenPhong?: string;
-tenNguoiDung?: string;
+  tenNguoiDung?: string;
   tenHomeStay?: string;
   hanThanhToan?: string | null;
-   trangThaiThanhToan?: TrangThaiThanhToan | null;
+  trangThaiThanhToan?: TrangThaiThanhToan | null;
+  hanXacNhan?: string | null;
+  lyDoHuy?: string | null;
 }
 
 export interface DuLieuDatPhong {

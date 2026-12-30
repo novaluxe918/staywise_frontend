@@ -21,39 +21,60 @@ function QuanLyDatPhong() {
   const [kichThuoc, setKichThuoc] = useState(5);
   const [tongSoBanGhi, setTongSoBanGhi] = useState(0);
 
-  const taiDanhSach = useCallback(async () => {
-    if (!homeStayDangChon) {
-      setDanhSach([]);
-      setTongSoBanGhi(0);
-      return;
-    }
-    setDangTai(true);
-    try {
-      const trangThai = tab === "TAT_CA" ? undefined : tab;
-      const data = await showAllDatPhong({
-        maHomeStay: Number(homeStayDangChon),
-        trangThai,
-        trang,
-        kichThuoc,
-      });
-      setDanhSach(data.content);
-      setTongSoBanGhi(data.page.totalElements);
-    } catch (error) {
-      console.error("Lỗi tải danh sách đặt phòng:", error);
-      Swal.fire({
-        icon: "error",
-        title: "Không tải được dữ liệu",
-        text: "Vui lòng kiểm tra kết nối và thử lại.",
-        confirmButtonColor: "#059669",
-      });
-    } finally {
-      setDangTai(false);
-    }
-  }, [homeStayDangChon, tab, trang, kichThuoc]);
+ const taiDanhSach = useCallback(
+    async (imLang = false) => {
+      if (!homeStayDangChon) {
+        setDanhSach([]);
+        setTongSoBanGhi(0);
+        return;
+      }
+      if (!imLang) setDangTai(true);
+      try {
+        const trangThai = tab === "TAT_CA" ? undefined : tab;
+        const data = await showAllDatPhong({
+          maHomeStay: Number(homeStayDangChon),
+          trangThai,
+          trang,
+          kichThuoc,
+        });
+        setDanhSach(data.content);
+        setTongSoBanGhi(data.page.totalElements);
+      } catch (error) {
+        console.error("Lỗi tải danh sách đặt phòng:", error);
+        if (!imLang) {
+          Swal.fire({
+            icon: "error",
+            title: "Không tải được dữ liệu",
+            text: "Vui lòng kiểm tra kết nối và thử lại.",
+            confirmButtonColor: "#059669",
+          });
+        }
+      } finally {
+        if (!imLang) setDangTai(false);
+      }
+    },
+    [homeStayDangChon, tab, trang, kichThuoc]
+  );
 
   useEffect(() => {
     void taiDanhSach();
   }, [taiDanhSach]);
+
+  useEffect(() => {
+    const coDonChoDuyet = danhSach.some(
+      (item) =>
+        item.trangThaiDatPhong === "CHO_XAC_NHAN" &&
+        item.trangThaiThanhToan === "DA_THANH_TOAN"
+    );
+
+    if (!coDonChoDuyet) return;
+
+    const interval = setInterval(() => {
+      void taiDanhSach(true);
+    }, 15000);
+
+    return () => clearInterval(interval);
+  }, [danhSach, taiDanhSach]);
 
   const handleDoiTab = (_: React.SyntheticEvent, val: TabFilter) => {
     setTab(val);

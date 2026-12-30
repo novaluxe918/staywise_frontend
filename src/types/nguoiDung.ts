@@ -10,12 +10,13 @@ export interface NguoiDungResponse {
     anhCCCDMatTruoc: string | null;
     anhCCCDMatSau: string | null;
     anhGiayPhepKinhDoanh: string | null;
-    trangThaiXacMinh: string;
+   trangThaiXacMinh: string | null;
     lyDoTuChoiXacMinh: string | null;
 
     vaiTro: string;
     trangThaiUser: string;
     ngayTao: string | null;
+
 }
 
 export type VaiTro = 'USER' | 'OWNER' | 'ADMIN' | 'SUPER_ADMIN';

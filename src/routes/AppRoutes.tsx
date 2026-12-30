@@ -16,7 +16,6 @@ import ProfilePage from "../page/owner/profile/ProfilePage";
 import AdminDasboard from "../page/admin/dasboard/AdminDasboard";
 import LayoutOwner from "../page/owner/layout/LayoutOwner";
 import LayoutAdmin from "../page/admin/layout/LayoutAdmin";
-import QuanLyOwner from "../page/admin/homestayowner/QuanLyOwner";
 import QuanLyHomeStay from "../page/admin/homestay/QuanLyHomeStay";
 import QuanLyUser from "../page/admin/user/QuanLyUser";
 import HoSo from "../page/owner/homestay/HoSo";
@@ -200,7 +199,6 @@ function AppRoutes() {
       >
         <Route index element={<Navigate to="tong-quan" replace />} />
         <Route path="tong-quan" element={<AdminDasboard />} />
-        <Route path="chu-homestay" element={<QuanLyOwner />} />
         <Route path="tien-ich" element={<QuanLyTheLoai />} />
         <Route path="tien-ichcs" element={<QuanLyTienIch />} />
         <Route path="dich-vu" element={<QuanLyDichVu />} />

@@ -71,7 +71,6 @@ function ChiTietDatPhong() {
         const ngayNhanPhong = `${duLieu.timKiem.checkIn}T14:00:00`;
         const ngayTraPhong = `${duLieu.timKiem.checkOut}T12:00:00`;
 
-        // 1. Tạo danh sách số người đặt (NGUOI_LON, TRE_EM)
         const soNguoiDats: { theLoaiNguoi: "NGUOI_LON" | "TRE_EM"; soLuong: number }[] = [];
         if (duLieu.timKiem.nguoiLon > 0) {
             soNguoiDats.push({
@@ -129,7 +128,7 @@ function ChiTietDatPhong() {
                     "Phòng này vừa có người giữ chỗ hoặc đặt trong khoảng ngày bạn chọn. Vui lòng chọn phòng khác!",
                 confirmButtonColor: "#15803d",
             });
-            // Quay lại trang trước để khách chọn phòng khác (hoặc gọi lại API tải danh sách phòng)
+
             navigate(-1);
             return;
         }

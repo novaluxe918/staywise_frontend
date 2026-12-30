@@ -11,14 +11,20 @@ import {
 } from "@mui/material";
 import { ArrowLeft, CheckCircle2, Clock, CreditCard } from "lucide-react";
 import Swal from "sweetalert2";
+import api from "../../../services/api";
 
 interface LocationState {
     hanThanhToan?: string;
     tongTien?: number;
+    trangThaiThanhToan?: string;
+    donDatPhong?: {
+        trangThaiThanhToan?: string;
+    };
     danhSachDon?: Array<{
         maDatPhong: number;
         tongTien?: number;
         hanThanhToan?: string | null;
+        trangThaiThanhToan?: string;
     }>;
 }
 
@@ -31,6 +37,10 @@ export default function ThanhToan() {
     const state = (location.state as LocationState) || {};
 
     const hanThanhToan = state.hanThanhToan;
+    const trangThaiThanhToan =
+        state.trangThaiThanhToan ?? state.donDatPhong?.trangThaiThanhToan;
+    const daThanhToan = trangThaiThanhToan === "DA_THANH_TOAN";
+
     const tongTien =
         state.danhSachDon?.reduce((sum, d) => sum + (d.tongTien ?? 0), 0) ??
         state.tongTien ??
@@ -46,35 +56,47 @@ export default function ThanhToan() {
     const [dangXuLy, setDangXuLy] = useState(false);
 
     useEffect(() => {
-        if (!hanThanhToan) return;
+        if (!hanThanhToan || daThanhToan) return;
         const timer = setInterval(() => {
             const conLai = tinhGiayConLai();
             setGiayConLai(conLai);
             if (conLai === 0) clearInterval(timer);
         }, 1000);
         return () => clearInterval(timer);
-    }, [hanThanhToan]);
+    }, [hanThanhToan, daThanhToan]);
 
     const phut = String(Math.floor(giayConLai / 60)).padStart(2, "0");
     const giay = String(giayConLai % 60).padStart(2, "0");
-    const daHetHan = !hanThanhToan || giayConLai === 0;
+    const daHetHan = !daThanhToan && (!hanThanhToan || giayConLai === 0);
 
     const handleXacNhanThanhToan = async () => {
+        if (!maDatPhong) return;
         setDangXuLy(true);
         try {
-            // TODO: Sau này gọi API thanh toán thật / webhook Casso tại đây
+            const danhSachMaDon = state.danhSachDon?.length
+                ? state.danhSachDon.map((d) => d.maDatPhong)
+                : [Number(maDatPhong)];
+
+            await Promise.all(
+                danhSachMaDon.map((id) =>
+                    api.put(`/dat-phong/xac-nhan-thanh-toan/${id}`)
+                )
+            );
+
             await Swal.fire({
                 icon: "success",
                 title: "Thanh toán thành công!",
-                text: "Đơn đặt phòng của bạn đã được ghi nhận và đang chờ chủ homestay xác nhận.",
+                text: "Đơn đặt phòng của bạn đã chuyển sang trạng thái đã thanh toán.",
                 confirmButtonColor: "#15803d",
             });
-            navigate("/");
-        } catch (error) {
+            navigate("/lich-su");
+        } catch (error: any) {
+            const message =
+                error?.response?.data?.message || "Vui lòng thử lại sau.";
             Swal.fire({
                 icon: "error",
                 title: "Thanh toán thất bại",
-                text: "Vui lòng thử lại sau.",
+                text: message,
                 confirmButtonColor: "#15803d",
             });
         } finally {
@@ -126,8 +148,16 @@ export default function ThanhToan() {
                     </Box>
                 </Box>
 
-                {/* Đồng hồ đếm ngược 5 phút */}
-                {daHetHan ? (
+                {/* Trạng thái thanh toán / Đồng hồ đếm ngược 5 phút */}
+                {daThanhToan ? (
+                    <Alert
+                        severity="success"
+                        icon={<CheckCircle2 size={18} />}
+                        sx={{ mb: 2.5, borderRadius: 2.5, alignItems: "center", fontWeight: 600 }}
+                    >
+                        Đơn đặt phòng này đã được thanh toán thành công.
+                    </Alert>
+                ) : daHetHan ? (
                     <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2.5 }}>
                         Đơn đặt phòng đã hết thời gian giữ chỗ 5 phút. Vui lòng đặt lại phòng mới.
                     </Alert>
@@ -152,7 +182,7 @@ export default function ThanhToan() {
                 <Stack spacing={1.25} sx={{ mb: 3 }}>
                     <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                         <Typography sx={{ color: "#64748b", fontSize: 14 }}>
-                            Số tiền cần thanh toán
+                            Số tiền {daThanhToan ? "đã thanh toán" : "cần thanh toán"}
                         </Typography>
                         <Typography sx={{ fontWeight: 800, fontSize: 18, color: "#15803d" }}>
                             {dinhDangTien(tongTien)}
@@ -168,29 +198,31 @@ export default function ThanhToan() {
                     </Box>
                 </Stack>
 
-                <Button
-                    fullWidth
-                    variant="contained"
-                    disableElevation
-                    disabled={daHetHan || dangXuLy}
-                    onClick={handleXacNhanThanhToan}
-                    startIcon={!daHetHan ? <CheckCircle2 size={18} /> : undefined}
-                    sx={{
-                        py: 1.5,
-                        borderRadius: 2.5,
-                        bgcolor: "#15803d",
-                        fontWeight: 800,
-                        fontSize: 15,
-                        textTransform: "none",
-                        "&:hover": { bgcolor: "#166534" },
-                    }}
-                >
-                    {daHetHan
-                        ? "Đã hết hạn giữ chỗ"
-                        : dangXuLy
-                        ? "Đang xác nhận..."
-                        : "Tôi đã thanh toán"}
-                </Button>
+                {!daThanhToan && (
+                    <Button
+                        fullWidth
+                        variant="contained"
+                        disableElevation
+                        disabled={daHetHan || dangXuLy}
+                        onClick={handleXacNhanThanhToan}
+                        startIcon={!daHetHan ? <CheckCircle2 size={18} /> : undefined}
+                        sx={{
+                            py: 1.5,
+                            borderRadius: 2.5,
+                            bgcolor: "#15803d",
+                            fontWeight: 800,
+                            fontSize: 15,
+                            textTransform: "none",
+                            "&:hover": { bgcolor: "#166534" },
+                        }}
+                    >
+                        {daHetHan
+                            ? "Đã hết hạn giữ chỗ"
+                            : dangXuLy
+                            ? "Đang xác nhận..."
+                            : "Tôi đã thanh toán"}
+                    </Button>
+                )}
             </Paper>
         </Box>
     );
