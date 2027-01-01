@@ -5,7 +5,7 @@ import Swal from "sweetalert2";
 import TableDatPhong from "./TableDatPhong";
 import { useHomeStay } from "../../../context/HomeStayContext";
 import type { DatPhongResponse, TrangThaiDatPhong } from "../../../types/datPhong";
-import { showAllDatPhong, xacNhanDatPhong } from "../../../services/datPhongService";
+import { hoanTatDatPhong, huyDatPhong, showAllDatPhong, xacNhanDaHoanTien, xacNhanDatPhong } from "../../../services/datPhongService";
 
 type TabFilter = "TAT_CA" | TrangThaiDatPhong;
 
@@ -21,7 +21,7 @@ function QuanLyDatPhong() {
   const [kichThuoc, setKichThuoc] = useState(5);
   const [tongSoBanGhi, setTongSoBanGhi] = useState(0);
 
- const taiDanhSach = useCallback(
+  const taiDanhSach = useCallback(
     async (imLang = false) => {
       if (!homeStayDangChon) {
         setDanhSach([]);
@@ -118,6 +118,125 @@ function QuanLyDatPhong() {
         icon: "error",
         title: "Xác nhận thất bại",
         text: "Không thể cập nhật trạng thái đơn này.",
+        confirmButtonColor: "#059669",
+      });
+    } finally {
+      setDangXuLyId(null);
+    }
+  };
+
+  const handleHoanTat = async (maDatPhong: number) => {
+    const result = await Swal.fire({
+      icon: "question",
+      title: "Xác nhận khách đã trả phòng?",
+      text: `Đơn #${maDatPhong} sẽ chuyển sang trạng thái Hoàn tất.`,
+      showCancelButton: true,
+      confirmButtonText: "Hoàn tất",
+      cancelButtonText: "Hủy",
+      confirmButtonColor: "#059669",
+      cancelButtonColor: "#94a3b8",
+    });
+
+    if (!result.isConfirmed) return;
+
+    setDangXuLyId(maDatPhong);
+    try {
+      await hoanTatDatPhong(maDatPhong);
+      await Swal.fire({
+        icon: "success",
+        title: "Đã hoàn tất đơn!",
+        text: "Trạng thái đơn đặt phòng đã được cập nhật.",
+        confirmButtonColor: "#059669",
+        timer: 1800,
+        showConfirmButton: false,
+      });
+      await taiDanhSach();
+    } catch (error) {
+      console.error("Lỗi hoàn tất đơn:", error);
+      Swal.fire({
+        icon: "error",
+        title: "Thao tác thất bại",
+        text: "Không thể hoàn tất đơn này.",
+        confirmButtonColor: "#059669",
+      });
+    } finally {
+      setDangXuLyId(null);
+    }
+  };
+
+  const handleHuyDon = async (maDatPhong: number) => {
+    const result = await Swal.fire({
+      icon: "warning",
+      title: "Xác nhận hủy đơn đặt phòng?",
+      text: "Nếu đơn thuộc diện hoàn tiền (≥ 3 ngày hoặc chưa duyệt), trạng thái thanh toán sẽ chuyển sang Chờ hoàn tiền.",
+      input: "textarea",
+      inputLabel: "Lý do hủy & ghi chú hoàn tiền",
+      inputPlaceholder: "VD: Khách gọi hủy trước 4 ngày, cần hoàn 50%...",
+      inputValidator: (value) => {
+        if (!value || !value.trim()) return "Vui lòng nhập lý do hủy!";
+        return null;
+      },
+      showCancelButton: true,
+      confirmButtonText: "Xác nhận hủy",
+      cancelButtonText: "Đóng",
+      confirmButtonColor: "#dc2626",
+    });
+
+    if (!result.isConfirmed) return;
+
+    setDangXuLyId(maDatPhong);
+    try {
+      await huyDatPhong(maDatPhong, result.value);
+      await Swal.fire({
+        icon: "success",
+        title: "Đã hủy đơn thành công",
+        confirmButtonColor: "#059669",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+      await taiDanhSach();
+    } catch {
+      Swal.fire({
+        icon: "error",
+        title: "Hủy đơn thất bại",
+        text: "Không thể hủy đơn này (có thể đã đến/qua ngày nhận phòng).",
+        confirmButtonColor: "#059669",
+      });
+    } finally {
+      setDangXuLyId(null);
+    }
+  };
+
+  // 3. Hàm xác nhận đã chuyển khoản hoàn tiền thật cho khách:
+  const handleXacNhanHoanTien = async (maDatPhong: number) => {
+    const result = await Swal.fire({
+      icon: "question",
+      title: "Xác nhận đã hoàn tiền cho khách?",
+      text: "Chỉ bấm xác nhận sau khi bạn đã chuyển khoản hoàn tiền thành công qua ngân hàng.",
+      showCancelButton: true,
+      confirmButtonText: "Đã hoàn tiền",
+      cancelButtonText: "Đóng",
+      confirmButtonColor: "#059669",
+    });
+
+    if (!result.isConfirmed) return;
+
+    setDangXuLyId(maDatPhong);
+    try {
+      await xacNhanDaHoanTien(maDatPhong);
+      await Swal.fire({
+        icon: "success",
+        title: "Đã cập nhật trạng thái hoàn tiền",
+        confirmButtonColor: "#059669",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+      await taiDanhSach();
+    } catch {
+      Swal.fire({
+        icon: "error",
+        title: "Thao tác thất bại",
+        text: "Không thể cập nhật trạng thái hoàn tiền.",
         confirmButtonColor: "#059669",
       });
     } finally {
@@ -295,6 +414,9 @@ function QuanLyDatPhong() {
         dangTai={dangTai}
         dangXuLyId={dangXuLyId}
         onXacNhan={handleXacNhan}
+        onHoanTat={handleHoanTat}
+        onHuyDon={handleHuyDon}
+        onXacNhanHoanTien={handleXacNhanHoanTien}
         trang={trang}
         kichThuoc={kichThuoc}
         tongSoBanGhi={tongSoBanGhi}

@@ -11,9 +11,11 @@ export type TrangThaiDatPhong =
 export type TrangThaiThanhToan =
   | "CHO_THANH_TOAN"
   | "DA_THANH_TOAN"
-  | "THAT_BAI"
+  | "CHO_HOAN_TIEN"
   | "DA_HOAN_TIEN"
-  | "DA_HUY";
+  | "DA_HUY"
+  | "THAT_BAI";
+
 
 
 export interface ThamSoShowAllDatPhong extends PageParams {
@@ -56,6 +58,7 @@ export interface DatPhongResponse {
   trangThaiThanhToan?: TrangThaiThanhToan | null;
   hanXacNhan?: string | null;
   lyDoHuy?: string | null;
+  sdtChuHomeStay?: string;
 }
 
 export interface DuLieuDatPhong {

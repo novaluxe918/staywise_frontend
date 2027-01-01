@@ -60,3 +60,20 @@ export const layLichSuDatPhong = async (
   );
   return response.data;
 };
+
+export const hoanTatDatPhong = async (maDatPhong: number) => {
+  const res = await api.put(`/dat-phong/hoan-tat/${maDatPhong}`);
+  return res.data;
+};
+
+export const huyDatPhong = async (maDatPhong: number, lyDoHuy?: string) => {
+  const res = await api.put(`/dat-phong/huy/${maDatPhong}`, null, {
+    params: { lyDoHuy },
+  });
+  return res.data;
+};
+
+export const xacNhanDaHoanTien = async (maDatPhong: number) => {
+  const res = await api.put(`/dat-phong/xac-nhan-hoan-tien/${maDatPhong}`);
+  return res.data;
+};

@@ -4,8 +4,9 @@ import { Box, Button, Chip, CircularProgress, Container, Paper, Stack, Tab, Tabs
 import { History, ReceiptText } from "lucide-react";
 import type { DatPhongResponse, TrangThaiDatPhong } from "../../../types/datPhong";
 import { useAuth } from "../../../context/AuthContext";
-import { layLichSuDatPhong } from "../../../services/datPhongService";
+import { huyDatPhong, layLichSuDatPhong } from "../../../services/datPhongService";
 import TheDatPhongItem from "./TheDatPhongItem";
+import Swal from "sweetalert2";
 
 type TabFilter = "TAT_CA" | TrangThaiDatPhong;
 
@@ -41,6 +42,7 @@ export default function LichSuDatPhong() {
     void taiLichSu();
   }, [taiLichSu]);
 
+
   const moTrangThanhToan = (don: DatPhongResponse) =>
     navigate(`/thanh-toan/${don.maDatPhong}`, {
       state: {
@@ -50,6 +52,63 @@ export default function LichSuDatPhong() {
         trangThaiThanhToan: don.trangThaiThanhToan, 
       },
     });
+
+    const handleKhachHuyDon = async (don: DatPhongResponse) => {
+  if (don.trangThaiThanhToan === "DA_THANH_TOAN") {
+    await Swal.fire({
+      icon: "info",
+      title: "Vui lòng liên hệ chủ homestay để hủy & hoàn tiền",
+      html: `
+        <div style="text-align:left; font-size:14px; line-height:1.6;">
+          <p>Đơn <b>#${don.maDatPhong}</b> đã thanh toán nên không thể tự hủy trực tiếp trên hệ thống.</p>
+          <p><b>Chính sách hoàn tiền:</b><br/>
+            • Chủ chưa xác nhận hoặc trước ≥ 7 ngày: Hoàn <b>100%</b><br/>
+            • Trước 3 – 6 ngày: Hoàn <b>50%</b><br/>
+            • Dưới 3 ngày (sát ngày): <b>Không hoàn tiền</b>
+          </p>
+          <p>SĐT chủ homestay: <b style="color:#059669;">${don.sdtChuHomeStay || "Xem trong chi tiết đơn"}</b></p>
+        </div>
+      `,
+      confirmButtonText: "Đã hiểu",
+      confirmButtonColor: "#059669",
+    });
+    return;
+  }
+
+  const result = await Swal.fire({
+    icon: "warning",
+    title: "Xác nhận hủy đặt phòng?",
+    input: "textarea",
+    inputLabel: "Lý do hủy (tùy chọn)",
+    inputPlaceholder: "Nhập lý do bạn muốn hủy...",
+    showCancelButton: true,
+    confirmButtonText: "Xác nhận hủy",
+    cancelButtonText: "Đóng",
+    confirmButtonColor: "#dc2626",
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    await huyDatPhong(don.maDatPhong, result.value || "Khách tự hủy đơn chưa thanh toán");
+    await Swal.fire({
+      icon: "success",
+      title: "Đã hủy đơn đặt phòng",
+      confirmButtonColor: "#059669",
+      timer: 1500,
+      showConfirmButton: false,
+    });
+    await taiLichSu();
+  } catch (error) {
+    console.error("Lỗi hủy đơn:", error);
+    Swal.fire({
+      icon: "error",
+      title: "Hủy đơn thất bại",
+      text: "Không thể hủy đơn này.",
+      confirmButtonColor: "#059669",
+    });
+  }
+};
 
   if (!nguoiDung) {
     return (
@@ -118,7 +177,7 @@ export default function LichSuDatPhong() {
         ) : (
           <Stack spacing={2.25}>
             {danhSach.map((don) => (
-              <TheDatPhongItem key={don.maDatPhong} don={don} onMoThanhToan={moTrangThanhToan} />
+              <TheDatPhongItem key={don.maDatPhong} don={don} onMoThanhToan={moTrangThanhToan}  onHuyDon={handleKhachHuyDon} />
             ))}
           </Stack>
         )}

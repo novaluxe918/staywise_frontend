@@ -1,9 +1,10 @@
 export type TrangThaiThanhToan =
   | "CHO_THANH_TOAN"
   | "DA_THANH_TOAN"
+  | "CHO_HOAN_TIEN"
   | "DA_HOAN_TIEN"
-  | "DA_HUY"
-  | "THAT_BAI";
+  | "DA_HUY";
+
 
 
 export interface LichSuThanhToan {

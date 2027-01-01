@@ -6,7 +6,6 @@ import {
   CircularProgress,
   IconButton,
   Paper,
-  Stack,
   Table,
   TableBody,
   TableCell,
@@ -30,6 +29,9 @@ interface Props {
   dangTai: boolean;
   dangXuLyId: number | null;
   onXacNhan: (maDatPhong: number) => void;
+  onHoanTat: (maDatPhong: number) => void;
+  onHuyDon: (maDatPhong: number) => void;
+  onXacNhanHoanTien: (maDatPhong: number) => void;
   trang: number;
   kichThuoc: number;
   tongSoBanGhi: number;
@@ -50,6 +52,7 @@ const TRANG_THAI_MAP: Record<TrangThaiDatPhong, ChipStyle> = {
 const THANH_TOAN_MAP: Record<TrangThaiThanhToan, ChipStyle> = {
   CHO_THANH_TOAN: { label: "Chờ thanh toán", bgcolor: "#fef3c7", color: "#b45309", border: "#fde68a" },
   DA_THANH_TOAN: { label: "Đã thanh toán", bgcolor: "#dcfce7", color: "#15803d", border: "#bbf7d0" },
+  CHO_HOAN_TIEN: { label: "Chờ hoàn tiền", bgcolor: "#ffedd5", color: "#c2410c", border: "#fed7aa" },
   THAT_BAI: { label: "Thất bại", bgcolor: "#fee2e2", color: "#b91c1c", border: "#fecaca" },
   DA_HOAN_TIEN: { label: "Đã hoàn tiền", bgcolor: "#e0f2fe", color: "#0369a1", border: "#bae6fd" },
   DA_HUY: { label: "Đã hủy", bgcolor: "#f1f5f9", color: "#64748b", border: "#e2e8f0" },
@@ -87,12 +90,24 @@ const StatusChip = ({ config }: { config: ChipStyle }) => (
 
 const cellSx = { px: 1.5, py: 1.5, whiteSpace: "nowrap" as const };
 const headSx = { ...cellSx, py: 1.75, fontWeight: 700, color: "#475569", fontSize: 12 };
+const actionBtnSx = {
+  textTransform: "none" as const,
+  fontWeight: 700,
+  fontSize: 12,
+  borderRadius: "10px",
+  px: 1.25,
+  py: 0.55,
+  whiteSpace: "nowrap" as const,
+};
 
 function TableDatPhong({
   danhSach,
   dangTai,
   dangXuLyId,
   onXacNhan,
+  onHoanTat,
+  onHuyDon,
+  onXacNhanHoanTien,
   trang,
   kichThuoc,
   tongSoBanGhi,
@@ -160,6 +175,9 @@ function TableDatPhong({
                 const choDuyet =
                   item.trangThaiDatPhong === "CHO_XAC_NHAN" &&
                   item.trangThaiThanhToan === "DA_THANH_TOAN";
+                const daXacNhan = item.trangThaiDatPhong === "DA_XAC_NHAN";
+                const coTheHuy = choDuyet || daXacNhan;
+                const choHoanTien = item.trangThaiThanhToan === "CHO_HOAN_TIEN";
                 const demNguoc = choDuyet ? tinhDemNguoc(item.hanXacNhan, nowMs) : null;
                 const dangXuLy = dangXuLyId === item.maDatPhong;
 
@@ -217,14 +235,7 @@ function TableDatPhong({
                     </TableCell>
 
                     <TableCell align="center" sx={cellSx}>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          gap: 0.5,
-                        }}
-                      >
+                      <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 0.5 }}>
                         <Tooltip title={item.lyDoHuy || ""}>
                           <span>
                             <StatusChip config={TRANG_THAI_MAP[item.trangThaiDatPhong]} />
@@ -249,15 +260,7 @@ function TableDatPhong({
                     </TableCell>
 
                     <TableCell align="right" sx={cellSx}>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          flexDirection: "row",
-                          gap: 0.75,
-                          justifyContent: "flex-end",
-                          alignItems: "center",
-                        }}
-                      >
+                      <Box sx={{ display: "flex", gap: 0.75, justifyContent: "flex-end", alignItems: "center" }}>
                         <Tooltip title="Xem chi tiết">
                           <IconButton
                             size="small"
@@ -276,9 +279,53 @@ function TableDatPhong({
                             disabled={dangXuLy}
                             startIcon={<CheckCircle2 size={14} />}
                             onClick={() => onXacNhan(item.maDatPhong)}
-                            sx={{ bgcolor: "#059669", textTransform: "none", fontWeight: 700, fontSize: 12, borderRadius: "10px", px: 1.25, py: 0.55, whiteSpace: "nowrap", "&:hover": { bgcolor: "#047857" } }}
+                            sx={{ ...actionBtnSx, bgcolor: "#059669", "&:hover": { bgcolor: "#047857" } }}
                           >
                             {dangXuLy ? "Đang duyệt..." : "Xác nhận"}
+                          </Button>
+                        )}
+
+                        {daXacNhan && (
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            disabled={dangXuLy}
+                            startIcon={<CheckCircle2 size={14} />}
+                            onClick={() => onHoanTat(item.maDatPhong)}
+                            sx={{
+                              ...actionBtnSx,
+                              borderColor: "#059669",
+                              color: "#059669",
+                              "&:hover": { bgcolor: "#ecfdf5", borderColor: "#047857" },
+                            }}
+                          >
+                            {dangXuLy ? "Đang xử lý..." : "Hoàn tất"}
+                          </Button>
+                        )}
+
+                        {coTheHuy && (
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            color="error"
+                            disabled={dangXuLy}
+                            onClick={() => onHuyDon(item.maDatPhong)}
+                            sx={actionBtnSx}
+                          >
+                            Hủy đơn
+                          </Button>
+                        )}
+
+                        {choHoanTien && (
+                          <Button
+                            size="small"
+                            variant="contained"
+                            disableElevation
+                            disabled={dangXuLy}
+                            onClick={() => onXacNhanHoanTien(item.maDatPhong)}
+                            sx={{ ...actionBtnSx, bgcolor: "#ea580c", "&:hover": { bgcolor: "#c2410c" } }}
+                          >
+                            {dangXuLy ? "Đang xử lý..." : "Đã hoàn tiền"}
                           </Button>
                         )}
                       </Box>

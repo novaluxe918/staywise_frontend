@@ -38,18 +38,23 @@ const tinhSoDem = (nhan: string, tra: string) => {
 interface Props {
   don: DatPhongResponse;
   onMoThanhToan: (don: DatPhongResponse) => void;
+  onHuyDon: (don: DatPhongResponse) => void;
 }
 
-export default function TheDatPhongItem({ don, onMoThanhToan }: Props) {
+export default function TheDatPhongItem({ don, onMoThanhToan, onHuyDon }: Props) {
   const tt = cauHinhTrangThai[don.trangThaiDatPhong];
   const soDem = tinhSoDem(don.ngayNhanPhong, don.ngayTraPhong);
 
-
   const daThanhToan = don.trangThaiThanhToan === "DA_THANH_TOAN";
+  const choHoanTien = don.trangThaiThanhToan === "CHO_HOAN_TIEN";
   const daHoanTien = don.trangThaiThanhToan === "DA_HOAN_TIEN";
+  const coTheHuy =
+    don.trangThaiDatPhong === "CHO_XAC_NHAN" ||
+    don.trangThaiDatPhong === "DA_XAC_NHAN";
   const conHan =
     don.trangThaiDatPhong === "CHO_XAC_NHAN" &&
     !daThanhToan &&
+    !choHoanTien &&
     Boolean(don.hanThanhToan) &&
     new Date(don.hanThanhToan!).getTime() > Date.now();
 
@@ -60,28 +65,35 @@ export default function TheDatPhongItem({ don, onMoThanhToan }: Props) {
         color: "#15803d",
         icon: <CheckCircle2 size={13} />,
       }
-    : daHoanTien
-    ? {
-        label: "Đã hoàn tiền",
-        bgcolor: "#e0f2fe",
-        color: "#0369a1",
-        icon: undefined,
-      }
-    : conHan
-    ? {
-        label: "Chờ thanh toán (còn hạn 5p)",
-        bgcolor: "#fef3c7",
-        color: "#b45309",
-        icon: <Clock size={13} />,
-      }
-    : don.trangThaiDatPhong === "CHO_XAC_NHAN"
-    ? {
-        label: "Đã hết hạn thanh toán",
-        bgcolor: "#fee2e2",
-        color: "#b91c1c",
-        icon: undefined,
-      }
-    : null;
+    : choHoanTien
+      ? {
+          label: "Chờ chủ hoàn tiền",
+          bgcolor: "#ffedd5",
+          color: "#c2410c",
+          icon: <Clock size={13} />,
+        }
+      : daHoanTien
+        ? {
+            label: "Đã hoàn tiền",
+            bgcolor: "#e0f2fe",
+            color: "#0369a1",
+            icon: undefined,
+          }
+        : conHan
+          ? {
+              label: "Chờ thanh toán (còn hạn 5p)",
+              bgcolor: "#fef3c7",
+              color: "#b45309",
+              icon: <Clock size={13} />,
+            }
+          : don.trangThaiDatPhong === "CHO_XAC_NHAN"
+            ? {
+                label: "Đã hết hạn thanh toán",
+                bgcolor: "#fee2e2",
+                color: "#b91c1c",
+                icon: undefined,
+              }
+            : null;
 
   return (
     <Paper
@@ -268,6 +280,21 @@ export default function TheDatPhongItem({ don, onMoThanhToan }: Props) {
                 }}
               >
                 Thanh toán ngay
+              </Button>
+            )}
+            {coTheHuy && (
+              <Button
+                variant="outlined"
+                color="error"
+                size="small"
+                onClick={() => onHuyDon(don)}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 600,
+                  borderRadius: 2,
+                }}
+              >
+                Hủy đặt phòng
               </Button>
             )}
             <Button
